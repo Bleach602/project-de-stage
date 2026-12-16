@@ -140,15 +140,22 @@ public class LoginAttemptService {
         return estCompteEnAttente(identifiant) || estIpEnAttente(adresseIp);
     }
 
-    /**
-     * Retourne le nombre de secondes restant pour le blocage IP actif.
-     * Une seule lecture SQL est nécessaire au rendu initial de la page.
-     */
+    /** Temps restant du blocage IP actif. */
     @Transactional(readOnly = true)
     public long getTempsRestantBlocageIp(String adresseIp) {
-        if (!StringUtils.hasText(adresseIp)) {
-            return 0L;
-        }
+        if (!StringUtils.hasText(adresseIp)) return 0L;
+        return getTempsRestant(IP, hacher("ip:" + adresseIp.trim()));
+    }
+
+    /** Temps restant du blocage du compte, après un échec d'authentification. */
+    @Transactional(readOnly = true)
+    public long getTempsRestantBlocageCompte(String identifiant) {
+        if (!StringUtils.hasText(identifiant)) return 0L;
+        return getTempsRestant(ACCOUNT,
+                hacher("account:" + identifiant.trim().toLowerCase(Locale.ROOT)));
+    }
+
+    private long getTempsRestant(String scope, String hash) {
         Long secondes = jdbcTemplate.queryForObject("""
                 SELECT COALESCE(
                     MAX(CEIL(EXTRACT(EPOCH FROM (blocked_until - CURRENT_TIMESTAMP)))),
@@ -159,8 +166,14 @@ public class LoginAttemptService {
                   AND subject_hash = ?
                   AND blocked_until IS NOT NULL
                   AND blocked_until > CURRENT_TIMESTAMP
-                """, Long.class, IP, hacher("ip:" + adresseIp.trim()));
+                """, Long.class, scope, hash);
         return secondes == null ? 0L : Math.max(0L, secondes);
+    }
+
+    /** Réinitialisation globale réservée à l'endpoint du profil dev local. */
+    @Transactional
+    public void reinitialiserToutesLesTentatives() {
+        jdbcTemplate.update("DELETE FROM login_security_attempts");
     }
 
     /** Vérifie uniquement le verrouillage IP pour piloter l'état du bouton de connexion. */
