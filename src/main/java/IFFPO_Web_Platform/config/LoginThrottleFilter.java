@@ -29,15 +29,36 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
         boolean loginSubmission = "POST".equalsIgnoreCase(request.getMethod())
                 && (request.getContextPath() + "/login").equals(request.getRequestURI());
 
-        if (loginSubmission && loginAttemptService.estEnAttente(
-                request.getParameter("username"), request.getRemoteAddr())) {
-            request.getSession(true).setAttribute(
-                    "LOGIN_ATTEMPT_IDENTIFIER", request.getParameter("username"));
-            response.sendRedirect(request.getContextPath()
-                    + "/login?error=identifiants_invalides&attente=1");
+        if (!loginSubmission) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String identifiant = request.getParameter("username");
+        String adresseIp = request.getRemoteAddr();
+
+        // Un blocage IP actif interdit toute nouvelle authentification depuis cette IP.
+        if (loginAttemptService.estIpEnAttente(adresseIp)) {
+            redirigerVersConnexion(request, response);
+            return;
+        }
+
+        // Un compte bloqué reste protégé, mais chaque nouvelle soumission
+        // contribue au compteur IP indépendant (limite de 5 échecs / 15 min).
+        if (loginAttemptService.estCompteEnAttente(identifiant)) {
+            loginAttemptService.enregistrerEchecIp(adresseIp);
+            redirigerVersConnexion(request, response);
             return;
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void redirigerVersConnexion(
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) throws IOException {
+        response.sendRedirect(request.getContextPath()
+                + "/login?error=identifiants_invalides");
     }
 }
