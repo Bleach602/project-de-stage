@@ -189,17 +189,7 @@
         });
     
         // ============================================================
-        // 9. SECURITE CONNEXION
-        // ============================================================
-        // Le serveur reste l'autorité. L'actualisation ne révèle aucune durée.
-        if (document.querySelector('.login-wait')) {
-            window.setTimeout(function() {
-                window.location.reload();
-            }, 20000);
-        }
-
-        // ============================================================
-        // 10. INITIALISATION
+        // 9. INITIALISATION
         // ============================================================
         if (document.querySelector('.error-global')) {
             switchTab('login');
