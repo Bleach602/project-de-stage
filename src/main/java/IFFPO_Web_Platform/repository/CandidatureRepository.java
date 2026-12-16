@@ -5,6 +5,10 @@ import IFFPO_Web_Platform.entity.Specialite;
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.entity.enums.StatutCandidature;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +19,19 @@ import java.util.Optional;
 
 public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
         JpaSpecificationExecutor<Candidature> {
+
+    /**
+     * Charge en une seule requête les relations utilisées dans le tableau paginé.
+     * Uniquement des relations to-one sont chargées ici afin de préserver la pagination SQL.
+     */
+    @Override
+    @EntityGraph(attributePaths = {
+            "utilisateur",
+            "specialite",
+            "specialite.filiere",
+            "sessionCandidature"
+    })
+    Page<Candidature> findAll(Specification<Candidature> specification, Pageable pageable);
 
     Optional<Candidature> findByReference(String reference);
 
