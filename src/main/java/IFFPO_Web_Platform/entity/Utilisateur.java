@@ -37,14 +37,6 @@ public class Utilisateur {
     @Column(nullable = false)
     private StatutCompte statutCompte;
 
-    /**
-     * Nombre de tentatives de connexion échouées depuis la dernière
-     * réactivation du compte ou la dernière connexion réussie.
-     */
-    @Column(name = "tentatives_connexion_echouees", nullable = false,
-            columnDefinition = "integer default 0")
-    private int tentativesConnexionEchouees = 0;
-
     private LocalDateTime dateInscription = LocalDateTime.now();
 
     @ManyToOne(fetch = FetchType.EAGER)
