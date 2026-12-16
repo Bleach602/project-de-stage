@@ -924,3 +924,20 @@ input::placeholder { color: #a9afbb; }
     .login-lock-copy strong { font-size: 11.5px; }
     .login-lock-countdown { font-size: 18px; }
 }
+
+.error-global {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .25s ease, transform .25s ease, margin .25s ease, padding .25s ease;
+}
+.error-global.is-dismissing {
+    opacity: 0;
+    transform: translateY(-5px);
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    max-height: 0;
+    overflow: hidden;
+}
