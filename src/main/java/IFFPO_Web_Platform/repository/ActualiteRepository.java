@@ -4,13 +4,16 @@ import IFFPO_Web_Platform.entity.Actualites;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public interface ActualiteRepository extends JpaRepository<Actualites, Long> {
 
+    @EntityGraph(attributePaths = "photo")
     @Query("""
         SELECT a
         FROM Actualites a
@@ -22,6 +25,7 @@ public interface ActualiteRepository extends JpaRepository<Actualites, Long> {
     );
 
 
+    @EntityGraph(attributePaths = "photo")
     @Query("""
         SELECT a
         FROM Actualites a
@@ -34,6 +38,7 @@ public interface ActualiteRepository extends JpaRepository<Actualites, Long> {
 
 
 
+    @EntityGraph(attributePaths = "photo")
     @Query("""
         SELECT a
         FROM Actualites a
@@ -48,6 +53,7 @@ public interface ActualiteRepository extends JpaRepository<Actualites, Long> {
     );
 
 
+    @EntityGraph(attributePaths = "photo")
     @Query("""
         SELECT a
         FROM Actualites a
@@ -60,5 +66,11 @@ public interface ActualiteRepository extends JpaRepository<Actualites, Long> {
             @Param("motCle") String motCle,
             Pageable pageable
     );
+
+
+    /** Charge une actualité et sa photo sans requête secondaire. */
+    @EntityGraph(attributePaths = "photo")
+    @Query("SELECT a FROM Actualites a WHERE a.id = :id")
+    Optional<Actualites> findByIdWithPhoto(@Param("id") Long id);
 
 }
