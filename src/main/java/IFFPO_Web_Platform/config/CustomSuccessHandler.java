@@ -1,6 +1,7 @@
 package IFFPO_Web_Platform.config;
 
 import IFFPO_Web_Platform.entity.Utilisateur;
+import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,24 +13,29 @@ import java.io.IOException;
 
 @Component
 public class CustomSuccessHandler implements AuthenticationSuccessHandler {
+
+    private final LoginAttemptService loginAttemptService;
+
+    public CustomSuccessHandler(LoginAttemptService loginAttemptService) {
+        this.loginAttemptService = loginAttemptService;
+    }
+
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest request,
-                                        HttpServletResponse response,
-                                        Authentication authentication) throws IOException, ServletException {
+    public void onAuthenticationSuccess(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Authentication authentication
+    ) throws IOException, ServletException {
 
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-
         Utilisateur utilisateur = customUserDetails.getUtilisateur();
 
-        if ("ROLE_CANDIDAT".equals(utilisateur.getRole().getIntitule())){
+        // Une authentification réussie remet le compteur à zéro.
+        loginAttemptService.reinitialiserApresSucces(utilisateur.getEmail());
+
+        if ("ROLE_CANDIDAT".equals(utilisateur.getRole().getIntitule())) {
             response.sendRedirect("/candidat/dashboard");
-        }
-
-//        else if ("ROLE_ADMIN".equals(utilisateur.getRole().getIntitule())){
-//            response.sendRedirect("/admin/dashboard");
-//        }
-
-        else {
+        } else {
             response.sendRedirect("/admin/dashboard");
         }
     }
