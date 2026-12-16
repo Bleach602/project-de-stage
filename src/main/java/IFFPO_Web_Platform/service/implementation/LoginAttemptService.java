@@ -68,7 +68,7 @@ public class LoginAttemptService {
                 VALUES (
                     ?, ?, 1, ?,
                     CASE WHEN ? = 'ACCOUNT'
-                         THEN ? + INTERVAL '30 seconds'
+                         THEN ? + INTERVAL '15 seconds'
                          ELSE NULL END,
                     ?
                 )
@@ -86,10 +86,14 @@ public class LoginAttemptService {
                         WHEN EXCLUDED.scope_type = 'ACCOUNT' THEN
                             CASE
                                 WHEN login_security_attempts.window_started_at < ? THEN
-                                    ? + INTERVAL '30 seconds'
-                                WHEN login_security_attempts.failure_count + 1 = 2 THEN
-                                    ? + INTERVAL '5 minutes'
-                                ELSE ? + INTERVAL '10 minutes'
+                                    ? + INTERVAL '15 seconds'
+                                ELSE
+                                    ? + CASE login_security_attempts.failure_count + 1
+                                        WHEN 2 THEN INTERVAL '30 seconds'
+                                        WHEN 3 THEN INTERVAL '1 minute'
+                                        WHEN 4 THEN INTERVAL '5 minutes'
+                                        ELSE INTERVAL '15 minutes'
+                                    END
                             END
                         WHEN EXCLUDED.scope_type = 'IP'
                              AND login_security_attempts.window_started_at < ?
@@ -103,7 +107,7 @@ public class LoginAttemptService {
                 """,
                 scope, hash, now, scope, now, now,
                 resetBefore, resetBefore, now,
-                resetBefore, now, now, now,
+                resetBefore, now, now,
                 resetBefore, IP_MAX_FAILURES, now, now
         );
     }
