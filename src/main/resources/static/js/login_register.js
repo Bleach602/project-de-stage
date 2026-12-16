@@ -154,6 +154,60 @@
         };
     
         // ============================================================
+
+        // ============================================================
+        // 6. MESSAGES DE CONNEXION ET COMPTE À REBOURS DU BLOCAGE IP
+        // ============================================================
+        (function() {
+            const genericError = document.querySelector('.error-global');
+            if (genericError) {
+                window.setTimeout(function() {
+                    genericError.classList.add('is-dismissing');
+                    window.setTimeout(function() {
+                        genericError.remove();
+                    }, 250);
+                }, 10000);
+            }
+
+            const notice = document.getElementById('loginLockNotice');
+            const countdown = document.getElementById('loginLockCountdown');
+            const submitButton = document.querySelector('#loginForm button[type="submit"]');
+            if (!notice || !countdown || !submitButton) return;
+
+            let remaining = Math.max(0, Number(notice.dataset.remainingSeconds) || 0);
+
+            function renderCountdown() {
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+                countdown.textContent =
+                    String(minutes).padStart(2, '0') + ':' +
+                    String(seconds).padStart(2, '0');
+            }
+
+            function tick() {
+                renderCountdown();
+                if (remaining <= 0) {
+                    submitButton.disabled = false;
+                    submitButton.removeAttribute('aria-disabled');
+                    notice.classList.add('is-expired');
+                    const copy = notice.querySelector('.login-lock-copy');
+                    if (copy) {
+                        copy.innerHTML =
+                            '<strong>Vous pouvez réessayer</strong>' +
+                            '<span>Le délai de blocage affiché est écoulé.</span>';
+                    }
+                    return;
+                }
+                remaining -= 1;
+                window.setTimeout(tick, 1000);
+            }
+
+            submitButton.disabled = remaining > 0;
+            submitButton.setAttribute('aria-disabled', String(remaining > 0));
+            tick();
+        })();
+
+        // ============================================================
         // 7. LOGIN SUBMIT (Spring Boot)
         // ============================================================
         document.getElementById('loginForm').addEventListener('submit', function(e) {
