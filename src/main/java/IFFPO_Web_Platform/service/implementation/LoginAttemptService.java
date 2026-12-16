@@ -131,6 +131,15 @@ public class LoginAttemptService {
                 && estBloque(IP, hacher("ip:" + adresseIp.trim()), now);
     }
 
+    /** Vérifie uniquement le verrouillage IP pour piloter l'état du bouton de connexion. */
+    @Transactional(readOnly = true)
+    public boolean estIpEnAttente(String adresseIp) {
+        if (!StringUtils.hasText(adresseIp)) {
+            return false;
+        }
+        return estBloque(IP, hacher("ip:" + adresseIp.trim()), LocalDateTime.now());
+    }
+
     private boolean estBloque(String scope, String hash, LocalDateTime now) {
         Integer count = jdbcTemplate.queryForObject("""
                 SELECT COUNT(*)
