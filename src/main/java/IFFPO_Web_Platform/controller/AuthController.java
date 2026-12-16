@@ -19,8 +19,9 @@ public class AuthController {
     private final AuthService authService;
     private final LoginAttemptService loginAttemptService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, LoginAttemptService loginAttemptService) {
         this.authService = authService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/inscription")
@@ -51,13 +52,22 @@ public class AuthController {
     @GetMapping("/login")
     public String backLoginRegister(
             @RequestParam(value = "error", required = false) String error,
-            Model model
+            Model model,
+            HttpServletRequest request
     ) {
-
         model.addAttribute("inscrireDTO", new InscriptionDTO());
+
+        String identifiant = (String) request.getSession(true)
+                .getAttribute("LOGIN_ATTEMPT_IDENTIFIER");
+        boolean loginBlocked = loginAttemptService.estEnAttente(
+                identifiant, request.getRemoteAddr());
+
+        model.addAttribute("loginBlocked", loginBlocked);
+        if (!loginBlocked) {
+            request.getSession(false).removeAttribute("LOGIN_ATTEMPT_IDENTIFIER");
+        }
 
         return "auth/login_register";
     }
-
 
 }
