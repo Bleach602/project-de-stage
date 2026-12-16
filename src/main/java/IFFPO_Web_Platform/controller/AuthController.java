@@ -2,6 +2,8 @@ package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.service.AuthService;
+import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -45,8 +47,9 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String backLoginRegister(Model model) {
+    public String backLoginRegister(Model model, HttpServletRequest request) {
         model.addAttribute("inscrireDTO", new InscriptionDTO());
+        model.addAttribute("connexionIpBloquee", loginAttemptService.estIpEnAttente(request.getRemoteAddr()));
         return "auth/login_register";
     }
 }
