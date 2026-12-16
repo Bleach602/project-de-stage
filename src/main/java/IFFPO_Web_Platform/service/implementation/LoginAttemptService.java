@@ -151,7 +151,7 @@ public class LoginAttemptService {
         }
         Long secondes = jdbcTemplate.queryForObject("""
                 SELECT COALESCE(
-                    CEIL(EXTRACT(EPOCH FROM (blocked_until - CURRENT_TIMESTAMP))),
+                    MAX(CEIL(EXTRACT(EPOCH FROM (blocked_until - CURRENT_TIMESTAMP)))),
                     0
                 )::bigint
                 FROM login_security_attempts
