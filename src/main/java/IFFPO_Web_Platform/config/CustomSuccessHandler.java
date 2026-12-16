@@ -32,6 +32,9 @@ public class CustomSuccessHandler implements AuthenticationSuccessHandler {
         Utilisateur utilisateur = customUserDetails.getUtilisateur();
 
         loginAttemptService.reinitialiserApresSucces(utilisateur.getEmail());
+        if (request.getSession(false) != null) {
+            request.getSession(false).removeAttribute("LOGIN_ATTEMPT_IDENTIFIER");
+        }
 
         if ("ROLE_CANDIDAT".equals(utilisateur.getRole().getIntitule())) {
             response.sendRedirect(request.getContextPath() + "/candidat/dashboard");
