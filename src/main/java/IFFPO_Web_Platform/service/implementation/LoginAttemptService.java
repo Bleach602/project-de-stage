@@ -170,12 +170,6 @@ public class LoginAttemptService {
         return secondes == null ? 0L : Math.max(0L, secondes);
     }
 
-    /** Réinitialisation globale réservée à l'endpoint du profil dev local. */
-    @Transactional
-    public void reinitialiserToutesLesTentatives() {
-        jdbcTemplate.update("DELETE FROM login_security_attempts");
-    }
-
     /** Vérifie uniquement le verrouillage IP pour piloter l'état du bouton de connexion. */
     @Transactional(readOnly = true)
     public boolean estIpEnAttente(String adresseIp) {
