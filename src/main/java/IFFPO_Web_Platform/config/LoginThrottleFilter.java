@@ -5,7 +5,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -15,8 +14,6 @@ import java.io.IOException;
 public class LoginThrottleFilter extends OncePerRequestFilter {
 
     private final LoginAttemptService loginAttemptService;
-    private final AntPathRequestMatcher loginPost =
-            new AntPathRequestMatcher("/login", "POST");
 
     public LoginThrottleFilter(LoginAttemptService loginAttemptService) {
         this.loginAttemptService = loginAttemptService;
@@ -29,10 +26,13 @@ public class LoginThrottleFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        if (loginPost.matches(request)
-                && loginAttemptService.estEnAttente(
-                        request.getParameter("username"),
-                        request.getRemoteAddr())) {
+        boolean loginSubmission = "POST".equalsIgnoreCase(request.getMethod())
+                && (request.getContextPath() + "/login").equals(request.getRequestURI());
+
+        if (loginSubmission && loginAttemptService.estEnAttente(
+                request.getParameter("username"), request.getRemoteAddr())) {
+            request.getSession(true).setAttribute(
+                    "LOGIN_ATTEMPT_IDENTIFIER", request.getParameter("username"));
             response.sendRedirect(request.getContextPath()
                     + "/login?error=identifiants_invalides&attente=1");
             return;
