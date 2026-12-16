@@ -140,6 +140,29 @@ public class LoginAttemptService {
         return estCompteEnAttente(identifiant) || estIpEnAttente(adresseIp);
     }
 
+    /**
+     * Retourne le nombre de secondes restant pour le blocage IP actif.
+     * Une seule lecture SQL est nécessaire au rendu initial de la page.
+     */
+    @Transactional(readOnly = true)
+    public long getTempsRestantBlocageIp(String adresseIp) {
+        if (!StringUtils.hasText(adresseIp)) {
+            return 0L;
+        }
+        Long secondes = jdbcTemplate.queryForObject("""
+                SELECT COALESCE(
+                    CEIL(EXTRACT(EPOCH FROM (blocked_until - CURRENT_TIMESTAMP))),
+                    0
+                )::bigint
+                FROM login_security_attempts
+                WHERE scope_type = ?
+                  AND subject_hash = ?
+                  AND blocked_until IS NOT NULL
+                  AND blocked_until > CURRENT_TIMESTAMP
+                """, Long.class, IP, hacher("ip:" + adresseIp.trim()));
+        return secondes == null ? 0L : Math.max(0L, secondes);
+    }
+
     /** Vérifie uniquement le verrouillage IP pour piloter l'état du bouton de connexion. */
     @Transactional(readOnly = true)
     public boolean estIpEnAttente(String adresseIp) {
