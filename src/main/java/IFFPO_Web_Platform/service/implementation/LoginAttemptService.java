@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
+import java.util.Locale;
 
 @Service
 public class LoginAttemptService {
@@ -40,8 +41,14 @@ public class LoginAttemptService {
     public void enregistrerEchec(String identifiant, String adresseIp) {
         LocalDateTime now = LocalDateTime.now();
 
+        // Nettoyage opportuniste : les anciennes empreintes ne sont plus utiles.
+        jdbcTemplate.update(
+                "DELETE FROM login_security_attempts WHERE updated_at < ?",
+                now.minusDays(30)
+        );
+
         if (StringUtils.hasText(identifiant)) {
-            enregistrerEchec(ACCOUNT, hacher("account:" + identifiant.trim().toLowerCase()),
+            enregistrerEchec(ACCOUNT, hacher("account:" + identifiant.trim().toLowerCase(Locale.ROOT)),
                     now, now.minusHours(24));
         }
 
@@ -101,6 +108,15 @@ public class LoginAttemptService {
         );
     }
 
+    @Transactional
+    public void enregistrerEchecIp(String adresseIp) {
+        if (!StringUtils.hasText(adresseIp)) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        enregistrerEchec(IP, hacher("ip:" + adresseIp.trim()), now, now.minusMinutes(15));
+    }
+
     @Transactional(readOnly = true)
     public boolean estEnAttente(String identifiant, String adresseIp) {
         LocalDateTime now = LocalDateTime.now();
@@ -136,7 +152,7 @@ public class LoginAttemptService {
         jdbcTemplate.update("""
                 DELETE FROM login_security_attempts
                 WHERE scope_type = ? AND subject_hash = ?
-                """, ACCOUNT, hacher("account:" + email.trim().toLowerCase()));
+                """, ACCOUNT, hacher("account:" + email.trim().toLowerCase(Locale.ROOT)));
     }
 
     private String hacher(String valeur) {
