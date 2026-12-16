@@ -195,12 +195,10 @@
 
                 if (remaining === 0) {
                     if (timerId !== null) window.clearInterval(timerId);
-                    notice.classList.add('is-expired');
-                    const copy = notice.querySelector('.login-lock-copy');
-                    if (copy) {
-                        copy.innerHTML = '<strong>Vous pouvez réessayer</strong>' +
-                            '<span>Le délai de blocage est écoulé.</span>';
-                    }
+                    notice.classList.add('is-expiring');
+                    window.setTimeout(function() {
+                        notice.remove();
+                    }, 350);
                 }
             }
 
