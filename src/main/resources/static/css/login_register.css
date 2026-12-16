@@ -1041,3 +1041,17 @@ input::placeholder { color: #a9afbb; }
         padding .35s ease,
         border-width .35s ease;
 }
+
+
+/* Prépare la hauteur pour permettre le repli progressif du bandeau. */
+#loginLockNotice.login-lock-notice {
+    max-height: 320px;
+    overflow: hidden;
+    transition:
+        opacity .3s ease,
+        transform .3s ease,
+        max-height .35s ease,
+        margin .35s ease,
+        padding .35s ease,
+        border-width .35s ease;
+}
