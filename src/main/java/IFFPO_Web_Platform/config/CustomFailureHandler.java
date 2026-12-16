@@ -29,6 +29,8 @@ public class CustomFailureHandler implements AuthenticationFailureHandler {
 
         // Les mauvais identifiants sont comptés sans révéler si le compte existe.
         if (exception instanceof BadCredentialsException) {
+            request.getSession(true).setAttribute(
+                    "LOGIN_ATTEMPT_IDENTIFIER", request.getParameter("username"));
             loginAttemptService.enregistrerEchec(
                     request.getParameter("username"),
                     request.getRemoteAddr()
