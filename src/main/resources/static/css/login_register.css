@@ -853,3 +853,34 @@ input::placeholder { color: #a9afbb; }
 .pane[data-pane="login"] #loginForm > .btn-primary {
     justify-content: center;
 }
+
+
+/* État de verrouillage IP : discret, sans horloge ni compte à rebours. */
+.login-lock-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 14px 0 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(153, 0, 0, .16);
+    border-radius: 12px;
+    background: rgba(153, 0, 0, .045);
+    color: #7d2525;
+    font: 500 12.5px/1.5 'Inter', sans-serif;
+}
+.login-lock-indicator {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #a83232;
+    box-shadow: 0 0 0 4px rgba(168, 50, 50, .10);
+}
+#loginForm .btn-primary:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    filter: grayscale(.15);
+    transform: none;
+    box-shadow: none;
+}
