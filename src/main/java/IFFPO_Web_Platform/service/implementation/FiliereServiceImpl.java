@@ -10,7 +10,6 @@ import IFFPO_Web_Platform.repository.FiliereRepository;
 import IFFPO_Web_Platform.service.FiliereService;
 import jakarta.transaction.Transactional;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
