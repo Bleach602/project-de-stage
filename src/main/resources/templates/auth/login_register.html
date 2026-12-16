@@ -156,10 +156,14 @@
                         Se connecter
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
-                    <form th:if="${loginSecurityDevMode}" th:action="@{/login/dev-unlock}" method="post" class="dev-unlock-form">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                        <button type="submit" class="dev-unlock-btn">Débloquer les tentatives (local / dev)</button>
-                    </form>
+                    <button th:if="${loginSecurityDevMode}" type="button" class="dev-unlock-btn"
+                            onclick="document.getElementById('devUnlockForm').requestSubmit()">
+                        Débloquer les tentatives (local / dev)
+                    </button>
+                </form>
+                <form th:if="${loginSecurityDevMode}" id="devUnlockForm"
+                      th:action="@{/login/dev-unlock}" method="post" class="dev-unlock-form">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 </form>
 
                 <p class="foot-link">Vous n'avez pas encore de compte ? <a onclick="switchTab('register')">S'inscrire</a></p>
