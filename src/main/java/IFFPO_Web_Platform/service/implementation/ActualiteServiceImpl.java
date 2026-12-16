@@ -41,7 +41,7 @@ public class ActualiteServiceImpl implements ActualiteService {
     @Override
     public ActualiteDTO trouverParId(Long id) {
 
-        Actualites actualites = actualiteRepository.findById(id)
+        Actualites actualites = actualiteRepository.findByIdWithPhoto(id)
                 .orElseThrow(()-> new RuntimeException("Actualité introuvable"));
 
         return convertToDTO(actualites);
