@@ -42,6 +42,8 @@ public class AuthController {
         long secondesCompte = loginAttemptService.getTempsRestantBlocageCompte(identifiant);
         long secondesRestantes = Math.max(secondesIp, secondesCompte);
         model.addAttribute("tempsBlocageIpSecondes", secondesRestantes);
+        model.addAttribute("tempsBlocageAffichage",
+                String.format("%02d:%02d", secondesRestantes / 60, secondesRestantes % 60));
         model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
         model.addAttribute("loginSecurityDevMode", loginSecurityDevMode);
         return "auth/login_register";
@@ -78,6 +80,8 @@ public class AuthController {
         long secondesCompte = loginAttemptService.getTempsRestantBlocageCompte(identifiant);
         long secondesRestantes = Math.max(secondesIp, secondesCompte);
         model.addAttribute("tempsBlocageIpSecondes", secondesRestantes);
+        model.addAttribute("tempsBlocageAffichage",
+                String.format("%02d:%02d", secondesRestantes / 60, secondesRestantes % 60));
         model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
         model.addAttribute("loginSecurityDevMode", loginSecurityDevMode);
         return "auth/login_register";
