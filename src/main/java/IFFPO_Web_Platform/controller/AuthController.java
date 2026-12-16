@@ -16,14 +16,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginAttemptService loginAttemptService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, LoginAttemptService loginAttemptService) {
         this.authService = authService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/inscription")
-    public String showLoginRegister(Model model){
+    public String showLoginRegister(Model model, HttpServletRequest request) {
         model.addAttribute("inscrireDTO", new InscriptionDTO());
+        model.addAttribute("connexionIpBloquee", loginAttemptService.estIpEnAttente(request.getRemoteAddr()));
         return "auth/login_register";
     }
 
