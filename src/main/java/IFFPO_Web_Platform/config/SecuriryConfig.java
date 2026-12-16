@@ -2,33 +2,36 @@ package IFFPO_Web_Platform.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authorization.AuthorityAuthorizationManager;
-import org.springframework.security.authorization.AuthorizationDecision;
-import org.springframework.security.authorization.AuthorizationManagers;
-import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecuriryConfig {
 
     private final CustomUserDetailService customUserDetailService;
     private final CustomFailureHandler customFailureHandler;
     private final CustomSuccessHandler successHandler;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
-    public SecuriryConfig(CustomUserDetailService customUserDetailService, CustomFailureHandler customFailureHandler, CustomSuccessHandler successHandler) {
+    public SecuriryConfig(
+            CustomUserDetailService customUserDetailService,
+            CustomFailureHandler customFailureHandler,
+            CustomSuccessHandler successHandler,
+            CustomAccessDeniedHandler accessDeniedHandler) {
         this.customUserDetailService = customUserDetailService;
         this.customFailureHandler = customFailureHandler;
         this.successHandler = successHandler;
+        this.accessDeniedHandler = accessDeniedHandler;
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -38,26 +41,42 @@ public class SecuriryConfig {
         httpSecurity
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/contact/whatsapp"))
 
-                .authorizeHttpRequests(auth->auth
-                        .requestMatchers("/","/offres", "/inscription", "/inscription/etape1",
-                                "/img/**", "/css/**", "/js/**","/archive","/robots.txt","/orientation",
-                                "/login","/api/contact/**").permitAll()
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler(accessDeniedHandler))
 
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/", "/offres", "/inscription", "/inscription/etape1",
+                                "/img/**", "/css/**", "/js/**", "/archive", "/robots.txt",
+                                "/orientation", "/login", "/api/contact/**",
+                                "/admin/access-refuse"
+                        ).permitAll()
 
                         .requestMatchers("/candidat/**").hasRole("CANDIDAT")
-                   // .requestMatchers("/admin/**").hasRole("ADMIN")
-                        //Back-office ADMIN: accessible à TOUT UTILISATEUR CONNECTÉ QUI N'EST PAS UN CANDIDAT
-                        .requestMatchers("/admin/**").not().hasRole("CANDIDAT")
+
+                        .requestMatchers("/dashboard/**", "/admin/**").hasAnyAuthority(
+                                "PERM_GESTION_UTILISATEURS",
+                                "PERM_GESTION_CONTENU",
+                                "PERM_GESTION_CANDIDATURE",
+                                "PERM_GESTION_SESSIONS",
+                                "PERM_GESTION_FILIERE",
+                                "PERM_VOIR_STATISTIQUES",
+                                "PERM_GESTION_ROLES",
+                                "PERM_GESTION_SPECIALITE",
+                                "PERM_GESTION_ACTUALITE"
+                        )
 
                         .anyRequest().authenticated())
-                .formLogin(form-> form
+
+                .formLogin(form -> form
                         .loginPage("/login")
-//                        .loginProcessingUrl("/login")
                         .successHandler(successHandler)
-                        .failureHandler(customFailureHandler).permitAll())
-                .logout(logout->logout
+                        .failureHandler(customFailureHandler)
+                        .permitAll())
+
+                .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?deconnexion=true").permitAll()
+                        .logoutSuccessUrl("/login?deconnexion=true")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                         .permitAll())
@@ -65,6 +84,5 @@ public class SecuriryConfig {
                 .userDetailsService(customUserDetailService);
 
         return httpSecurity.build();
-
     }
 }
