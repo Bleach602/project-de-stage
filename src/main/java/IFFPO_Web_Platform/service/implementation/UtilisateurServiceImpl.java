@@ -13,7 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -71,7 +70,6 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         utilisateur.setEmail(dto.getEmail());
         utilisateur.setMotDePasse(passwordEncoder.encode(dto.getMotDePasse()));
         utilisateur.setStatutCompte(StatutCompte.ACTIF);
-        utilisateur.setTentativesConnexionEchouees(0);
         utilisateur.setRole(role);
 
         return utilisateurRepository.save(utilisateur);
@@ -100,8 +98,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         utilisateur.setStatutCompte(dto.getStatutCompte());
 
         if (dto.getStatutCompte() == StatutCompte.ACTIF) {
-            utilisateur.setTentativesConnexionEchouees(0);
-        }
+            }
 
         return utilisateurRepository.save(utilisateur);
     }
@@ -112,8 +109,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         utilisateur.setStatutCompte(nouveauStatut);
 
         if (nouveauStatut == StatutCompte.ACTIF) {
-            utilisateur.setTentativesConnexionEchouees(0);
-        }
+            }
 
         utilisateurRepository.save(utilisateur);
     }
