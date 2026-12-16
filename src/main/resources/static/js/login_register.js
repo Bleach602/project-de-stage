@@ -163,9 +163,7 @@
             if (genericError) {
                 window.setTimeout(function() {
                     genericError.classList.add('is-dismissing');
-                    window.setTimeout(function() {
-                        genericError.remove();
-                    }, 250);
+                    window.setTimeout(function() { genericError.remove(); }, 250);
                 }, 10000);
             }
 
@@ -174,36 +172,39 @@
             const submitButton = document.querySelector('#loginForm button[type="submit"]');
             if (!notice || !countdown || !submitButton) return;
 
-            let remaining = Math.max(0, Number(notice.dataset.remainingSeconds) || 0);
+            const rawSeconds = notice.getAttribute('data-remaining-seconds');
+            const parsedSeconds = Number.parseInt(rawSeconds, 10);
+            const initialSeconds = Number.isFinite(parsedSeconds) && parsedSeconds > 0
+                ? parsedSeconds : 0;
 
-            function renderCountdown() {
-                const minutes = Math.floor(remaining / 60);
-                const seconds = remaining % 60;
-                countdown.textContent =
-                    String(minutes).padStart(2, '0') + ':' +
-                    String(seconds).padStart(2, '0');
-            }
+            // Le serveur fournit la durée initiale ; l'horloge locale calcule ensuite
+            // le temps écoulé sans requête AJAX ni dépendance à un compteur décrémenté.
+            const deadline = Date.now() + initialSeconds * 1000;
 
             function tick() {
-                renderCountdown();
-                if (remaining <= 0) {
-                    submitButton.disabled = false;
-                    submitButton.removeAttribute('aria-disabled');
-                    notice.classList.add('is-expired');
-                    const copy = notice.querySelector('.login-lock-copy');
-                    if (copy) {
-                        copy.innerHTML =
-                            '<strong>Vous pouvez réessayer</strong>' +
-                            '<span>Le délai de blocage affiché est écoulé.</span>';
-                    }
+                const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+                countdown.textContent = String(minutes).padStart(2, '0') + ':' +
+                    String(seconds).padStart(2, '0');
+
+                const locked = remaining > 0;
+                submitButton.disabled = locked;
+                submitButton.setAttribute('aria-disabled', String(locked));
+
+                if (locked) {
+                    window.setTimeout(tick, Math.min(1000, remaining * 1000));
                     return;
                 }
-                remaining -= 1;
-                window.setTimeout(tick, 1000);
+
+                notice.classList.add('is-expired');
+                const copy = notice.querySelector('.login-lock-copy');
+                if (copy) {
+                    copy.innerHTML = '<strong>Vous pouvez réessayer</strong>' +
+                        '<span>Le délai de blocage est écoulé.</span>';
+                }
             }
 
-            submitButton.disabled = remaining > 0;
-            submitButton.setAttribute('aria-disabled', String(remaining > 0));
             tick();
         })();
 
