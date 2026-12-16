@@ -5,7 +5,6 @@ import IFFPO_Web_Platform.service.AuthService;
 import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,16 +17,10 @@ public class AuthController {
 
     private final AuthService authService;
     private final LoginAttemptService loginAttemptService;
-    private final boolean loginSecurityDevMode;
 
-    public AuthController(
-            AuthService authService,
-            LoginAttemptService loginAttemptService,
-            @Value("${app.security.login.dev-unlock-enabled:false}") boolean loginSecurityDevMode
-    ) {
+    public AuthController(AuthService authService, LoginAttemptService loginAttemptService) {
         this.authService = authService;
         this.loginAttemptService = loginAttemptService;
-        this.loginSecurityDevMode = loginSecurityDevMode;
     }
 
     @GetMapping("/inscription")
@@ -45,7 +38,6 @@ public class AuthController {
         model.addAttribute("tempsBlocageAffichage",
                 String.format("%02d:%02d", secondesRestantes / 60, secondesRestantes % 60));
         model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
-        model.addAttribute("loginSecurityDevMode", loginSecurityDevMode);
         return "auth/login_register";
     }
 
@@ -83,7 +75,6 @@ public class AuthController {
         model.addAttribute("tempsBlocageAffichage",
                 String.format("%02d:%02d", secondesRestantes / 60, secondesRestantes % 60));
         model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
-        model.addAttribute("loginSecurityDevMode", loginSecurityDevMode);
         return "auth/login_register";
     }
 }
