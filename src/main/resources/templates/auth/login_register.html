@@ -132,7 +132,10 @@
                             <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
                             <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
-                        <span>Connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
+                        <div class="login-wait-body">
+                            <span>Connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
+                            <div class="login-wait-track" aria-hidden="true"><span></span></div>
+                        </div>
                     </div>
                     family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/login_register.css}">
