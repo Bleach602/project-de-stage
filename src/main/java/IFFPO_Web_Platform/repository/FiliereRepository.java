@@ -16,7 +16,7 @@ public interface FiliereRepository extends JpaRepository<Filiere, Long> {
     List<Filiere> findByStatutFiliere(StatutFiliere statutFiliere);
 
     @EntityGraph(attributePaths = {"specialites"})
-    @Query("SELECT DISTINCT f FROM Filiere f")
+    @Query("SELECT DISTINCT f FROM Filiere f ORDER BY f.id DESC")
     List<Filiere> findAllWithSpecialites();
 
     //METHODES POUR LES STATS
