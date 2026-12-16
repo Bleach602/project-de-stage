@@ -3,7 +3,6 @@ package IFFPO_Web_Platform.controller;
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.service.AuthService;
 import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,9 +18,8 @@ public class AuthController {
     private final AuthService authService;
     private final LoginAttemptService loginAttemptService;
 
-    public AuthController(AuthService authService, LoginAttemptService loginAttemptService) {
+    public AuthController(AuthService authService) {
         this.authService = authService;
-        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/inscription")
@@ -50,24 +48,8 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String backLoginRegister(
-            @RequestParam(value = "error", required = false) String error,
-            Model model,
-            HttpServletRequest request
-    ) {
+    public String backLoginRegister(Model model) {
         model.addAttribute("inscrireDTO", new InscriptionDTO());
-
-        String identifiant = (String) request.getSession(true)
-                .getAttribute("LOGIN_ATTEMPT_IDENTIFIER");
-        boolean loginBlocked = loginAttemptService.estEnAttente(
-                identifiant, request.getRemoteAddr());
-
-        model.addAttribute("loginBlocked", loginBlocked);
-        if (!loginBlocked) {
-            request.getSession(false).removeAttribute("LOGIN_ATTEMPT_IDENTIFIER");
-        }
-
         return "auth/login_register";
     }
-
 }
