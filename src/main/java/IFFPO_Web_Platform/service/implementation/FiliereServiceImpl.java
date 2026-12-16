@@ -94,7 +94,7 @@ public class FiliereServiceImpl implements FiliereService {
 
     @Override
     public List<FiliereDTO> toutesFilieres() {
-        return filiereRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream() //Tri DESC
+        return filiereRepository.findAllWithSpecialites().stream() // Chargement groupé des spécialités, tri DESC
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
