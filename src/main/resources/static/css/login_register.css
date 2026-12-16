@@ -830,3 +830,26 @@ input::placeholder { color: #a9afbb; }
 }
 
 
+
+
+/* Sécurise l'empilement vertical du formulaire de connexion */
+.pane[data-pane="login"] #loginForm {
+    display: block;
+    width: 100%;
+}
+.pane[data-pane="login"] #loginForm > .field,
+.pane[data-pane="login"] #loginForm > .remember-row,
+.pane[data-pane="login"] #loginForm > .btn-primary {
+    display: flex;
+    width: 100%;
+}
+.pane[data-pane="login"] #loginForm > .field {
+    flex-direction: column;
+    align-items: stretch;
+}
+.pane[data-pane="login"] #loginForm > .remember-row {
+    flex-direction: row;
+}
+.pane[data-pane="login"] #loginForm > .btn-primary {
+    justify-content: center;
+}
