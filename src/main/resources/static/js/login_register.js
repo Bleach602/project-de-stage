@@ -179,6 +179,8 @@
                 ? Math.max(0, secondsFromServer) : 0;
             const deadline = Date.now() + initialSeconds * 1000;
 
+            let timerId = null;
+
             function renderCountdown() {
                 const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
                 const minutes = Math.floor(remaining / 60);
@@ -192,7 +194,7 @@
                 submitButton.setAttribute('aria-disabled', String(remaining > 0));
 
                 if (remaining === 0) {
-                    window.clearInterval(timerId);
+                    if (timerId !== null) window.clearInterval(timerId);
                     notice.classList.add('is-expired');
                     const copy = notice.querySelector('.login-lock-copy');
                     if (copy) {
@@ -203,8 +205,9 @@
             }
 
             renderCountdown();
-            const timerId = initialSeconds > 0
-                ? window.setInterval(renderCountdown, 1000) : null;
+            if (initialSeconds > 0) {
+                timerId = window.setInterval(renderCountdown, 1000);
+            }
         })();
 
         // ============================================================
