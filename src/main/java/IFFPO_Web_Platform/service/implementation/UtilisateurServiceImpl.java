@@ -25,16 +25,21 @@ public class UtilisateurServiceImpl implements UtilisateurService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UtilisateurServiceImpl(UtilisateurRepository utilisateurRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
+    public UtilisateurServiceImpl(
+            UtilisateurRepository utilisateurRepository,
+            RoleRepository roleRepository,
+            PasswordEncoder passwordEncoder
+    ) {
         this.utilisateurRepository = utilisateurRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Override
-    public Page<Utilisateur> listeAvecFiltre(String categorie, Long roleId,
-                                             StatutCompte statutCompte, String recherche,
-                                             Pageable pageable) {
+    public Page<Utilisateur> listeAvecFiltre(
+            String categorie, Long roleId, StatutCompte statutCompte,
+            String recherche, Pageable pageable
+    ) {
         return utilisateurRepository.findAll(
                 UtilisateurSpecification.avecFiltres(categorie, roleId, statutCompte, recherche),
                 pageable
@@ -44,19 +49,18 @@ public class UtilisateurServiceImpl implements UtilisateurService {
     @Override
     public Utilisateur trouverParId(Long id) {
         return utilisateurRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("User non trouvé."));
+                .orElseThrow(() -> new RuntimeException("User non trouvé."));
     }
 
     @Override
     public Utilisateur creerUserAdministratif(UserCreateDTO dto) {
-
         Role role = roleRepository.findById(dto.getRoleId())
-                .orElseThrow(()-> new RuntimeException("Role non trouvé."));
+                .orElseThrow(() -> new RuntimeException("Role non trouvé."));
 
-        //Ce Formulaire ne cree jamais de ROLE_CANDIDAT...
-        //Les candidats s'inscrivent eux memes via /inscription...
-        if (ROLE_CANDIDAT.equals(role.getIntitule())){
-            throw new IllegalStateException("Impossible d'attribuer ROLE_CANDIDAT depuis ce formulaire.");
+        if (ROLE_CANDIDAT.equals(role.getIntitule())) {
+            throw new IllegalStateException(
+                    "Impossible d'attribuer ROLE_CANDIDAT depuis ce formulaire."
+            );
         }
 
         Utilisateur utilisateur = new Utilisateur();
@@ -73,19 +77,16 @@ public class UtilisateurServiceImpl implements UtilisateurService {
 
     @Override
     public Utilisateur modifier(Long id, UserUpdateDTO dto) {
-
         Utilisateur utilisateur = trouverParId(id);
         Role newRole = roleRepository.findById(dto.getRoleId())
-                .orElseThrow(()-> new RuntimeException("User non trouvé."));
+                .orElseThrow(() -> new RuntimeException("User non trouvé."));
 
         boolean ancienEstCandidat = ROLE_CANDIDAT.equals(utilisateur.getRole().getIntitule());
         boolean nouveauEstCandidat = ROLE_CANDIDAT.equals(newRole.getIntitule());
 
-        //REGLE METIER : Impossible de changer de categorie (candidat <--> administratifs)
-        if (ancienEstCandidat != nouveauEstCandidat){
+        if (ancienEstCandidat != nouveauEstCandidat) {
             throw new IllegalStateException(
-                    "Impossible de changer la categorie de role d'un user" +
-                            "(candidat et administratif sont etanches)"
+                    "Impossible de changer la catégorie de rôle d'un utilisateur."
             );
         }
 
@@ -101,35 +102,26 @@ public class UtilisateurServiceImpl implements UtilisateurService {
 
     @Override
     public void changerStatut(Long id, StatutCompte nouveauStatut) {
-
         Utilisateur utilisateur = trouverParId(id);
         utilisateur.setStatutCompte(nouveauStatut);
+
         utilisateurRepository.save(utilisateur);
     }
 
-
     @Override
     public List<Utilisateur> trouverPermisions_Gest_cont_LimitDEUX() {
-        return  utilisateurRepository
-                .findUtilisateursAvecPermission("PERM_GESTION_CONTENU")
-                .stream()
-                .limit(3)
-                .toList();
+        return utilisateurRepository.findUtilisateursAvecPermission("PERM_GESTION_CONTENU")
+                .stream().limit(3).toList();
     }
 
     @Override
     public List<Utilisateur> trouverPermisions_Gest_Candidat_LimitDEUX() {
-        return  utilisateurRepository
-                .findUtilisateursAvecPermission("PERM_GESTION_CANDIDATURE")
-                .stream()
-                .limit(1)
-                .toList();
+        return utilisateurRepository.findUtilisateursAvecPermission("PERM_GESTION_CANDIDATURE")
+                .stream().limit(1).toList();
     }
 
     @Override
     public long compterUtilisateurs() {
         return utilisateurRepository.count();
     }
-
-
 }

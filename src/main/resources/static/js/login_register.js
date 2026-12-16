@@ -154,6 +154,63 @@
         };
     
         // ============================================================
+
+        // ============================================================
+        // 6. MESSAGES DE CONNEXION ET COMPTE À REBOURS DU BLOCAGE IP
+        // ============================================================
+        (function() {
+            const genericError = document.querySelector('.error-global');
+            if (genericError) {
+                window.setTimeout(function() {
+                    genericError.classList.add('is-dismissing');
+                    window.setTimeout(function() { genericError.remove(); }, 250);
+                }, 10000);
+            }
+
+            const notice = document.getElementById('loginLockNotice');
+            const countdown = document.getElementById('loginLockCountdown');
+            const submitButton = document.querySelector('#loginForm button[type="submit"]');
+            if (!notice || !countdown || !submitButton) return;
+
+            const secondsFromServer = Number.parseInt(
+                notice.getAttribute('data-remaining-seconds') || '0', 10
+            );
+            const initialSeconds = Number.isFinite(secondsFromServer)
+                ? Math.max(0, secondsFromServer) : 0;
+            const deadline = Date.now() + initialSeconds * 1000;
+
+            let timerId = null;
+
+            function renderCountdown() {
+                const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+
+                countdown.textContent =
+                    String(minutes).padStart(2, '0') + ':' +
+                    String(seconds).padStart(2, '0');
+
+                submitButton.disabled = remaining > 0;
+                submitButton.setAttribute('aria-disabled', String(remaining > 0));
+
+                if (remaining === 0) {
+                    if (timerId !== null) window.clearInterval(timerId);
+                    notice.classList.add('is-expired');
+                    const copy = notice.querySelector('.login-lock-copy');
+                    if (copy) {
+                        copy.innerHTML = '<strong>Vous pouvez réessayer</strong>' +
+                            '<span>Le délai de blocage est écoulé.</span>';
+                    }
+                }
+            }
+
+            renderCountdown();
+            if (initialSeconds > 0) {
+                timerId = window.setInterval(renderCountdown, 1000);
+            }
+        })();
+
+        // ============================================================
         // 7. LOGIN SUBMIT (Spring Boot)
         // ============================================================
         document.getElementById('loginForm').addEventListener('submit', function(e) {

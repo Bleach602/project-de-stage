@@ -2,6 +2,7 @@ package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.service.AuthService;
+import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -10,20 +11,33 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginAttemptService loginAttemptService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, LoginAttemptService loginAttemptService) {
         this.authService = authService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/inscription")
-    public String showLoginRegister(Model model){
+    public String showLoginRegister(Model model, HttpServletRequest request) {
         model.addAttribute("inscrireDTO", new InscriptionDTO());
+        String identifiant = null;
+        if (request.getSession(false) != null) {
+            Object dernierIdentifiant = request.getSession(false).getAttribute("LOGIN_ATTEMPT_IDENTIFIER");
+            if (dernierIdentifiant instanceof String valeur) identifiant = valeur;
+        }
+        long secondesIp = loginAttemptService.getTempsRestantBlocageIp(request.getRemoteAddr());
+        long secondesCompte = loginAttemptService.getTempsRestantBlocageCompte(identifiant);
+        long secondesRestantes = Math.max(secondesIp, secondesCompte);
+        model.addAttribute("tempsBlocageIpSecondes", secondesRestantes);
+        model.addAttribute("tempsBlocageAffichage",
+                String.format("%02d:%02d", secondesRestantes / 60, secondesRestantes % 60));
+        model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
         return "auth/login_register";
     }
 
@@ -47,15 +61,20 @@ public class AuthController {
     }
 
     @GetMapping("/login")
-    public String backLoginRegister(
-            @RequestParam(value = "error", required = false) String error,
-            Model model
-    ) {
-
+    public String backLoginRegister(Model model, HttpServletRequest request) {
         model.addAttribute("inscrireDTO", new InscriptionDTO());
-
+        String identifiant = null;
+        if (request.getSession(false) != null) {
+            Object dernierIdentifiant = request.getSession(false).getAttribute("LOGIN_ATTEMPT_IDENTIFIER");
+            if (dernierIdentifiant instanceof String valeur) identifiant = valeur;
+        }
+        long secondesIp = loginAttemptService.getTempsRestantBlocageIp(request.getRemoteAddr());
+        long secondesCompte = loginAttemptService.getTempsRestantBlocageCompte(identifiant);
+        long secondesRestantes = Math.max(secondesIp, secondesCompte);
+        model.addAttribute("tempsBlocageIpSecondes", secondesRestantes);
+        model.addAttribute("tempsBlocageAffichage",
+                String.format("%02d:%02d", secondesRestantes / 60, secondesRestantes % 60));
+        model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
         return "auth/login_register";
     }
-
-
 }

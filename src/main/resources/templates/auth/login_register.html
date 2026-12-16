@@ -9,8 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/login_register.css}">
-    <link rel="stylesheet" href="../../static/css/role-gestion_users.css">
+    <link rel="stylesheet" th:href="@{/css/login_register.css(v=20261217)}">
 </head>
 
 <body>
@@ -102,32 +101,9 @@
             <section class="pane" data-pane="login">
                 <form id="loginForm" th:action="@{/login}" method="post" novalidate>
 
-                    <div th:if="${param.error}" class="error-global">
-
+                    <div th:if="${param.error}" th:unless="${connexionIpBloquee}" class="error-global" role="alert">
                         <i class="bx bx-error-circle"></i>
-
-                        <div th:switch="${param.error[0]}">
-
-        <span th:case="'compte_bloque'">
-            Votre compte a été bloqué.
-            Contactez l'administrateur.
-        </span>
-
-                            <span th:case="'compte_inactif'">
-            Votre compte est actuellement inactif.
-            Contactez l'administrateur.
-        </span>
-
-                            <span th:case="'identifiants_invalides'">
-            Email ou mot de passe incorrect.
-        </span>
-
-                            <span th:case="*">
-            Une erreur est survenue lors de la connexion.
-        </span>
-
-                        </div>
-
+                        <span>Identifiants incorrects ou connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
                     </div>
 
                     <div class="field" id="loginEmailField">
@@ -157,7 +133,27 @@
                     </div>
 
 
-                    <button type="submit" class="btn btn-primary">
+                    <div class="login-lock-notice" th:if="${connexionIpBloquee}"
+                         id="loginLockNotice" role="status" aria-live="polite"
+                         th:attr="data-remaining-seconds=${tempsBlocageIpSecondes}">
+                        <span class="login-lock-icon" aria-hidden="true">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" focusable="false">
+                                <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                                <path d="M8 10V7a4 4 0 1 1 8 0v3"></path>
+                                <path d="M12 14v3"></path>
+                            </svg>
+                        </span>
+                        <span class="login-lock-copy">
+                            <strong>Connexion temporairement indisponible</strong>
+                            <span>Vous pourrez effectuer une nouvelle tentative dans</span>
+                            <span class="login-lock-countdown" id="loginLockCountdown" th:text="${tempsBlocageAffichage}">00:00</span>
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"
+                            th:disabled="${connexionIpBloquee}"
+                            th:attr="aria-disabled=${connexionIpBloquee}">
                         Se connecter
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
@@ -313,6 +309,6 @@
     <span id="toastMsg">Bienvenue !</span>
 </div>
 
-<script th:src="@{/js/login_register.js}"></script>
+<script th:src="@{/js/login_register.js(v=20261217)}"></script>
 </body>
 </html>

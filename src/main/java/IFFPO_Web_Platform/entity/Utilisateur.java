@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,13 +47,10 @@ public class Utilisateur {
     private List<Candidature> candidatures = new ArrayList<>();
 
     /**
-     * Une seule fiche d'inscription
-     * par utilisateur.
+     * Une seule fiche d'inscription par utilisateur.
      */
     @OneToOne(mappedBy = "utilisateur",
             cascade = CascadeType.ALL,
             orphanRemoval = true)
     private FicheInscription ficheInscription;
-
-
 }
