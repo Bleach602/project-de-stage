@@ -32,9 +32,11 @@ public class CustomFailureHandler implements AuthenticationFailureHandler {
             request.getSession(true).setAttribute(
                     "LOGIN_ATTEMPT_IDENTIFIER", request.getParameter("username"));
             loginAttemptService.enregistrerEchec(
-                    request.getParameter("username"),
-                    request.getRemoteAddr()
-            );
+                    request.getParameter("username"), request.getRemoteAddr());
+        } else {
+            // Les comptes inactifs ou bloqués ne sont pas modifiés,
+            // mais leur tentative contribue à la limite indépendante par IP.
+            loginAttemptService.enregistrerEchecIp(request.getRemoteAddr());
         }
 
         response.sendRedirect(request.getContextPath()
