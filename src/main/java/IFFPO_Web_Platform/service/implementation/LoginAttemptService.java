@@ -19,7 +19,7 @@ public class LoginAttemptService {
 
     private static final String ACCOUNT = "ACCOUNT";
     private static final String IP = "IP";
-    private static final int IP_MAX_FAILURES = 10;
+    private static final int IP_MAX_FAILURES = 5;
 
     private final JdbcTemplate jdbcTemplate;
     private final byte[] hmacSecret;
@@ -123,7 +123,7 @@ public class LoginAttemptService {
 
         if (StringUtils.hasText(identifiant)
                 && estBloque(ACCOUNT,
-                hacher("account:" + identifiant.trim().toLowerCase()), now)) {
+                hacher("account:" + identifiant.trim().toLowerCase(Locale.ROOT)), now)) {
             return true;
         }
 
