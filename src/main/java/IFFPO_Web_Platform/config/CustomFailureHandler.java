@@ -27,17 +27,15 @@ public class CustomFailureHandler implements AuthenticationFailureHandler {
             AuthenticationException exception
     ) throws IOException, ServletException {
 
-        /*
-         * Spring Security masque normalement UsernameNotFoundException en
-         * BadCredentialsException. On ne compte que les mauvais identifiants :
-         * une panne technique ou un compte déjà bloqué ne doit pas incrémenter.
-         */
+        // Les mauvais identifiants sont comptés sans révéler si le compte existe.
         if (exception instanceof BadCredentialsException) {
-            loginAttemptService.enregistrerEchec(request.getParameter("username"));
+            loginAttemptService.enregistrerEchec(
+                    request.getParameter("username"),
+                    request.getRemoteAddr()
+            );
         }
 
-        // Même réponse pour compte inconnu, inactif, bloqué ou mot de passe erroné.
-        // Cela évite de révéler l'existence ou l'état d'un compte.
-        response.sendRedirect("/login?error=identifiants_invalides");
+        response.sendRedirect(request.getContextPath()
+                + "/login?error=identifiants_invalides");
     }
 }
