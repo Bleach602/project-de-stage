@@ -16,52 +16,91 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long>,
         JpaSpecificationExecutor<Utilisateur> {
 
     @Query("SELECT u FROM Utilisateur u " +
-    "LEFT JOIN FETCH u.role r " +
+            "LEFT JOIN FETCH u.role r " +
             "LEFT JOIN FETCH r.permissions " +
-    "WHERE u.email = :email")
-    Optional<Utilisateur> findByEmail(@Param("email") String email); //For DataInitializer...
+            "WHERE u.email = :email")
+    Optional<Utilisateur> findByEmail(@Param("email") String email); // For DataInitializer...
 
-    //JpaSpecificationExecutor : Permet de combiner filtres optionnels sans ecrire une requete par
-    //combinaison possible.
+    /**
+     * Incrémente atomiquement le compteur et bloque le compte au seuil défini.
+     * La mise à jour ne concerne que les comptes encore actifs.
+     */
+    @Modifying
+    @Query("""
+            UPDATE Utilisateur u
+            SET u.tentativesConnexionEchouees = u.tentativesConnexionEchouees + 1,
+                u.statutCompte = CASE
+                    WHEN u.tentativesConnexionEchouees + 1 >= :limite
+                    THEN :statutBloque
+                    ELSE u.statutCompte
+                END
+            WHERE LOWER(u.email) = LOWER(:email)
+              AND u.statutCompte = :statutActif
+            """)
+    int enregistrerEchecConnexion(
+            @Param("email") String email,
+            @Param("limite") int limite,
+            @Param("statutActif") StatutCompte statutActif,
+            @Param("statutBloque") StatutCompte statutBloque
+    );
 
-    //METHODES POUR LES STATS(02)
+    /**
+     * Remet à zéro le compteur après une authentification réussie.
+     */
+    @Modifying
+    @Query("""
+            UPDATE Utilisateur u
+            SET u.tentativesConnexionEchouees = 0
+            WHERE LOWER(u.email) = LOWER(:email)
+              AND u.statutCompte = :statutActif
+            """)
+    int reinitialiserEchecsConnexion(
+            @Param("email") String email,
+            @Param("statutActif") StatutCompte statutActif
+    );
+
+    // JpaSpecificationExecutor : combine les filtres optionnels.
+
+    // METHODES POUR LES STATS
     long countByRole_Intitule(String intitule);
 
     @Query("SELECT u.dateInscription FROM Utilisateur u " +
             "WHERE u.role.intitule = :intitule AND u.dateInscription BETWEEN :debut AND :fin")
-    List<LocalDateTime> findDatesInscriptionParRoleEntrePeriode(@Param("intitule") String intitule,
-                                                                @Param("debut") LocalDateTime debut,
-                                                                @Param("fin") LocalDateTime fin);
+    List<LocalDateTime> findDatesInscriptionParRoleEntrePeriode(
+            @Param("intitule") String intitule,
+            @Param("debut") LocalDateTime debut,
+            @Param("fin") LocalDateTime fin
+    );
 
-    //BLOQUER COMPTE APRES 03 JOURS SANS SOUMISSION DE CANDIDATURE
-    List<Utilisateur> findByRole_IntituleAndStatutCompteAndDateInscriptionBefore(String intitule,
-                                                                                 StatutCompte statut, LocalDateTime avant);
+    // BLOQUER COMPTE APRES 03 JOURS SANS SOUMISSION DE CANDIDATURE
+    List<Utilisateur> findByRole_IntituleAndStatutCompteAndDateInscriptionBefore(
+            String intitule, StatutCompte statut, LocalDateTime avant
+    );
 
-    // pour recupérer les permissions adéquoit
+    // Récupérer les utilisateurs possédant une permission donnée.
     @Query("""
-    SELECT DISTINCT u
-    FROM Utilisateur u
-    JOIN u.role r
-    JOIN r.permissions p
-    WHERE p.nom = :permission""")
+            SELECT DISTINCT u
+            FROM Utilisateur u
+            JOIN u.role r
+            JOIN r.permissions p
+            WHERE p.nom = :permission
+            """)
     List<Utilisateur> findUtilisateursAvecPermission(@Param("permission") String permission);
 
-
-    //filtrage des utilisaturs éligible à la suppression de compte
+    // Filtrage des utilisateurs éligibles à la suppression de compte.
     @Modifying
     @Query("""
-        Delete  FROM Utilisateur u
-           WHERE u.dateInscription < :limit
-               AND NOT EXISTS (
-                   SELECT 1 FROM FicheInscription f
-                       WHERE f.utilisateur.id= u.id
-                   )
-        AND NOT EXISTS (
-            SELECT 1 FROM Candidature c
-                WHERE c.utilisateur.id = u.id
-            )
-                And u.role.id =1
-    """)
+            DELETE FROM Utilisateur u
+            WHERE u.dateInscription < :limit
+              AND NOT EXISTS (
+                  SELECT 1 FROM FicheInscription f
+                  WHERE f.utilisateur.id = u.id
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM Candidature c
+                  WHERE c.utilisateur.id = u.id
+              )
+              AND u.role.id = 1
+            """)
     int findUserEligibleForDeletion(@Param("limit") LocalDateTime limit);
-
 }
