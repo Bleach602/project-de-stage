@@ -21,44 +21,6 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long>,
             "WHERE u.email = :email")
     Optional<Utilisateur> findByEmail(@Param("email") String email); // For DataInitializer...
 
-    /**
-     * Incrémente atomiquement le compteur et bloque le compte au seuil défini.
-     * La mise à jour ne concerne que les comptes encore actifs.
-     */
-    @Modifying
-    @Query("""
-            UPDATE Utilisateur u
-            SET u.tentativesConnexionEchouees = u.tentativesConnexionEchouees + 1,
-                u.statutCompte = CASE
-                    WHEN u.tentativesConnexionEchouees + 1 >= :limite
-                    THEN :statutBloque
-                    ELSE u.statutCompte
-                END
-            WHERE LOWER(u.email) = LOWER(:email)
-              AND u.statutCompte = :statutActif
-            """)
-    int enregistrerEchecConnexion(
-            @Param("email") String email,
-            @Param("limite") int limite,
-            @Param("statutActif") StatutCompte statutActif,
-            @Param("statutBloque") StatutCompte statutBloque
-    );
-
-    /**
-     * Remet à zéro le compteur après une authentification réussie.
-     */
-    @Modifying
-    @Query("""
-            UPDATE Utilisateur u
-            SET u.tentativesConnexionEchouees = 0
-            WHERE LOWER(u.email) = LOWER(:email)
-              AND u.statutCompte = :statutActif
-            """)
-    int reinitialiserEchecsConnexion(
-            @Param("email") String email,
-            @Param("statutActif") StatutCompte statutActif
-    );
-
     // JpaSpecificationExecutor : combine les filtres optionnels.
 
     // METHODES POUR LES STATS
