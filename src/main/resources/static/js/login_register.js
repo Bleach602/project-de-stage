@@ -172,40 +172,39 @@
             const submitButton = document.querySelector('#loginForm button[type="submit"]');
             if (!notice || !countdown || !submitButton) return;
 
-            const rawSeconds = notice.getAttribute('data-remaining-seconds');
-            const parsedSeconds = Number.parseInt(rawSeconds, 10);
-            const initialSeconds = Number.isFinite(parsedSeconds) && parsedSeconds > 0
-                ? parsedSeconds : 0;
-
-            // Le serveur fournit la durée initiale ; l'horloge locale calcule ensuite
-            // le temps écoulé sans requête AJAX ni dépendance à un compteur décrémenté.
+            const secondsFromServer = Number.parseInt(
+                notice.getAttribute('data-remaining-seconds') || '0', 10
+            );
+            const initialSeconds = Number.isFinite(secondsFromServer)
+                ? Math.max(0, secondsFromServer) : 0;
             const deadline = Date.now() + initialSeconds * 1000;
 
-            function tick() {
+            function renderCountdown() {
                 const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
                 const minutes = Math.floor(remaining / 60);
                 const seconds = remaining % 60;
-                countdown.textContent = String(minutes).padStart(2, '0') + ':' +
+
+                countdown.textContent =
+                    String(minutes).padStart(2, '0') + ':' +
                     String(seconds).padStart(2, '0');
 
-                const locked = remaining > 0;
-                submitButton.disabled = locked;
-                submitButton.setAttribute('aria-disabled', String(locked));
+                submitButton.disabled = remaining > 0;
+                submitButton.setAttribute('aria-disabled', String(remaining > 0));
 
-                if (locked) {
-                    window.setTimeout(tick, Math.min(1000, remaining * 1000));
-                    return;
-                }
-
-                notice.classList.add('is-expired');
-                const copy = notice.querySelector('.login-lock-copy');
-                if (copy) {
-                    copy.innerHTML = '<strong>Vous pouvez réessayer</strong>' +
-                        '<span>Le délai de blocage est écoulé.</span>';
+                if (remaining === 0) {
+                    window.clearInterval(timerId);
+                    notice.classList.add('is-expired');
+                    const copy = notice.querySelector('.login-lock-copy');
+                    if (copy) {
+                        copy.innerHTML = '<strong>Vous pouvez réessayer</strong>' +
+                            '<span>Le délai de blocage est écoulé.</span>';
+                    }
                 }
             }
 
-            tick();
+            renderCountdown();
+            const timerId = initialSeconds > 0
+                ? window.setInterval(renderCountdown, 1000) : null;
         })();
 
         // ============================================================
