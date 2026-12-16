@@ -1,0 +1,1443 @@
+
+:root {
+    --sidebar-bg-start: #0c0c1a;
+    --sidebar-bg-end: #111128;
+    --sidebar-border: rgba(255, 255, 255, 0.04);
+    --sidebar-text-primary: #e8edf5;
+    --sidebar-text-secondary: rgba(255, 255, 255, 0.6);
+    --sidebar-text-muted: rgba(255, 255, 255, 0.3);
+    --sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+    --sidebar-active-bg: rgba(0, 150, 255, 0.08);
+    --sidebar-active-border: rgba(0, 150, 255, 0.12);
+
+    --gold: #f5a623;
+    --gold-gradient: linear-gradient(135deg, #f5a623, #f7c948);
+    --gold-light: rgba(245, 166, 35, 0.12);
+    --gold-glow: 0 0 30px rgba(245, 166, 35, 0.06);
+
+    --blue-cyan: #0096dc;
+    --blue-cyan-gradient: linear-gradient(135deg, #0096dc, #00b4d8);
+    --blue-cyan-light: rgba(0, 150, 220, 0.08);
+
+    --success-green: #22c55e;
+    --danger-red: #ef4444;
+    --danger-red-light: rgba(239, 68, 68, 0.08);
+
+    --sidebar-radius-sm: 8px;
+    --sidebar-radius-md: 12px;
+    --sidebar-radius-lg: 16px;
+    --sidebar-radius-full: 9999px;
+
+    --sidebar-shadow: 4px 0 40px rgba(0, 0, 0, 0.4);
+    --sidebar-transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    --sidebar-transition-slow: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   CONTENEUR PRINCIPAL
+   ============================================================ */
+.sidebar {
+    width: 290px;
+    background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 50%, var(--sidebar-bg-start) 100%);
+    color: var(--sidebar-text-primary);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    scrollbar-width: none;
+    overflow-y: auto; /* scroll naturel de la sidebar */
+    flex-shrink: 0;
+    transition: var(--sidebar-transition);
+    z-index: 100;
+    border-right: 1px solid var(--sidebar-border);
+    box-shadow: var(--sidebar-shadow);
+}
+
+/* Effet de brillance latérale */
+.sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(180deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.02) 30%,
+    rgba(245, 166, 35, 0.05) 50%,
+    rgba(255, 255, 255, 0.02) 70%,
+    transparent 100%
+    );
+    pointer-events: none;
+}
+
+/* Overlay de fond subtil */
+.sidebar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+            radial-gradient(ellipse at 20% 50%, rgba(0, 150, 220, 0.03) 0%, transparent 70%),
+            radial-gradient(ellipse at 80% 20%, rgba(245, 166, 35, 0.02) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+/* Scrollbar personnalisée */
+.sidebar::-webkit-scrollbar {
+    width: 3px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    transition: var(--sidebar-transition);
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* ============================================================
+   EN-TÊTE
+   ============================================================ */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.6rem 1.5rem 1.2rem;
+    border-bottom: 1px solid var(--sidebar-border);
+    position: relative;
+    flex-shrink: 0;
+}
+
+.sidebar-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 15%;
+    width: 70%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(245, 166, 35, 0.08), transparent);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-visual {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--sidebar-radius-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid rgba(245, 166, 35, 0.15);
+    box-shadow: 0 4px 20px rgba(0, 150, 220, 0.15),
+    inset 0 0 30px rgba(245, 166, 35, 0.05);
+    transition: var(--sidebar-transition);
+}
+
+.brand-visual:hover {
+    border-color: var(--gold);
+    box-shadow: 0 4px 30px rgba(245, 166, 35, 0.2),
+    inset 0 0 30px rgba(245, 166, 35, 0.1);
+}
+
+.brand-visual img,
+.brand-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 30px;
+    display: block;
+    transition: var(--sidebar-transition-slow);
+    padding: 2px;
+}
+
+.brand-visual:hover .brand-logo-img {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+}
+
+.brand-visual-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+    rgba(0, 150, 220, 0.15) 0%,
+    rgba(245, 166, 35, 0.08) 100%);
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    transition: var(--sidebar-transition);
+    pointer-events: none;
+}
+
+.brand-visual:hover .brand-visual-overlay {
+    opacity: 0.6;
+}
+
+.brand-visual::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 20%,
+    rgba(245, 166, 35, 0.1) 0%,
+    transparent 70%);
+    opacity: 0;
+    transition: var(--sidebar-transition);
+    pointer-events: none;
+}
+
+.brand-visual:hover::after {
+    opacity: 1;
+}
+
+.brand-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    width: 100%;
+    height: 100%;
+}
+
+.brand-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.brand-icon-text {
+    font-size: 1.2rem;
+    color: var(--gold);
+    opacity: 0.8;
+    text-shadow: 0 0 20px rgba(245, 166, 35, 0.3);
+    animation: sparkle 3s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+.brand-content h1 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.brand-content h1 span {
+    background: var(--gold-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+}
+
+.brand-content p {
+    font-size: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--sidebar-text-muted);
+    font-weight: 600;
+    margin: 0.1rem 0 0 0;
+}
+
+.sidebar-close {
+    display: none;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--sidebar-border);
+    color: var(--sidebar-text-secondary);
+    cursor: pointer;
+    padding: 6px;
+    transition: var(--sidebar-transition);
+    border-radius: var(--sidebar-radius-sm);
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.sidebar-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.sidebar-close:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.08);
+    transform: rotate(90deg);
+}
+
+/* ============================================================
+   CARTE CANDIDAT (PREMIUM)
+   ============================================================ */
+.candidate-card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+    margin: 0.8rem 1.2rem 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: var(--sidebar-radius-md);
+    border: 1px solid var(--sidebar-border);
+    backdrop-filter: blur(10px);
+    transition: var(--sidebar-transition);
+    position: relative;
+    flex-shrink: 0;
+}
+
+.candidate-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--sidebar-radius-md);
+    background: linear-gradient(135deg, rgba(0, 150, 220, 0.04), rgba(245, 166, 35, 0.02));
+    pointer-events: none;
+}
+
+.candidate-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.06);
+    transform: translateY(-1px);
+}
+
+.candidate-avatar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.candidate-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--blue-cyan-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 150, 220, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.04);
+}
+
+.candidate-status {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--success-green);
+    border-radius: 50%;
+    border: 2.5px solid var(--sidebar-bg-start);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+}
+
+.candidate-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.candidate-name {
+    font-weight: 600;
+    color: #ffffff;
+    font-size: 0.9rem;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.candidate-role {
+    font-size: 0.62rem;
+    color: var(--sidebar-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    display: block;
+}
+
+.candidate-menu-indicator {
+    color: var(--sidebar-text-muted);
+    flex-shrink: 0;
+    transition: var(--sidebar-transition);
+}
+
+.candidate-menu-indicator svg {
+    width: 18px;
+    height: 18px;
+}
+
+.candidate-card:hover .candidate-menu-indicator {
+    color: var(--sidebar-text-secondary);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+.sidebar-nav {
+    flex: 0 0 auto; /* taille naturelle, pas d'étirement */
+    display: flex;
+    flex-direction: column;
+    padding: 0.3rem 0.8rem 0;
+}
+
+.nav-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nav-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.nav-section-title {
+    display: block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--sidebar-text-secondary);
+    font-weight: 700;
+    padding: 0.7rem 1rem 0.4rem;
+    opacity: 0.85;
+}
+
+.sidebar-nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+}
+
+/* Liens de navigation — TAILLE AUGMENTÉE */
+.sidebar-nav ul li a {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    min-height: 50px;
+    border-radius: var(--sidebar-radius-sm);
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--sidebar-text-secondary);
+    transition: var(--sidebar-transition);
+    position: relative;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+}
+
+.sidebar-nav ul li a .nav-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    transition: var(--sidebar-transition);
+}
+
+.sidebar-nav ul li a .nav-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.sidebar-nav ul li a .nav-text {
+    flex: 1;
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sidebar-nav ul li a .nav-text i {
+    color: var(--gold);
+    font-size: 0.9em;
+}
+
+/* Flèche de navigation */
+.sidebar-nav ul li a .nav-arrow {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: var(--sidebar-transition);
+    color: var(--sidebar-text-muted);
+    flex-shrink: 0;
+    width: 1.3rem;
+    height: 1.3rem;
+}
+
+.sidebar-nav ul li a .nav-arrow svg {
+    width: 100%;
+    height: 100%;
+}
+
+.sidebar-nav ul li a:hover .nav-arrow,
+.sidebar-nav ul li a.active .nav-arrow {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--gold);
+}
+
+/* Badges et statuts */
+.sidebar-nav ul li a .nav-status {
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.18rem 0.6rem;
+    border-radius: var(--sidebar-radius-full);
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.sidebar-nav ul li a .nav-badge {
+    font-size: 0.55rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--sidebar-radius-full);
+    background: var(--gold-light);
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.sidebar-nav ul li a .notification-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    border-radius: var(--sidebar-radius-full);
+    border: 2px solid var(--sidebar-bg-start);
+    box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+/* Hover & Active States */
+.sidebar-nav ul li a:hover {
+    background: var(--sidebar-hover-bg);
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+.sidebar-nav ul li a:hover .nav-icon {
+    color: var(--gold);
+}
+
+.sidebar-nav ul li a.active {
+    background: var(--sidebar-active-bg);
+    color: #ffffff;
+    border: 1px solid var(--sidebar-active-border);
+    box-shadow: inset 0 0 20px rgba(0, 150, 220, 0.03);
+}
+
+.sidebar-nav ul li a.active .nav-icon {
+    color: var(--gold);
+}
+
+/* Indicateur de sélection (barre latérale) */
+.sidebar-nav ul li a::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: var(--gold-gradient);
+    border-radius: 0 4px 4px 0;
+    transition: var(--sidebar-transition);
+    opacity: 0;
+}
+
+.sidebar-nav ul li a.active::before {
+    height: 60%;
+    opacity: 1;
+}
+
+/* Effet de brillance au survol */
+.sidebar-nav ul li a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--sidebar-radius-sm);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: var(--sidebar-transition);
+}
+
+.sidebar-nav ul li a:hover::after {
+    opacity: 1;
+}
+
+/* ============================================================
+   🆕 BLOC DÉCONNEXION + FOOTER
+   Placé juste après la nav, avec seulement 5px d'écart
+   ============================================================ */
+.sidebar-bottom-block {
+    flex-shrink: 0;
+    margin-top: 5px; /* 🎯 petit écart avec le dernier lien */
+    padding-top: 4px;
+    position: relative;
+    z-index: 5;
+}
+
+/* Ligne dorée subtile pour marquer la séparation */
+.sidebar-bottom-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 1px;
+    background: linear-gradient(90deg,
+    transparent,
+    rgba(245, 166, 35, 0.18),
+    transparent);
+    pointer-events: none;
+}
+
+/* ============================================================
+   BOUTON DÉCONNEXION HÉRO — visible, accessible
+   ============================================================ */
+.logout-hero {
+    padding: 0.7rem 1.2rem 0.5rem;
+    margin: 0;
+    position: relative;
+}
+
+.logout-btn-hero {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 0.95rem 1.1rem;
+    min-height: 54px;
+
+    /* Rouge affirmé mais élégant */
+    background: linear-gradient(135deg,
+    rgba(239, 68, 68, 0.14) 0%,
+    rgba(220, 38, 38, 0.09) 100%);
+    border: 1.5px solid rgba(239, 68, 68, 0.32);
+    border-radius: var(--sidebar-radius-md);
+
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fca5a5;
+
+    cursor: pointer;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+    transition: var(--sidebar-transition);
+    box-shadow: 0 2px 14px -4px rgba(239, 68, 68, 0.2);
+}
+
+/* Effet de brillance au survol */
+.logout-btn-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 255, 255, 0.12),
+    transparent);
+    transition: left 0.6s var(--sidebar-transition);
+}
+
+.logout-btn-hero:hover::before {
+    left: 100%;
+}
+
+.logout-btn-hero:hover {
+    background: linear-gradient(135deg,
+    rgba(239, 68, 68, 0.22) 0%,
+    rgba(220, 38, 38, 0.16) 100%);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px -6px rgba(239, 68, 68, 0.45);
+}
+
+.logout-btn-hero:active {
+    transform: translateY(0);
+}
+
+/* Icône */
+.logout-icon-hero {
+    width: 1.55rem;
+    height: 1.55rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    transition: var(--sidebar-transition);
+}
+
+.logout-icon-hero svg {
+    width: 100%;
+    height: 100%;
+}
+
+.logout-btn-hero:hover .logout-icon-hero {
+    color: #ffffff;
+    transform: translateX(-2px) scale(1.05);
+}
+
+/* Texte */
+.logout-text-hero {
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Flèche */
+.logout-arrow-hero {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+    color: #ef4444;
+    opacity: 0.7;
+    transition: var(--sidebar-transition);
+    transform: translateX(0);
+}
+
+.logout-arrow-hero svg {
+    width: 100%;
+    height: 100%;
+}
+
+.logout-btn-hero:hover .logout-arrow-hero {
+    color: #ffffff;
+    opacity: 1;
+    transform: translateX(4px);
+}
+
+/* Focus accessible */
+.logout-btn-hero:focus-visible {
+    outline: 2px solid #ef4444;
+    outline-offset: 3px;
+}
+
+/* Spinner pendant la déconnexion */
+.logout-btn-hero.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.logout-btn-hero.loading .logout-text-hero {
+    opacity: 0;
+}
+
+.logout-btn-hero.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    border: 2.5px solid rgba(239, 68, 68, 0.2);
+    border-top-color: #ef4444;
+    border-radius: 50%;
+    animation: spinLogout 0.8s linear infinite;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+
+@keyframes spinLogout {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ============================================================
+   PIED DE PAGE
+   ============================================================ */
+.sidebar-bottom-block .sidebar-footer {
+    padding: 0.5rem 1.2rem 0.9rem;
+    border-top: none; /* pas de bordure : il n'est plus tout en bas */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: var(--sidebar-text-muted);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    opacity: 0.6;
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.footer-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: inline-block;
+}
+
+.footer-version {
+    font-weight: 300;
+}
+
+/* ============================================================
+   OVERLAY MOBILE
+   ============================================================ */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 98;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* ============================================================
+   RESPONSIVE — OPTIMISÉ 2026
+   ============================================================ */
+
+/* Tablettes */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 265px;
+    }
+
+    .brand-content h1 {
+        font-size: 1rem;
+    }
+
+    .candidate-avatar {
+        width: 44px;
+        height: 44px;
+        font-size: 0.95rem;
+    }
+
+    .candidate-name {
+        font-size: 0.86rem;
+    }
+
+    .sidebar-nav ul li a {
+        padding: 0.9rem 0.95rem;
+        font-size: 0.9rem;
+        min-height: 48px;
+    }
+
+    .sidebar-nav ul li a .nav-icon {
+        width: 1.65rem;
+        height: 1.65rem;
+    }
+
+    .sidebar-nav ul li a .nav-text {
+        font-size: 0.9rem;
+    }
+
+    .logout-hero {
+        padding: 0.65rem 1rem 0.45rem;
+    }
+
+    .logout-btn-hero {
+        padding: 0.9rem 1rem;
+        min-height: 50px;
+        font-size: 0.88rem;
+    }
+
+    .logout-text-hero {
+        font-size: 0.88rem;
+    }
+
+    .logout-icon-hero {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .sidebar-bottom-block .sidebar-footer {
+        padding: 0.45rem 1rem 0.8rem;
+    }
+}
+
+/* Mobiles */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 320px;
+        height: 100vh;
+        transform: translateX(-100%);
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.6);
+        border-right: none;
+        border-radius: 0 20px 20px 0;
+        z-index: 99;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        animation: sidebarSlideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes sidebarSlideIn {
+        from {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .sidebar-close {
+        display: flex;
+    }
+
+    .sidebar-header {
+        padding: 1rem 1rem 0.9rem;
+    }
+
+    .brand-visual {
+        width: 40px;
+        height: 40px;
+    }
+
+    .brand-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .brand-content h1 {
+        font-size: 0.95rem;
+    }
+
+    .brand-content p {
+        font-size: 0.5rem;
+    }
+
+    .candidate-card {
+        padding: 0.9rem 1rem;
+        margin: 0.7rem 1rem 1rem;
+        gap: 0.8rem;
+    }
+
+    .candidate-avatar {
+        width: 44px;
+        height: 44px;
+        font-size: 0.9rem;
+    }
+
+    .candidate-status {
+        width: 11px;
+        height: 11px;
+    }
+
+    .candidate-name {
+        font-size: 0.86rem;
+    }
+
+    .candidate-role {
+        font-size: 0.58rem;
+    }
+
+    /* Menus mobiles — plus grands */
+    .sidebar-nav {
+        padding: 0 0.6rem 0;
+    }
+
+    .nav-section-title {
+        font-size: 0.6rem;
+        padding: 0.6rem 0.9rem 0.3rem;
+    }
+
+    .sidebar-nav ul {
+        gap: 4px;
+    }
+
+    .sidebar-nav ul li a {
+        padding: 0.95rem 1rem;
+        min-height: 50px;
+        font-size: 0.95rem;
+        gap: 0.85rem;
+    }
+
+    .sidebar-nav ul li a .nav-icon {
+        width: 1.7rem;
+        height: 1.7rem;
+    }
+
+    .sidebar-nav ul li a .nav-text {
+        font-size: 0.95rem;
+    }
+
+    .sidebar-nav ul li a .nav-arrow {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    .sidebar-nav ul li a .nav-badge {
+        font-size: 0.5rem;
+        padding: 0.15rem 0.55rem;
+    }
+
+    .sidebar-nav ul li a .notification-count {
+        min-width: 24px;
+        height: 24px;
+        font-size: 0.58rem;
+        padding: 0 6px;
+        border-width: 2px;
+    }
+
+    /* Déconnexion mobile */
+    .sidebar-bottom-block {
+        margin-top: 5px;
+    }
+
+    .logout-hero {
+        padding: 0.7rem 1rem 0.5rem;
+    }
+
+    .logout-btn-hero {
+        padding: 1rem 1.1rem;
+        min-height: 54px;
+        font-size: 0.95rem;
+        gap: 0.85rem;
+        border-radius: var(--sidebar-radius-md);
+    }
+
+    .logout-icon-hero {
+        width: 1.6rem;
+        height: 1.6rem;
+    }
+
+    .logout-text-hero {
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+    .logout-arrow-hero {
+        width: 1.2rem;
+        height: 1.2rem;
+    }
+
+    .sidebar-bottom-block .sidebar-footer {
+        padding: 0.5rem 1rem 0.8rem;
+        font-size: 0.58rem;
+    }
+}
+
+/* Petits mobiles */
+@media (max-width: 480px) {
+    .sidebar {
+        width: 100%;
+        max-width: 360px;
+        border-radius: 0;
+    }
+
+    .sidebar-header {
+        padding: 0.9rem 1rem 0.8rem;
+    }
+
+    .brand-visual {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .brand-content h1 {
+        font-size: 0.88rem;
+    }
+
+    .brand-content p {
+        font-size: 0.45rem;
+    }
+
+    .sidebar-close {
+        width: 36px;
+        height: 36px;
+    }
+
+    .candidate-card {
+        padding: 0.75rem 0.9rem;
+        margin: 0.6rem 0.9rem 0.9rem;
+        gap: 0.7rem;
+    }
+
+    .candidate-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 0.82rem;
+    }
+
+    .candidate-name {
+        font-size: 0.82rem;
+    }
+
+    .candidate-role {
+        font-size: 0.52rem;
+    }
+
+    .sidebar-nav {
+        padding: 0 0.5rem 0;
+    }
+
+    .nav-section-title {
+        font-size: 0.55rem;
+        padding: 0.5rem 0.8rem 0.25rem;
+    }
+
+    .sidebar-nav ul li a {
+        padding: 0.9rem 0.95rem;
+        min-height: 50px;
+        font-size: 0.92rem;
+        gap: 0.8rem;
+    }
+
+    .sidebar-nav ul li a .nav-icon {
+        width: 1.6rem;
+        height: 1.6rem;
+    }
+
+    .sidebar-nav ul li a .nav-text {
+        font-size: 0.92rem;
+    }
+
+    .sidebar-nav ul li a .nav-arrow {
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+
+    .sidebar-nav ul li a .notification-count {
+        min-width: 22px;
+        height: 22px;
+        font-size: 0.55rem;
+    }
+
+    /* Déconnexion mobile — toujours grande */
+    .logout-hero {
+        padding: 0.65rem 0.9rem 0.45rem;
+    }
+
+    .logout-btn-hero {
+        padding: 1rem 1rem;
+        min-height: 54px;
+        font-size: 0.92rem;
+        gap: 0.8rem;
+    }
+
+    .logout-icon-hero {
+        width: 1.55rem;
+        height: 1.55rem;
+    }
+
+    .logout-text-hero {
+        font-size: 0.92rem;
+    }
+
+    .logout-arrow-hero {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+
+    .sidebar-bottom-block .sidebar-footer {
+        padding: 0.45rem 0.9rem 0.7rem;
+        font-size: 0.52rem;
+    }
+}
+
+/* Très petits écrans (iPhone SE) */
+@media (max-width: 380px) {
+    .sidebar {
+        max-width: 320px;
+    }
+
+    .sidebar-header {
+        padding: 0.8rem 0.85rem 0.7rem;
+    }
+
+    .brand-visual {
+        width: 32px;
+        height: 32px;
+    }
+
+    .brand-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .brand-content h1 {
+        font-size: 0.8rem;
+    }
+
+    .brand-content p {
+        font-size: 0.4rem;
+    }
+
+    .sidebar-close {
+        width: 32px;
+        height: 32px;
+    }
+
+    .candidate-card {
+        padding: 0.65rem 0.75rem;
+        margin: 0.5rem 0.75rem 0.75rem;
+        gap: 0.6rem;
+    }
+
+    .candidate-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.75rem;
+    }
+
+    .candidate-name {
+        font-size: 0.78rem;
+    }
+
+    .candidate-role {
+        font-size: 0.48rem;
+    }
+
+    .sidebar-nav ul li a {
+        padding: 0.85rem 0.85rem;
+        min-height: 48px;
+        font-size: 0.88rem;
+        gap: 0.75rem;
+    }
+
+    .sidebar-nav ul li a .nav-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .sidebar-nav ul li a .nav-text {
+        font-size: 0.88rem;
+    }
+
+    .sidebar-nav ul li a .nav-arrow {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    /* Déconnexion toujours grande */
+    .logout-hero {
+        padding: 0.6rem 0.75rem 0.4rem;
+    }
+
+    .logout-btn-hero {
+        padding: 0.95rem 0.9rem;
+        min-height: 52px;
+        font-size: 0.88rem;
+        gap: 0.7rem;
+    }
+
+    .logout-icon-hero {
+        width: 1.45rem;
+        height: 1.45rem;
+    }
+
+    .logout-text-hero {
+        font-size: 0.88rem;
+    }
+
+    .logout-arrow-hero {
+        width: 1.05rem;
+        height: 1.05rem;
+    }
+
+    .sidebar-bottom-block .sidebar-footer {
+        padding: 0.4rem 0.8rem 0.6rem;
+        font-size: 0.48rem;
+    }
+}
+
+/* Mobile en orientation paysage */
+@media (max-height: 500px) and (orientation: landscape) {
+    .sidebar {
+        width: 280px;
+    }
+
+    .sidebar-header {
+        padding: 0.7rem 1rem 0.6rem;
+    }
+
+    .brand-visual {
+        width: 34px;
+        height: 34px;
+    }
+
+    .brand-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .brand-content h1 {
+        font-size: 0.85rem;
+    }
+
+    .candidate-card {
+        padding: 0.6rem 0.85rem;
+        margin: 0.5rem 0.85rem 0.7rem;
+        gap: 0.65rem;
+    }
+
+    .candidate-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.78rem;
+    }
+
+    .sidebar-nav ul li a {
+        padding: 0.7rem 0.8rem;
+        min-height: 46px;
+        font-size: 0.85rem;
+    }
+
+    .sidebar-nav ul li a .nav-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .sidebar-nav ul li a .nav-text {
+        font-size: 0.85rem;
+    }
+
+    .logout-hero {
+        padding: 0.5rem 0.85rem 0.4rem;
+    }
+
+    .logout-btn-hero {
+        padding: 0.75rem 0.9rem;
+        min-height: 48px;
+        font-size: 0.85rem;
+    }
+
+    .logout-icon-hero {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+
+    .logout-text-hero {
+        font-size: 0.85rem;
+    }
+
+    .sidebar-bottom-block .sidebar-footer {
+        padding: 0.4rem 1rem 0.5rem;
+        font-size: 0.5rem;
+    }
+}
+
+/* ============================================================
+   SUPPORT DE LA HAUTEUR D'ÉCRAN (dvh)
+   ============================================================ */
+@supports (height: 100dvh) {
+    .sidebar {
+        height: 100dvh;
+    }
+}
+
+/* ============================================================
+   RÉDUCTION DE MOUVEMENT
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        transition: transform 0.01ms ease;
+    }
+
+    .sidebar.open {
+        animation: none;
+    }
+
+    .sidebar-nav ul li a,
+    .candidate-card,
+    .sidebar-close,
+    .logout-btn-hero,
+    .brand-visual {
+        transition: none;
+    }
+
+    .sidebar-nav ul li a::before,
+    .sidebar-nav ul li a::after,
+    .logout-btn-hero::before {
+        transition: none;
+    }
+
+    .sidebar-nav ul li a .nav-arrow,
+    .logout-arrow-hero,
+    .logout-icon-hero {
+        transition: none;
+    }
+
+    @keyframes badgePulse {
+        0%, 100% { opacity: 1; }
+    }
+
+    @keyframes sparkle {
+        0%, 100% { opacity: 0.8; }
+    }
+}

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=5">
+
+    <!-- ============================================================
+         SEO - METADATA
+         ============================================================ -->
+    <title>IFP-PERLES D'OR - Institut de Formation Professionnelle à Foumban</title>
+
+    <meta name="description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021. Secrétariat, Informatique, Santé, Agropastoral, BTP, Hôtellerie. Inscriptions ouvertes.">
+    <meta name="keywords" content="formation professionnelle Foumban, IFP Perle d'Or, MINEFOP, formation Cameroun, institut Magba, formation BTP, formation hôtellerie, formation informatique">
+    <meta name="robots" content="index, follow">
+    <meta name="googlebot" content="index, follow">
+    <meta name="revisit-after" content="7 days">
+
+    <!-- OPEN GRAPH -->
+    <meta property="og:title" content="IFP-PERLE D'OR - Institut de Formation Professionnelle à Foumban">
+    <meta property="og:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ifp-perle.com">
+    <meta property="og:image" content="https://ifp-perle.com/img/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="IFP-PERLE D'OR">
+    <meta property="og:locale" content="fr_FR">
+
+    <!-- TWITTER CARDS -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="IFP-PERLE D'OR - Institut de Formation Professionnelle à Foumban">
+    <meta name="twitter:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021.">
+    <meta name="twitter:image" content="https://ifp-perle.com/img/og-image.jpg">
+
+    <!-- STRUCTURED DATA -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "EducationalOrganization",
+            "name": "IFP-PERLE D'OR",
+            "alternateName": "Institut de Formation Professionnelle Les Perles d'Or",
+            "description": "Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021.",
+            "url": "https://ifp-perle.com",
+            "logo": "https://ifp-perle.com/img/logo.jpg",
+            "foundingDate": "2021",
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Foumban",
+                "addressRegion": "Ouest",
+                "addressCountry": "CM",
+                "streetAddress": "Magba, derrière l'école franco-islamique BILAD"
+            },
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+237658626681",
+                "contactType": "Admissions",
+                "availableLanguage": ["French"]
+            },
+            "hasOfferCatalog": {
+                "@type": "OfferCatalog",
+                "name": "Formations Professionnelles",
+                "itemListElement": [
+                    {
+                        "@type": "Course",
+                        "name": "Secrétariat Bureautique & Marketing Digital",
+                        "description": "Formation en secrétariat bureautique et marketing digital",
+                        "duration": "P12M"
+                    },
+                    {
+                        "@type": "Course",
+                        "name": "Maintenance & Comptabilité Informatisée",
+                        "description": "Formation en maintenance informatique et comptabilité",
+                        "duration": "P24M"
+                    },
+                    {
+                        "@type": "Course",
+                        "name": "Graphisme & Développement Web",
+                        "description": "Formation en graphisme et développement web",
+                        "duration": "P18M"
+                    }
+                ]
+            },
+            "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": "4.8",
+                "reviewCount": "156",
+                "bestRating": "5"
+            }
+        }
+    </script>
+
+    <link rel="canonical" href="https://ifp-perle.com/">
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <!-- CSRF -->
+    <meta name="_csrf" content="4ByU8d8YHni77rxxWLe96yVZZQZwMgkRNY2ZH2aXdsThxZdi03jxwr16ex6W3IwTapqJikRgSD5FAz48A76oKADzQ_OFpvQA"/>
+    <meta name="_csrf_header" content="X-CSRF-TOKEN"/>
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- ✅ BASE EN PREMIER (décommenté) -->
+    <link rel="stylesheet" th:href="@{/css/home/base.css}">
+
+    <!-- Puis les autres CSS -->
+    <link rel="stylesheet" th:href="@{/css/home/style.css}">
+    <link rel="stylesheet" th:href="@{/css/home/filiere.css}">
+    <link rel="stylesheet" th:href="@{/css/home/hero.css}">
+    <link rel="stylesheet" th:href="@{/css/home/equipe.css}">
+    <link rel="stylesheet" th:href="@{/css/home/header.css}">
+    <link rel="stylesheet" th:href="@{/css/home/actu.css}">
+    <link rel="stylesheet" th:href="@{/css/home/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/home/responsive.css}">
+    <link rel="stylesheet" th:href="@{/css/home/ultra-small.css}">
+
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader-wrapper">
+    <div style="text-align: center;">
+        <div class="loader"></div>
+        <div class="loader-text"><span>✦</span> Chargement... <span>✦</span></div>
+    </div>
+</div>
+
+<div th:replace="~{Home/fragments/header :: header}"></div>
+<!-- HERO -->
+<section class="hero-section" id="accueil">
+    <div class="hero-container">
+
+        <!-- Colonne gauche : contenu texte -->
+        <div class="hero-content">
+
+            <!-- Badge date dynamique -->
+            <div class="badge-diplome">
+                <i class="fas fa-certificate"></i>
+                <span id="badgeLabel">Inscriptions ouvertes jusqu'au</span>
+                <span class="date-rentree-wrapper" id="dateRentreeWrapper">
+                    <span class="cal-icon"><i class="fas fa-calendar-alt"></i></span>
+                    <span class="date-prefix" id="datePrefix">Clôture le</span>
+                    <span class="rentree-date" id="date-inscription">2026</span>
+                    <span class="date-badge-important" id="dateBadgeImportant">
+                        <i class="fas fa-bolt"></i> Bientôt
+                    </span>
+                    <span class="jours-restants" id="joursRestants">
+                        <i class="fas fa-clock"></i> J-<span id="jours-restants-num">45</span>
+                    </span>
+                    <span class="date-particles">
+                        <span></span><span></span><span></span><span></span>
+                    </span>
+                </span>
+            </div>
+
+            <!-- Titre -->
+            <h1 class="hero-title">
+                Votre métier vous attend chez <span class="highlight">Les Perles</span> <span class="or-text">d'Or</span>
+            </h1>
+
+            <!-- Description -->
+            <p class="hero-description">
+                L'Institut de Formation Professionnelle agréé par le <strong>MINEFOP</strong>, où chaque promotion depuis 2021 affiche <strong>100% de réussite</strong> aux examens nationaux. Sept filières, un encadrement rigoureux et une seule ambition&nbsp;: faire de vous un professionnel recherché.
+            </p>
+
+            <!-- Boutons -->
+            <div class="hero-actions">
+                <a th:href="@{/login}" class="btn-primary">
+                    S'inscrire en ligne <i class="fas fa-arrow-right-long"></i>
+                </a>
+                <a href="#filiere" class="btn-secondary-hero">
+                    <i class="fas fa-play"></i> Découvrir nos formations
+                </a>
+            </div>
+
+            <!-- Trust items -->
+            <div class="hero-trust">
+                <div class="trust-item">
+                    <i class="fas fa-shield-alt"></i> Agrément N° 00000444/MINEFOP
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-users"></i> Formateurs expérimentés
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Colonne droite : visuel -->
+        <div class="hero-visual">
+            <div class="image-wrapper">
+                <img th:src="@{/img/fond.jpg}"
+                     loading="lazy"
+                     decoding="async"
+                     alt="Campus de l'IFP-PO Les Perles d'Or à Foumban"
+                     class="campus-photo">
+
+                <!-- Carte flottante 1 -->
+                <div class="floating-card card-1">
+                    <div class="icon-box gold">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h4>100% de réussite</h4>
+                        <p>Depuis l'ouverture en 2021</p>
+                    </div>
+                </div>
+
+                <!-- Carte flottante 2 -->
+                <div class="floating-card card-2">
+                    <div class="icon-box cyan">
+                        <i class="fas fa-laptop"></i>
+                    </div>
+                    <div>
+                        <h4>1 ordinateur offert</h4>
+                        <p>Pour les apprenants en informatique</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="sub-title">À propos de nous</span>
+            <h2>L'excellence professionnelle, <span>ancrée à Foumban</span></h2>
+            <p>Depuis 2021, IFP-PERLE D'OR forme des professionnels compétents et immédiatement opérationnels, avec l'appui et la reconnaissance officielle du MINEFOP.</p>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="icon"><i class="fas fa-award"></i></div>
+                <h3>Agrément officiel</h3>
+                <p>N° 00000444/MINEFOP/SG/DFOP/SDGSF/CSACD/CBAC du 19 novembre 2021</p>
+            </div>
+            <div class="about-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="icon"><i class="fas fa-check-circle"></i></div>
+                <h3>100% de réussite</h3>
+                <p>Depuis l'ouverture de l'institut en 2021 jusqu'à nos jours, tous nos candidats ont réussi.</p>
+            </div>
+            <div class="about-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="icon"><i class="fas fa-graduation-cap"></i></div>
+                <h3>Diplômes d'État</h3>
+                <p>DQP, CQP ou AQP reconnus à l'échelle nationale et internationale sous couvert du MINEFOP.</p>
+            </div>
+            <div class="about-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="icon"><i class="fas fa-map-marker-alt"></i></div>
+                <h3>Localisation</h3>
+                <p>Magba, Foumban — à 1 km derrière l'école franco-islamique BILAD.</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h4>100%</h4>
+                <p>Réussite aux examens</p>
+            </div>
+            <div class="stat-item">
+                <h4>12 à 24</h4>
+                <p>Mois de formation</p>
+            </div>
+            <div class="stat-item">
+                <h4>5</h4>
+                <p>Filières disponibles</p>
+            </div>
+            <div class="stat-item">
+                <h4 id="Next-date-inscription"></h4>
+                <p>Prochaine rentrée</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{Home/fragments/filiere :: filiere}"></div>
+
+<!-- DOSSIER D'INSCRIPTION -->
+<section class="dossier-section" id="dossier">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="sub-title">Inscription</span>
+            <h2>Un dossier simple à <span>constituer</span></h2>
+            <p>Rassemblez ces pièces et votre place est réservée pour cette rentrée 2026.</p>
+        </div>
+
+        <div class="dossier-grid">
+            <div class="dossier-item" data-aos="fade-up" data-aos-delay="100">
+                <i class="fas fa-file-signature"></i>
+                <span>Fiche d'inscription (à retirer à l'institut)</span>
+            </div>
+            <div class="dossier-item" data-aos="fade-up" data-aos-delay="150">
+                <i class="fas fa-copy"></i>
+                <span>Photocopie certifiée du diplôme le plus élevé</span>
+            </div>
+            <div class="dossier-item" data-aos="fade-up" data-aos-delay="200">
+                <i class="fas fa-images"></i>
+                <span>Photos 4×4 couleur (04 pièces)</span>
+            </div>
+            <div class="dossier-item" data-aos="fade-up" data-aos-delay="250">
+                <i class="fas fa-file-alt"></i>
+                <span>Photocopie certifiée de l'acte de naissance</span>
+            </div>
+            <div class="dossier-item" data-aos="fade-up" data-aos-delay="300">
+                <i class="fas fa-envelope"></i>
+                <span>Enveloppe A4</span>
+            </div>
+            <div class="dossier-item" data-aos="fade-up" data-aos-delay="350">
+                <i class="fas fa-copy"></i>
+                <span>Bulletin de notes valable justifiant le niveau</span>
+            </div>
+            <div class="dossier-item" style="border-left-color: var(--or);" data-aos="fade-up" data-aos-delay="400">
+                <i class="fas fa-file-pdf"></i>
+                <span>Rame de papier A4 blanc (NAVIGATOR 80 g)</span>
+            </div>
+            <div class="dossier-item" style="border-left-color: var(--or);" data-aos="fade-up" data-aos-delay="450">
+                <i class="fas fa-check-circle"></i>
+                <span>T-shirt Lacoste et Polo offerts dès l'inscription</span>
+            </div>
+        </div>
+
+        <div class="uniforme-box" data-aos="fade-up">
+            <p style="font-size: 1rem;">
+                <i class="fas fa-tshirt"></i>
+                <strong>Uniforme obligatoire :</strong> pantalon ou jupe noire + chemise blanche (à la charge de l'apprenant).
+            </p>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{Home/fragments/equipe :: equipe}"></div>
+<div th:replace="~{Home/fragments/actualité :: actu}"></div>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <span class="sub-title">Contact</span>
+            <h2>Parlons de <span>votre avenir</span></h2>
+            <p>Une question sur une filière, les tarifs ou l'inscription ? Notre équipe vous répond rapidement.</p>
+        </div>
+
+        <div class="contact-wrapper" data-aos="fade-up">
+            <div class="contact-form">
+                <form id="contactForm">
+
+                    <div class="double-input">
+                        <div class="form-group">
+                            <label for="contactNom">
+                                <i class="fas fa-user"></i> Nom *
+                            </label>
+                            <input type="text" id="contactNom" placeholder="Votre nom" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactPrenom">
+                                <i class="fas fa-user"></i> Prénom *
+                            </label>
+                            <input type="text" id="contactPrenom" placeholder="Votre prénom" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactEmail">
+                            <i class="fas fa-envelope"></i> Email *
+                        </label>
+                        <input type="email" id="contactEmail" placeholder="exemple@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactObjet">
+                            <i class="fas fa-tag"></i> Objet *
+                        </label>
+                        <input type="text" id="contactObjet" placeholder="Inscription, renseignement..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactFiliere">
+                            <i class="fas fa-graduation-cap"></i>
+                            Filière visée
+                        </label>
+                        <select id="contactFiliere">
+                            <option value="">— Sélectionnez une filière —</option>
+                            <option>Secrétariat Bureautique &amp; Marketing Digital</option>
+                            <option>Maintenance &amp; Comptabilité Informatisée</option>
+                            <option>Graphisme &amp; Développement Web</option>
+                            <option>Médecine Paramédicale</option>
+                            <option>Agropastoral &amp; BTP</option>
+                            <option>Hôtellerie &amp; Restauration</option>
+                            <option>Autre formation</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactMessage">
+                            <i class="fas fa-comment"></i>
+                            Message *
+                        </label>
+                        <textarea id="contactMessage" rows="4" placeholder="Votre message..." required></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn-submit email" id="sendEmailBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            Envoyer
+                        </button>
+
+                        <button type="button" class="btn-submit whatsapp" id="sendWhatsappBtn">
+                            <i class="fab fa-whatsapp"></i>
+                            WhatsApp
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="contact-info">
+                <h3>IFP-<span style="color: var(--or);">PO</span></h3>
+                <p>Les Perles d'Or</p>
+
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Maghout dos d'âne, Foumban</strong><br>
+                        derrière l'école franco-islamique BILAD
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        658 626 681<br>
+                        699 586 048<br>
+                        656 864 093<br>
+                        678 042 612
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>ifpplesperlesdor@gmail.com</div>
+                </div>
+
+                <div class="info-item">
+                    <i class="fab fa-facebook"></i>
+                    <div>Institut de Formation Pro - les Perles d'Or Foumban</div>
+                </div>
+
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- APPEL À L'ACTION FINAL -->
+<section class="final-cta-section">
+    <div class="container">
+        <div class="final-cta-box" data-aos="zoom-in">
+            <div class="final-cta-logo">
+                <img th:src="@{/img/logo.jpg}" alt="Logo IFP-PO Les Perles d'Or" loading="lazy">
+            </div>
+            <h2>Votre avenir professionnel commence <span>maintenant</span></h2>
+            <p>Places limitées pour cette rentrée 2026. Rejoignez une institution où 100% de nos candidats réussissent leurs examens nationaux depuis 2021.</p>
+            <div class="final-cta-actions">
+                <a th:href="@{/login}" class="btn-primary">
+                    <i class="fas fa-user-graduate"></i> S'inscrire en ligne
+                </a>
+                <a href="https://wa.me/237698098266?text=Bonjour%20IFP-PO%20Les%20Perles%20d'Or%2C%20je%20souhaite%20avoir%20des%20informations."
+                   target="_blank" rel="noopener" class="btn-whatsapp-cta">
+                    <i class="fab fa-whatsapp"></i> Discuter sur WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{Home/fragments/footer :: footer}"></div>
+
+<!-- MODAL CHOIX ADMIN WHATSAPP -->
+<div id="whatsappModal" class="whatsapp-modal" aria-hidden="true">
+    <div class="whatsapp-modal-overlay" id="whatsappModalOverlay"></div>
+
+    <div class="whatsapp-modal-content" role="dialog" aria-modal="true" aria-labelledby="whatsappModalTitle">
+        <button type="button" class="whatsapp-modal-close" id="whatsappModalClose" aria-label="Fermer">&times;</button>
+
+        <div class="whatsapp-modal-icon">
+            <i class="fab fa-whatsapp"></i>
+        </div>
+
+        <h3 id="whatsappModalTitle">Choisir un contact</h3>
+
+        <p>
+            Votre message est prêt. Choisissez un membre de notre équipe
+            pour poursuivre la conversation sur WhatsApp.
+        </p>
+
+        <div id="whatsappAdmins" class="whatsapp-admins"></div>
+
+        <button type="button" class="whatsapp-cancel" id="whatsappCancel">
+            Annuler
+        </button>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script th:src="@{/js/home/script.js}"></script>
+<script th:src="@{/js/home/contactWhat.js}"></script>
+
+<script>
+    // LOADER
+    window.addEventListener('load', function() {
+        const loader = document.getElementById('loader-wrapper');
+        setTimeout(function() {
+            if (loader) loader.classList.add('hidden');
+        }, 800);
+    });
+
+    // AOS
+    AOS.init({
+        duration: 600,
+        once: true,
+        offset: 100,
+        easing: 'ease-out-cubic'
+    });
+
+    // ============================================================
+    // MENU MOBILE — DRAWER LATÉRAL
+    // ============================================================
+    const mobileMenu = document.getElementById('mobileMenu');
+    const navLinks   = document.getElementById('navLinks');
+    const navOverlay = document.getElementById('navOverlay');
+    const drawerClose = document.getElementById('drawerClose');
+
+    if (mobileMenu && navLinks) {
+
+        // --- Ouvrir le drawer
+        function openDrawer() {
+            navLinks.classList.add('open');
+            mobileMenu.classList.add('active');
+            mobileMenu.setAttribute('aria-expanded', 'true');
+            if (navOverlay) navOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // --- Fermer le drawer
+        function closeDrawer() {
+            navLinks.classList.remove('open');
+            mobileMenu.classList.remove('active');
+            mobileMenu.setAttribute('aria-expanded', 'false');
+            if (navOverlay) navOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // --- Toggle bouton hamburger
+        mobileMenu.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (navLinks.classList.contains('open')) {
+                closeDrawer();
+            } else {
+                openDrawer();
+            }
+        });
+
+        // --- Bouton croix dans le drawer
+        if (drawerClose) {
+            drawerClose.addEventListener('click', closeDrawer);
+        }
+
+        // --- Clic sur l'overlay
+        if (navOverlay) {
+            navOverlay.addEventListener('click', closeDrawer);
+        }
+
+        // --- Clic sur un lien → fermer automatiquement
+        document.querySelectorAll('.nav-links .nav-item').forEach(function (item) {
+            item.addEventListener('click', closeDrawer);
+        });
+
+        // --- Touche Échap
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+                closeDrawer();
+            }
+        });
+
+        // --- Fermer si on revient en desktop
+        let resizeTimer;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                if (window.innerWidth > 1080 && navLinks.classList.contains('open')) {
+                    closeDrawer();
+                }
+            }, 200);
+        });
+    }
+
+    // NAVIGATION ACTIVE
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('section[id]');
+
+    window.addEventListener('scroll', function() {
+        let current = 'accueil';
+        sections.forEach(function(section) {
+            const sectionTop = section.offsetTop - 150;
+            if (window.scrollY >= sectionTop) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navItems.forEach(function(item) {
+            item.classList.remove('active');
+            if (item.getAttribute('href') === '#' + current) {
+                item.classList.add('active');
+            }
+        });
+    });
+
+    // SMOOTH SCROLL
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                const headerOffset = 100;
+                const elementPosition = target.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+            }
+        });
+    });
+
+    console.log("IFP-PO — Les Perles d'Or — site chargé avec succès.");
+</script>
+
+</body>
+</html>
