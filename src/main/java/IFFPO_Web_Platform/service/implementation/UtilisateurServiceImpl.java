@@ -97,9 +97,6 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         utilisateur.setRole(newRole);
         utilisateur.setStatutCompte(dto.getStatutCompte());
 
-        if (dto.getStatutCompte() == StatutCompte.ACTIF) {
-            }
-
         return utilisateurRepository.save(utilisateur);
     }
 
@@ -107,9 +104,6 @@ public class UtilisateurServiceImpl implements UtilisateurService {
     public void changerStatut(Long id, StatutCompte nouveauStatut) {
         Utilisateur utilisateur = trouverParId(id);
         utilisateur.setStatutCompte(nouveauStatut);
-
-        if (nouveauStatut == StatutCompte.ACTIF) {
-            }
 
         utilisateurRepository.save(utilisateur);
     }
