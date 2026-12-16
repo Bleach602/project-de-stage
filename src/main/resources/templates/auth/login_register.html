@@ -134,6 +134,132 @@
                         </svg>
                         <span>Connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
                     </div>
+                    family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/login_register.css}">
+</head>
+
+<body>
+
+<div class="app" data-mode="login" id="app">
+
+    <!-- ============================================================
+    PANEL GAUCHE – LOGO + ILLUSTRATION
+    ============================================================ -->
+    <aside class="brand">
+        <div class="pearls-field" id="pearlsField"></div>
+
+        <div class="brand-mark">
+
+            <img th:src="@{/img/logo.jpg}" alt="IFP Perle d'Or" class="brand-logo-img">
+            <div class="mark-name">IFP Perle d'Or</div>
+            <div class="mark-sub">Institut de Formation Professionnel les Perles D'or.</div>
+        </div>
+
+        <div class="brand-art">
+            <svg viewBox="0 0 500 560" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="artGold" x1="0" y1="0" x2="500" y2="560" gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stop-color="#f0dfa0"/>
+                        <stop offset="1" stop-color="#c9a227"/>
+                    </linearGradient>
+                    <radialGradient id="screenGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0" stop-color="#e9cd77" stop-opacity=".55"/>
+                        <stop offset="100%" stop-color="#e9cd77" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="silhouette" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#2a4a78"/>
+                        <stop offset="1" stop-color="#152b4e"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="250" cy="300" rx="180" ry="150" fill="url(#screenGlow)"/>
+                <g fill="none" stroke="url(#artGold)" stroke-width="2" opacity=".85">
+                    <text x="90" y="130" font-family="'Inter',sans-serif" font-size="26" font-weight="700" stroke="none" fill="url(#artGold)">&lt;/&gt;</text>
+                    <text x="360" y="110" font-family="'Inter',sans-serif" font-size="22" font-weight="700" stroke="none" fill="url(#artGold)">{ }</text>
+                    <circle cx="120" cy="200" r="4" fill="url(#artGold)" stroke="none"/>
+                    <circle cx="400" cy="220" r="3" fill="url(#artGold)" stroke="none"/>
+                    <text x="380" y="180" font-family="'Inter',sans-serif" font-size="16" font-weight="700" stroke="none" fill="url(#artGold)" opacity=".7">01</text>
+                </g>
+                <path d="M110 430 L390 430 L410 470 L90 470 Z" fill="var(--navy-700, #1f3a63)" opacity=".9"/>
+                <rect x="95" y="428" width="310" height="6" fill="url(#artGold)" opacity=".8"/>
+                <path d="M195 300 q-6 60 -4 100 q0 24 14 30 h90 q14 -6 14 -30 q2 -40 -4 -100 z" fill="url(#silhouette)"/>
+                <circle cx="250" cy="255" r="34" fill="url(#silhouette)"/>
+                <path d="M250 221a34 34 0 0 1 34 34c0 4 -1 8 -2 11 -8 -10 -20 -16 -32 -16 -14 0 -27 7 -35 18 -1 -4 -1 -9 -1 -13a34 34 0 0 1 36 -34z" fill="#0e1f3c"/>
+                <path d="M206 340 q-18 10 -22 34" stroke="url(#silhouette)" stroke-width="16" fill="none" stroke-linecap="round"/>
+                <path d="M294 340 q18 10 22 34" stroke="url(#silhouette)" stroke-width="16" fill="none" stroke-linecap="round"/>
+                <rect x="178" y="368" width="144" height="10" rx="3" fill="var(--navy-800, #152b4e)"/>
+                <path d="M186 368 L192 300 a6 6 0 0 1 6 -5 h104 a6 6 0 0 1 6 5 l6 68 z" fill="var(--navy-800, #152b4e)" stroke="url(#artGold)" stroke-width="1.4"/>
+                <rect x="200" y="306" width="100" height="56" rx="2" fill="url(#screenGlow)" stroke="url(#artGold)" stroke-width="1"/>
+                <g stroke="url(#artGold)" stroke-width="1.6" opacity=".9">
+                    <line x1="210" y1="318" x2="248" y2="318"/>
+                    <line x1="210" y1="328" x2="270" y2="328"/>
+                    <line x1="210" y1="338" x2="238" y2="338"/>
+                    <line x1="210" y1="348" x2="260" y2="348"/>
+                </g>
+                <circle cx="250" cy="280" r="200" fill="none" stroke="url(#artGold)" stroke-width="1" stroke-dasharray="2 8" opacity=".35" class="orbit-ring"/>
+            </svg>
+        </div>
+    </aside>
+
+    <!-- ============================================================
+    PANEL DROIT – FORMULAIRES
+    ============================================================ -->
+    <main class="stage">
+        <div class="panel">
+
+            <!-- Logo mobile -->
+            <div class="mobile-mark">
+                <img th:src="@{/img/logo.jpg}" alt="IFP Perle d'Or" class="brand-logo-img">
+
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab-slider"></div>
+                <button class="tab-btn" data-tab="login" type="button">
+                    <a onclick="switchTab('login')">Connexion</a></button>
+                <button class="tab-btn" data-tab="register" type="button">
+                    <a onclick="switchTab('register')">Inscription</a></button>
+            </div>
+
+            <!-- ============================================================
+            LOGIN – Sans placeholders
+            ============================================================ -->
+            <section class="pane" data-pane="login">
+                <form id="loginForm" th:action="@{/login}" method="post" novalidate>
+
+                    <div th:if="${param.error}" class="error-global" role="alert">
+                        <i class="bx bx-error-circle"></i>
+                        <span>Identifiants incorrects ou connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
+                    </div>
+
+                    <div class="field" id="loginEmailField">
+                        <label for="loginEmail">E-mail</label>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
+                            <input type="email" id="loginEmail"  placeholder="Votre email " name="username" autocomplete="email" required title="Entrer un format d'email valide">
+                        </div>
+                        <div class="error-msg">Adresse e-mail invalide.</div>
+                    </div>
+
+                    <div class="field" id="loginPasswordField">
+                        <label for="loginPassword">Mot de passe</label>
+                        <div class="input-wrap">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+                            <input type="password" id="loginPassword" name="password" class="has-toggle"   placeholder="Votre mot de passe" autocomplete="current-password" required>
+                            <button type="button" class="eye-toggle" onclick="togglePassword('loginPassword', this)" aria-label="Afficher le mot de passe">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1.5 12s4-7.5 10.5-7.5S22.5 12 22.5 12s-4 7.5-10.5 7.5S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        <div class="error-msg">Le mot de passe est requis.</div>
+                    </div>
+
+                    <div class="login-wait" th:if="${loginBlocked}" role="status" aria-live="polite">
+                        <svg class="login-wait-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        <span>Connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
+                    </div>
                     </div>
 
                     <div class="remember-row">
