@@ -2,6 +2,7 @@ package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.service.AuthService;
+import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginAttemptService loginAttemptService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
