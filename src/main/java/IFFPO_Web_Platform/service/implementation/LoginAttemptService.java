@@ -1,52 +1,155 @@
 package IFFPO_Web_Platform.service.implementation;
 
-import IFFPO_Web_Platform.entity.enums.StatutCompte;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
+
 @Service
 public class LoginAttemptService {
 
-    private static final int LIMITE_TENTATIVES = 3;
+    private static final String ACCOUNT = "ACCOUNT";
+    private static final String IP = "IP";
+    private static final int IP_MAX_FAILURES = 10;
 
-    private final UtilisateurRepository utilisateurRepository;
+    private final JdbcTemplate jdbcTemplate;
+    private final byte[] hmacSecret;
 
-    public LoginAttemptService(UtilisateurRepository utilisateurRepository) {
-        this.utilisateurRepository = utilisateurRepository;
+    public LoginAttemptService(
+            JdbcTemplate jdbcTemplate,
+            @Value("${app.security.login.hmac-secret}") String hmacSecret
+    ) {
+        this.jdbcTemplate = jdbcTemplate;
+        if (!StringUtils.hasText(hmacSecret) || hmacSecret.length() < 32) {
+            throw new IllegalStateException(
+                    "LOGIN_SECURITY_HMAC_SECRET doit contenir au moins 32 caractères."
+            );
+        }
+        this.hmacSecret = hmacSecret.getBytes(StandardCharsets.UTF_8);
     }
 
-    /**
-     * Enregistre un échec de manière atomique.
-     * Au troisième échec, le statut du compte passe à BLOQUE.
-     */
     @Transactional
-    public void enregistrerEchec(String identifiant) {
-        if (!StringUtils.hasText(identifiant)) {
-            return;
+    public void enregistrerEchec(String identifiant, String adresseIp) {
+        LocalDateTime now = LocalDateTime.now();
+
+        if (StringUtils.hasText(identifiant)) {
+            enregistrerEchec(ACCOUNT, hacher("account:" + identifiant.trim().toLowerCase()),
+                    now, now.minusHours(24));
         }
 
-        utilisateurRepository.enregistrerEchecConnexion(
-                identifiant.trim(),
-                LIMITE_TENTATIVES,
-                StatutCompte.ACTIF,
-                StatutCompte.BLOQUE
+        if (StringUtils.hasText(adresseIp)) {
+            enregistrerEchec(IP, hacher("ip:" + adresseIp.trim()),
+                    now, now.minusMinutes(15));
+        }
+    }
+
+    private void enregistrerEchec(
+            String scope, String hash, LocalDateTime now, LocalDateTime resetBefore
+    ) {
+        jdbcTemplate.update("""
+                INSERT INTO login_security_attempts
+                    (scope_type, subject_hash, failure_count,
+                     window_started_at, blocked_until, updated_at)
+                VALUES (
+                    ?, ?, 1, ?,
+                    CASE WHEN ? = 'ACCOUNT'
+                         THEN ? + INTERVAL '30 seconds'
+                         ELSE NULL END,
+                    ?
+                )
+                ON CONFLICT (scope_type, subject_hash)
+                DO UPDATE SET
+                    failure_count = CASE
+                        WHEN login_security_attempts.window_started_at < ? THEN 1
+                        ELSE login_security_attempts.failure_count + 1
+                    END,
+                    window_started_at = CASE
+                        WHEN login_security_attempts.window_started_at < ? THEN ?
+                        ELSE login_security_attempts.window_started_at
+                    END,
+                    blocked_until = CASE
+                        WHEN EXCLUDED.scope_type = 'ACCOUNT' THEN
+                            CASE
+                                WHEN login_security_attempts.window_started_at < ? THEN
+                                    ? + INTERVAL '30 seconds'
+                                WHEN login_security_attempts.failure_count + 1 = 2 THEN
+                                    ? + INTERVAL '5 minutes'
+                                ELSE ? + INTERVAL '10 minutes'
+                            END
+                        WHEN EXCLUDED.scope_type = 'IP'
+                             AND login_security_attempts.window_started_at < ?
+                            THEN NULL
+                        WHEN EXCLUDED.scope_type = 'IP'
+                             AND login_security_attempts.failure_count + 1 >= ?
+                            THEN ? + INTERVAL '5 minutes'
+                        ELSE login_security_attempts.blocked_until
+                    END,
+                    updated_at = ?
+                """,
+                scope, hash, now, scope, now, now,
+                resetBefore, resetBefore, now,
+                resetBefore, now, now, now,
+                resetBefore, IP_MAX_FAILURES, now, now
         );
     }
 
-    /**
-     * Réinitialise le compteur uniquement pour le compte actif authentifié.
-     */
+    @Transactional(readOnly = true)
+    public boolean estEnAttente(String identifiant, String adresseIp) {
+        LocalDateTime now = LocalDateTime.now();
+
+        if (StringUtils.hasText(identifiant)
+                && estBloque(ACCOUNT,
+                hacher("account:" + identifiant.trim().toLowerCase()), now)) {
+            return true;
+        }
+
+        return StringUtils.hasText(adresseIp)
+                && estBloque(IP, hacher("ip:" + adresseIp.trim()), now);
+    }
+
+    private boolean estBloque(String scope, String hash, LocalDateTime now) {
+        Integer count = jdbcTemplate.queryForObject("""
+                SELECT COUNT(*)
+                FROM login_security_attempts
+                WHERE scope_type = ?
+                  AND subject_hash = ?
+                  AND blocked_until IS NOT NULL
+                  AND blocked_until > ?
+                """, Integer.class, scope, hash, now);
+        return count != null && count > 0;
+    }
+
     @Transactional
     public void reinitialiserApresSucces(String email) {
         if (!StringUtils.hasText(email)) {
             return;
         }
 
-        utilisateurRepository.reinitialiserEchecsConnexion(
-                email.trim(),
-                StatutCompte.ACTIF
-        );
+        jdbcTemplate.update("""
+                DELETE FROM login_security_attempts
+                WHERE scope_type = ? AND subject_hash = ?
+                """, ACCOUNT, hacher("account:" + email.trim().toLowerCase()));
+    }
+
+    private String hacher(String valeur) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(hmacSecret, "HmacSHA256"));
+            return HexFormat.of().formatHex(
+                    mac.doFinal(valeur.getBytes(StandardCharsets.UTF_8))
+            );
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException(
+                    "Impossible de protéger les identifiants de sécurité.", exception
+            );
+        }
     }
 }
