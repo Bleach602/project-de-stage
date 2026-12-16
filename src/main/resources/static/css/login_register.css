@@ -941,3 +941,30 @@ input::placeholder { color: #a9afbb; }
     max-height: 0;
     overflow: hidden;
 }
+
+
+/* Taille verrouillée de l'icône de sécurité (indépendante des règles SVG globales). */
+.login-lock-notice .login-lock-icon {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    flex: 0 0 42px !important;
+    overflow: hidden;
+}
+.login-lock-notice .login-lock-icon svg {
+    display: block !important;
+    width: 21px !important;
+    height: 21px !important;
+    min-width: 21px !important;
+    min-height: 21px !important;
+    max-width: 21px !important;
+    max-height: 21px !important;
+    flex: 0 0 21px !important;
+}
+.dev-unlock-form { margin-top: 10px; text-align: center; }
+.dev-unlock-btn {
+    border: 0; background: transparent; color: #8a6b18; text-decoration: underline;
+    font: 500 11px/1.4 'Inter', sans-serif; cursor: pointer; padding: 5px 8px;
+}
+.dev-unlock-btn:hover { color: var(--navy-900); }
