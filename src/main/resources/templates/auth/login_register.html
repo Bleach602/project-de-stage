@@ -102,32 +102,9 @@
             <section class="pane" data-pane="login">
                 <form id="loginForm" th:action="@{/login}" method="post" novalidate>
 
-                    <div th:if="${param.error}" class="error-global">
-
+                    <div th:if="${param.error}" class="error-global" role="alert">
                         <i class="bx bx-error-circle"></i>
-
-                        <div th:switch="${param.error[0]}">
-
-        <span th:case="'compte_bloque'">
-            Votre compte a été bloqué.
-            Contactez l'administrateur.
-        </span>
-
-                            <span th:case="'compte_inactif'">
-            Votre compte est actuellement inactif.
-            Contactez l'administrateur.
-        </span>
-
-                            <span th:case="'identifiants_invalides'">
-            Email ou mot de passe incorrect.
-        </span>
-
-                            <span th:case="*">
-            Une erreur est survenue lors de la connexion.
-        </span>
-
-                        </div>
-
+                        <span>Identifiants incorrects ou connexion temporairement indisponible. Veuillez réessayer ultérieurement.</span>
                     </div>
 
                     <div class="field" id="loginEmailField">
@@ -151,13 +128,22 @@
                         <div class="error-msg">Le mot de passe est requis.</div>
                     </div>
 
+                    <div class="login-wait" th:if="${loginBlocked}" role="status" aria-live="polite">
+                        <span class="login-wait-icon" aria-hidden="true">!</span>
+                        <div class="login-wait-content">
+                            <strong>Connexion temporairement indisponible</strong>
+                            <span>Veuillez réessayer ultérieurement.</span>
+                            <div class="login-wait-track" aria-hidden="true"><span></span></div>
+                        </div>
+                    </div>
+
                     <div class="remember-row">
                         <label><input type="checkbox" name="remember-me"> Se souvenir de moi</label>
                         <a href="#" onclick="return false;">Mot de passe oublié ?</a>
                     </div>
 
 
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" th:disabled="${loginBlocked}" th:attr="aria-disabled=${loginBlocked}">
                         Se connecter
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
