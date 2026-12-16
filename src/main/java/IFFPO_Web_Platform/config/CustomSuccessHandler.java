@@ -27,16 +27,16 @@ public class CustomSuccessHandler implements AuthenticationSuccessHandler {
             Authentication authentication
     ) throws IOException, ServletException {
 
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        CustomUserDetails customUserDetails =
+                (CustomUserDetails) authentication.getPrincipal();
         Utilisateur utilisateur = customUserDetails.getUtilisateur();
 
-        // Une authentification réussie remet le compteur à zéro.
         loginAttemptService.reinitialiserApresSucces(utilisateur.getEmail());
 
         if ("ROLE_CANDIDAT".equals(utilisateur.getRole().getIntitule())) {
-            response.sendRedirect("/candidat/dashboard");
+            response.sendRedirect(request.getContextPath() + "/candidat/dashboard");
         } else {
-            response.sendRedirect("/admin/dashboard");
+            response.sendRedirect(request.getContextPath() + "/admin/dashboard");
         }
     }
 }
