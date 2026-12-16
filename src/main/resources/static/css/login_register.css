@@ -828,3 +828,59 @@ input::placeholder { color: #a9afbb; }
 @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* SECURITE CONNEXION — indicateur sans durée ni détail de compte */
+.login-wait {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 2px 0 18px;
+    padding: 13px 14px;
+    border: 1px solid rgba(179, 67, 47, .18);
+    border-radius: var(--radius-sm);
+    background: rgba(179, 67, 47, .055);
+    color: var(--ink-700);
+}
+.login-wait-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    border-radius: 50%;
+    background: rgba(179, 67, 47, .12);
+    color: var(--danger);
+    font-weight: 800;
+}
+.login-wait-content { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.login-wait-content strong { font-size: 12.5px; color: var(--danger); }
+.login-wait-content > span { font-size: 12px; color: var(--slate-500); }
+.login-wait-track {
+    height: 4px;
+    margin-top: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: rgba(179, 67, 47, .12);
+}
+.login-wait-track span {
+    display: block;
+    width: 38%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--danger);
+    animation: login-wait-motion 1.6s ease-in-out infinite alternate;
+}
+@keyframes login-wait-motion {
+    from { transform: translateX(-10%); }
+    to { transform: translateX(175%); }
+}
+.btn:disabled {
+    opacity: .58;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    .login-wait-track span { animation: none; width: 100%; }
+}
