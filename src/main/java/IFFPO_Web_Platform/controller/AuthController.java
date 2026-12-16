@@ -26,7 +26,9 @@ public class AuthController {
     @GetMapping("/inscription")
     public String showLoginRegister(Model model, HttpServletRequest request) {
         model.addAttribute("inscrireDTO", new InscriptionDTO());
-        model.addAttribute("connexionIpBloquee", loginAttemptService.estIpEnAttente(request.getRemoteAddr()));
+        long secondesRestantes = loginAttemptService.getTempsRestantBlocageIp(request.getRemoteAddr());
+        model.addAttribute("tempsBlocageIpSecondes", secondesRestantes);
+        model.addAttribute("connexionIpBloquee", secondesRestantes > 0);
         return "auth/login_register";
     }
 
