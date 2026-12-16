@@ -117,18 +117,27 @@ public class LoginAttemptService {
         enregistrerEchec(IP, hacher("ip:" + adresseIp.trim()), now, now.minusMinutes(15));
     }
 
+    /**
+     * Vérifie le verrouillage du compte uniquement.
+     * Le filtre utilise cette méthode séparément du verrouillage IP afin
+     * qu'une tentative sur un compte déjà bloqué puisse encore alimenter
+     * le compteur IP indépendant.
+     */
+    @Transactional(readOnly = true)
+    public boolean estCompteEnAttente(String identifiant) {
+        if (!StringUtils.hasText(identifiant)) {
+            return false;
+        }
+        return estBloque(
+                ACCOUNT,
+                hacher("account:" + identifiant.trim().toLowerCase(Locale.ROOT)),
+                LocalDateTime.now()
+        );
+    }
+
     @Transactional(readOnly = true)
     public boolean estEnAttente(String identifiant, String adresseIp) {
-        LocalDateTime now = LocalDateTime.now();
-
-        if (StringUtils.hasText(identifiant)
-                && estBloque(ACCOUNT,
-                hacher("account:" + identifiant.trim().toLowerCase(Locale.ROOT)), now)) {
-            return true;
-        }
-
-        return StringUtils.hasText(adresseIp)
-                && estBloque(IP, hacher("ip:" + adresseIp.trim()), now);
+        return estCompteEnAttente(identifiant) || estIpEnAttente(adresseIp);
     }
 
     /** Vérifie uniquement le verrouillage IP pour piloter l'état du bouton de connexion. */
