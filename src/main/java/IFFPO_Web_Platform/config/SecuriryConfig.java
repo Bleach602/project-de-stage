@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -18,16 +19,19 @@ public class SecuriryConfig {
     private final CustomFailureHandler customFailureHandler;
     private final CustomSuccessHandler successHandler;
     private final CustomAccessDeniedHandler accessDeniedHandler;
+    private final LoginThrottleFilter loginThrottleFilter;
 
     public SecuriryConfig(
             CustomUserDetailService customUserDetailService,
             CustomFailureHandler customFailureHandler,
             CustomSuccessHandler successHandler,
-            CustomAccessDeniedHandler accessDeniedHandler) {
+            CustomAccessDeniedHandler accessDeniedHandler,
+            LoginThrottleFilter loginThrottleFilter) {
         this.customUserDetailService = customUserDetailService;
         this.customFailureHandler = customFailureHandler;
         this.successHandler = successHandler;
         this.accessDeniedHandler = accessDeniedHandler;
+        this.loginThrottleFilter = loginThrottleFilter;
     }
 
     @Bean
@@ -82,6 +86,8 @@ public class SecuriryConfig {
                         .permitAll())
 
                 .userDetailsService(customUserDetailService);
+
+        httpSecurity.addFilterBefore(loginThrottleFilter, UsernamePasswordAuthenticationFilter.class);
 
         return httpSecurity.build();
     }
