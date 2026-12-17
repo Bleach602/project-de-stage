@@ -13,7 +13,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class PdfAsyncConfig {
 
     /**
-     * Une génération simultanée, une seconde autorisée en attente.
+     * Une génération simultanée et jusqu'à neuf demandes en attente.
      * La file bornée protège l'instance contre une accumulation de tâches.
      */
     @Bean(name = "pdfGenerationExecutor")
@@ -21,7 +21,7 @@ public class PdfAsyncConfig {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(1);
         executor.setMaxPoolSize(1);
-        executor.setQueueCapacity(3);
+        executor.setQueueCapacity(9);
         executor.setThreadNamePrefix("pdf-fiche-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
         executor.setWaitForTasksToCompleteOnShutdown(true);
