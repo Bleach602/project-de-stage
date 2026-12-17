@@ -55,6 +55,7 @@ public class SpecialiteServiceImpl implements SpecialiteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public void creerSpecialite(Long filiereId, SpecialiteDTO specialiteDTO) {
 
         Filiere filiere = filiereRepository.findById(filiereId)
@@ -74,6 +75,7 @@ public class SpecialiteServiceImpl implements SpecialiteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public void modifierSpecialite(Long id, SpecialiteDTO dto) {
         Specialite specialite = specialiteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
@@ -89,6 +91,7 @@ public class SpecialiteServiceImpl implements SpecialiteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public void supprimer(Long id) {
         if (!specialiteRepository.existsById(id)) {
             throw new RuntimeException("Spécialité introuvable");

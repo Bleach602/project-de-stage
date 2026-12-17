@@ -94,6 +94,7 @@ public class FiliereServiceImpl implements FiliereService {
     }
 
     @Override
+    @Cacheable(cacheNames = CacheConfig.CACHE_FILIERES, key = "'toutes'")
     public List<FiliereDTO> toutesFilieres() {
         return filiereRepository.findAllWithSpecialites().stream() // Chargement groupé des spécialités, tri DESC
                 .map(this::toDTO)
@@ -102,6 +103,7 @@ public class FiliereServiceImpl implements FiliereService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public FiliereDTO creerFiliere(FiliereDTO filiereDTO) {
 
         if (filiereRepository.existsByNom(filiereDTO.getNom())){
@@ -126,6 +128,7 @@ public class FiliereServiceImpl implements FiliereService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public FiliereDTO modifierFiliere(Long id, FiliereDTO filiereDTO) {
 
         Filiere filiere = filiereRepository.findById(id)
@@ -141,6 +144,7 @@ public class FiliereServiceImpl implements FiliereService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public void changerStatut(Long id) {
 
         Filiere filiere = filiereRepository.findById(id)
@@ -157,6 +161,7 @@ public class FiliereServiceImpl implements FiliereService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FILIERES, allEntries = true)
     public void supprimer(Long id) {
         try {
             Filiere filiere = filiereRepository.findById(id)
