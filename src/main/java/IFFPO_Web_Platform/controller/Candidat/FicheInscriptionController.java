@@ -150,7 +150,7 @@ public class FicheInscriptionController {
         return fiche.getStatutGenerationPdf() == null
                 ? (fiche.getFichePdf() != null
                     ? StatutGenerationPdf.TERMINEE
-                    : StatutGenerationPdf.EN_ATTENTE)
+                    : StatutGenerationPdf.ECHEC)
                 : fiche.getStatutGenerationPdf();
     }
 }
