@@ -6,22 +6,24 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Diffusion SSE des changements d'état uniquement.
- * Aucun polling ni accès base de données depuis ce composant.
+ * Un seul flux SSE par fiche. Les événements sont envoyés uniquement
+ * lors d'un changement d'état, sans interrogation périodique.
  */
 @Slf4j
 @Component
 public class PdfGenerationEvents {
 
-    private final ConcurrentHashMap<Long, Set<SseEmitter>> emitters = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
     public SseEmitter subscribe(Long ficheId, StatutGenerationPdf currentStatus) {
         SseEmitter emitter = new SseEmitter(5 * 60 * 1000L);
-        emitters.computeIfAbsent(ficheId, ignored -> ConcurrentHashMap.newKeySet()).add(emitter);
+        SseEmitter previous = emitters.put(ficheId, emitter);
+        if (previous != null) {
+            previous.complete();
+        }
 
         emitter.onCompletion(() -> remove(ficheId, emitter));
         emitter.onTimeout(() -> {
@@ -30,20 +32,26 @@ public class PdfGenerationEvents {
         });
         emitter.onError(error -> remove(ficheId, emitter));
 
-        // L'état courant est envoyé une seule fois à l'ouverture du flux.
         sendTo(emitter, currentStatus);
+        if (isTerminal(currentStatus)) {
+            emitter.complete();
+        }
         return emitter;
     }
 
     public void publish(Long ficheId, StatutGenerationPdf status) {
-        Set<SseEmitter> subscribers = emitters.get(ficheId);
-        if (subscribers == null || subscribers.isEmpty()) {
+        SseEmitter emitter = emitters.get(ficheId);
+        if (emitter == null) {
             return;
         }
-        subscribers.forEach(emitter -> sendTo(emitter, status));
-        if (status == StatutGenerationPdf.TERMINEE || status == StatutGenerationPdf.ECHEC) {
-            subscribers.forEach(SseEmitter::complete);
+        sendTo(emitter, status);
+        if (isTerminal(status)) {
+            emitter.complete();
         }
+    }
+
+    private boolean isTerminal(StatutGenerationPdf status) {
+        return status == StatutGenerationPdf.TERMINEE || status == StatutGenerationPdf.ECHEC;
     }
 
     private void sendTo(SseEmitter emitter, StatutGenerationPdf status) {
@@ -56,12 +64,6 @@ public class PdfGenerationEvents {
     }
 
     private void remove(Long ficheId, SseEmitter emitter) {
-        Set<SseEmitter> subscribers = emitters.get(ficheId);
-        if (subscribers != null) {
-            subscribers.remove(emitter);
-            if (subscribers.isEmpty()) {
-                emitters.remove(ficheId, subscribers);
-            }
-        }
+        emitters.remove(ficheId, emitter);
     }
 }
