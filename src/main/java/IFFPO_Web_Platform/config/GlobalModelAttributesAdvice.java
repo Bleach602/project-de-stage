@@ -1,34 +1,40 @@
 package IFFPO_Web_Platform.config;
 
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import IFFPO_Web_Platform.config.CustomUserDetails;
+import IFFPO_Web_Platform.entity.Utilisateur;
 
 @ControllerAdvice
 @RequiredArgsConstructor
 public class GlobalModelAttributesAdvice {
-
-    private final UtilisateurRepository utilisateurRepository;
 
     @ModelAttribute("currentUri")
     public String currentUri(HttpServletRequest request) {
         return request.getRequestURI();
     }
 
+    /**
+     * Réutilise l'utilisateur déjà chargé par Spring Security lors de l'authentification.
+     * Évite une nouvelle requête SQL findByEmail à chaque affichage de page.
+     */
     @ModelAttribute("currentUser")
     public Utilisateur currentUser() {
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getPrincipal())) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             return null;
         }
-        return utilisateurRepository.findByEmail(authentication.getName()).orElse(null);
-    }
 
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof CustomUserDetails userDetails) {
+            return userDetails.getUtilisateur();
+        }
+
+        return null;
+    }
 }
