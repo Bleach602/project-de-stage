@@ -1,11 +1,13 @@
 package IFFPO_Web_Platform.service.implementation;
 
+import IFFPO_Web_Platform.config.CacheConfig;
 import IFFPO_Web_Platform.dto.SpecialiteDTO;
 import IFFPO_Web_Platform.entity.Filiere;
 import IFFPO_Web_Platform.entity.Specialite;
 import IFFPO_Web_Platform.repository.FiliereRepository;
 import IFFPO_Web_Platform.repository.SpecialiteRepository;
 import IFFPO_Web_Platform.service.SpecialiteService;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

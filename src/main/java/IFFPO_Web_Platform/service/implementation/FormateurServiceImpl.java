@@ -10,6 +10,9 @@ import IFFPO_Web_Platform.service.FileStorageService;
 import IFFPO_Web_Platform.service.FormateurService;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
+import IFFPO_Web_Platform.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -57,6 +60,8 @@ public class FormateurServiceImpl implements FormateurService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = CacheConfig.CACHE_FORMATEURS,
+            key = "#p1 + ':' + #p2 + ':' + (#p0 == null ? '' : #p0.trim().toLowerCase())")
     public Page<FormateurDTO> getFormateurs(String keyWord, int page, int size) {
 
 //        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
@@ -85,6 +90,7 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FORMATEURS, allEntries = true)
     public Formateur createFormateur(FormateurDTO dto) {
 
         Formateur formateur = new Formateur();
@@ -110,6 +116,7 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FORMATEURS, allEntries = true)
     public Formateur updateFormateur(Long id, FormateurDTO formateurDTO) throws IOException {
 
         Formateur formateur = formateurRepository.findById(id)
@@ -140,6 +147,7 @@ public class FormateurServiceImpl implements FormateurService {
     }
 
     @Override
+    @CacheEvict(cacheNames = CacheConfig.CACHE_FORMATEURS, allEntries = true)
     public void deleteFormateur(Long id) {
 
         Formateur formateur = formateurRepository.findById(id)

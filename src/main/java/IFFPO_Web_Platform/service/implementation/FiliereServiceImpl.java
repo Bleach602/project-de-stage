@@ -9,6 +9,8 @@ import IFFPO_Web_Platform.entity.enums.StatutFiliere;
 import IFFPO_Web_Platform.repository.FiliereRepository;
 import IFFPO_Web_Platform.service.FiliereService;
 import jakarta.transaction.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 

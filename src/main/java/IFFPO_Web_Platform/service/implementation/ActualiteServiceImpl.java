@@ -10,6 +10,9 @@ import IFFPO_Web_Platform.service.DocumentService;
 import IFFPO_Web_Platform.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
+import IFFPO_Web_Platform.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -48,6 +51,8 @@ public class ActualiteServiceImpl implements ActualiteService {
     }
 
     @Override
+    @Cacheable(cacheNames = CacheConfig.CACHE_ACTUALITES,
+            key = "#p0 + ':' + #p1 + ':' + (#p2 == null ? '' : #p2.trim().toLowerCase())")
     public Page<ActualiteDTO> trouverActualites(int page, int size, String motCle) {
 
         LocalDateTime maintenant = LocalDateTime.now();
@@ -67,6 +72,8 @@ public class ActualiteServiceImpl implements ActualiteService {
     }
 
     @Override
+    @Cacheable(cacheNames = CacheConfig.CACHE_ARCHIVES,
+            key = "#p0 + ':' + #p1 + ':' + (#p2 == null ? '' : #p2.trim().toLowerCase())")
     public Page<ActualiteDTO> trouverArchives(int page, int size, String motCle) {
 
         LocalDateTime maintenant = LocalDateTime.now();
@@ -85,6 +92,7 @@ public class ActualiteServiceImpl implements ActualiteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {CacheConfig.CACHE_ACTUALITES, CacheConfig.CACHE_ARCHIVES}, allEntries = true)
     public void createActualite(ActualiteDTO dto) {
 
         if (dto.getImage() == null || dto.getImage().isEmpty()) {
@@ -119,6 +127,7 @@ public class ActualiteServiceImpl implements ActualiteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {CacheConfig.CACHE_ACTUALITES, CacheConfig.CACHE_ARCHIVES}, allEntries = true)
     public void updateActualite(Long id, ActualiteDTO dto) throws IOException{
 
         Actualites actualites = actualiteRepository.findById(id)
@@ -149,6 +158,7 @@ public class ActualiteServiceImpl implements ActualiteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {CacheConfig.CACHE_ACTUALITES, CacheConfig.CACHE_ARCHIVES}, allEntries = true)
     public void deleteActualite(Long id) {
 
         Actualites actualites = actualiteRepository.findById(id)

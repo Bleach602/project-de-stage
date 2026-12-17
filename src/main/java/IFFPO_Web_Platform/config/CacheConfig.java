@@ -46,14 +46,16 @@ public class CacheConfig {
         mgr.registerCustomCache(CACHE_ACTUALITES,
                 Caffeine.newBuilder()
                         .maximumSize(500)
-                        .expireAfterWrite(Duration.ofMinutes(10))
+                        // Les actualités changent automatiquement de catégorie à leur date d'expiration.
+                        // Un TTL court limite le temps pendant lequel une page peut être mal classée.
+                        .expireAfterWrite(Duration.ofMinutes(1))
                         .recordStats()
                         .build());
 
         mgr.registerCustomCache(CACHE_ARCHIVES,
                 Caffeine.newBuilder()
                         .maximumSize(500)
-                        .expireAfterWrite(Duration.ofMinutes(15))
+                        .expireAfterWrite(Duration.ofMinutes(1))
                         .recordStats()
                         .build());
 
