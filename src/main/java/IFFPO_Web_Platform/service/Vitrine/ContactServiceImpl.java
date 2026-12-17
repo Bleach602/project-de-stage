@@ -6,6 +6,7 @@ import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -29,11 +30,9 @@ public class ContactServiceImpl  implements ContactService{
         List<Utilisateur> administrateurs =
                 utilisateurRepository
                         .findUtilisateursAvecPermission(
-                                PERMISSION_GESTION_CONTENU
-                        )
-                        .stream()
-                        .limit(2)
-                        .toList();
+                                PERMISSION_GESTION_CONTENU,
+                                PageRequest.of(0, 2)
+                        );
 
         String message = construireMessage(request);
 
