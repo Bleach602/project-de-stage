@@ -1,28 +1,29 @@
 package IFFPO_Web_Platform.controller.Candidat;
 
-
-import IFFPO_Web_Platform.dto.FicheInscriptionDTO;
 import IFFPO_Web_Platform.entity.FicheInscription;
 import IFFPO_Web_Platform.entity.Utilisateur;
+import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
 import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.service.FicheInscriptionService;
+import IFFPO_Web_Platform.service.PdfGenerationEvents;
+import IFFPO_Web_Platform.service.PdfGenerationStateService;
+import IFFPO_Web_Platform.service.PdfGenerationWorker;
 import IFFPO_Web_Platform.service.PdfGeneratorService;
+import IFFPO_Web_Platform.service.PdfGenerationStateService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.tika.Tika;
+import org.springframework.core.task.TaskRejectedException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequiredArgsConstructor
@@ -32,78 +33,115 @@ public class FicheInscriptionController {
     private final FicheInscriptionService ficheService;
     private final UtilisateurRepository utilisateurRepository;
     private final PdfGeneratorService pdfGeneratorService;
-    private  final FicheInscriptionRepository ficheRepository;
+    private final FicheInscriptionRepository ficheRepository;
+    private final PdfGenerationEvents generationEvents;
+    private final PdfGenerationWorker generationWorker;
+    private final PdfGenerationStateService generationStateService;
 
+    @PostMapping("/fiche/save")
+    public String enregistrer(
+            @Valid @ModelAttribute("fiche") IFFPO_Web_Platform.dto.FicheInscriptionDTO dto,
+            BindingResult bindingResult,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
 
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Formulaire invalide, vérifiez les champs.");
+            return "redirect:/candidat/dashboard";
+        }
 
-    /**
-     * Enregistrement de la fiche
-     * d'inscription.
-     */
-   @PostMapping("/fiche/save")
-   public String enregistrer(
-           @Valid @ModelAttribute("fiche") FicheInscriptionDTO dto,
-           BindingResult bindingResult,
-           Authentication authentication,
-           RedirectAttributes redirectAttributes) {
-
-       if (bindingResult.hasErrors()) {
-           redirectAttributes.addFlashAttribute("errorMessage", "Formulaire invalide, vérifiez les champs.");
-           return  "redirect:/candidat/dashboard";
-       }
-
-       try{
-
-           ficheService.enregistrer(
-                    dto,
-                  authentication.getName());
-
-           redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "Votre fiche d'inscription a été enregistrée avec succès."
-                            + "Vous pouvez désormais la télécharger et l'utiliser pour déposer votre candidature.");
-
-
-       }
-
-       catch(Exception e){
-           redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    e.getMessage());
-       }
-
-       return "redirect:/candidat/dashboard";
-   }
-
-
-
-    @GetMapping("/attestation/maFiche")
-    public void maFiche(Authentication authentication,
-                        HttpServletResponse response,  RedirectAttributes redirectAttributes) {
-
-       try{
-           Utilisateur utilisateur = utilisateurRepository
-                   .findByEmail(authentication.getName())
-                   .orElseThrow(() ->
-                           new RuntimeException("Utilisateur introuvable."));
-
-           System.out.println("====== TELECHARGEMENT ======");
-
-           pdfGeneratorService.telechargerPdf(utilisateur, response);
-
-
-       }
-       catch(Exception e){
-           redirectAttributes.addFlashAttribute(
-                   "errorMessage",
-                   "Vous n'avez pas encore generer votre fiche ! veuillez " +
-                           " cliquer sur le menu ma fiche ");
-       }
-
+        try {
+            ficheService.enregistrer(dto, authentication.getName());
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Votre fiche a été enregistrée. La génération du PDF se poursuit en arrière-plan.");
+        } catch (Exception exception) {
+            redirectAttributes.addFlashAttribute("errorMessage", exception.getMessage());
+        }
+        return "redirect:/candidat/dashboard";
     }
 
+    /**
+     * Une seule lecture de l'état au chargement de l'interface.
+     */
+    @GetMapping("/fiche/etat")
+    @ResponseBody
+    public ResponseEntity<?> etatGeneration(Authentication authentication) {
+        return ficheRepository.findByUtilisateur_Email(authentication.getName())
+                .<ResponseEntity<?>>map(fiche -> ResponseEntity.ok(Map.of(
+                        "ficheId", fiche.getId(),
+                        "statut", statut(fiche).name()
+                )))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
 
+    /**
+     * Flux serveur -> navigateur. Le propriétaire est contrôlé avant
+     * d'ouvrir une connexion longue.
+     */
+    @GetMapping(value = "/fiche/{id}/evenements", produces = "text/event-stream")
+    @ResponseBody
+    public ResponseEntity<SseEmitter> suivreGeneration(
+            @PathVariable Long id,
+            Authentication authentication) {
 
+        FicheInscription fiche = ficheRepository
+                .findByIdAndUtilisateur_Email(id, authentication.getName())
+                .orElse(null);
 
+        if (fiche == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(generationEvents.subscribe(id, statut(fiche)));
+    }
+
+    /**
+     * Une relance est possible uniquement après un échec, par le propriétaire.
+     */
+    @PostMapping("/fiche/{id}/relancer")
+    @ResponseBody
+    public ResponseEntity<?> relancerGeneration(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        FicheInscription fiche = ficheRepository
+                .findByIdAndUtilisateur_Email(id, authentication.getName())
+                .orElse(null);
+
+        if (fiche == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (statut(fiche) != StatutGenerationPdf.ECHEC || fiche.getFichePdf() != null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Cette génération ne peut pas être relancée."));
+        }
+
+        generationStateService.update(id, StatutGenerationPdf.EN_ATTENTE);
+        try {
+            generationWorker.generate(id);
+            return ResponseEntity.accepted().body(Map.of("statut", "EN_ATTENTE"));
+        } catch (TaskRejectedException exception) {
+            generationStateService.update(id, StatutGenerationPdf.ECHEC);
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("message", "Le service est momentanément occupé. Réessayez dans quelques instants."));
+        }
+    }
+
+    @GetMapping("/attestation/maFiche")
+    public void maFiche(Authentication authentication, HttpServletResponse response) {
+        Utilisateur utilisateur = utilisateurRepository
+                .findByEmail(authentication.getName())
+                .orElseThrow(() -> new IllegalStateException("Utilisateur introuvable."));
+        pdfGeneratorService.telechargerPdf(utilisateur, response);
+    }
+
+    private StatutGenerationPdf statut(FicheInscription fiche) {
+        return fiche.getStatutGenerationPdf() == null
+                ? (fiche.getFichePdf() != null
+                    ? StatutGenerationPdf.TERMINEE
+                    : StatutGenerationPdf.EN_ATTENTE)
+                : fiche.getStatutGenerationPdf();
+    }
 }
-
