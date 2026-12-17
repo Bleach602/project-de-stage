@@ -55,7 +55,12 @@
             render(event.data);
             if (event.data === "TERMINEE" || event.data === "ECHEC") closeStream();
         });
-        // EventSource reconnecte automatiquement : aucun polling périodique.
+        // On ferme après une rupture : pas de boucle de reconnexion si la session
+        // a expiré ou si le proxy a fermé le flux. Un rechargement relit l'état une fois.
+        eventSource.onerror = function () {
+            closeStream();
+            message.textContent = "Le suivi a été interrompu. Actualisez la page pour récupérer le dernier état.";
+        };
     }
 
     async function loadCurrentState() {
