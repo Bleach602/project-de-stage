@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
+import java.util.Collection;
+import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
 
 @Repository
 public interface FicheInscriptionRepository extends JpaRepository<FicheInscription, Long> {
@@ -31,4 +33,6 @@ public interface FicheInscriptionRepository extends JpaRepository<FicheInscripti
      * Vérifie le propriétaire au niveau de la requête SQL.
      */
     Optional<FicheInscription> findByIdAndUtilisateur_Email(Long id, String email);
+
+    java.util.List<FicheInscription> findAllByStatutGenerationPdfIn(Collection<StatutGenerationPdf> statuts);
 }
