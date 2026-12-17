@@ -21,4 +21,8 @@ public interface FiliereRepository extends JpaRepository<Filiere, Long> {
 
     //METHODES POUR LES STATS
     long countByStatutFiliere(StatutFiliere statutFiliere);
+
+    /** Regroupe les filières par statut pour éviter deux comptages séparés. */
+    @Query("SELECT f.statutFiliere, COUNT(f) FROM Filiere f GROUP BY f.statutFiliere")
+    List<Object[]> compterFilieresParStatut();
 }
