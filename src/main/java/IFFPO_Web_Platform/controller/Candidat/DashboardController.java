@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -52,6 +54,9 @@ public class DashboardController {
     @GetMapping ("/dashboard")
     public String dashboard(Model model, Principal princial,
                                 Authentication authentication){
+
+        model.addAttribute("dateNaissanceMax",
+                LocalDate.now(ZoneId.of("Africa/Douala")).minusYears(16));
 
         String email = authentication.getName();
         Utilisateur candidat = candidatService.findByEmail(email);
