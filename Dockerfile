@@ -23,8 +23,8 @@ WORKDIR /app
 # Copie du JAR compilé depuis l'étape de build
 COPY --from=build /app/target/*.jar app.jar
 
-# Dossier pour le stockage éventuel des fichiers uploadés
-RUN mkdir -p /app/uploads
+# Répertoire de stockage local par défaut (montable en volume)
+RUN mkdir -p /root/.iffpo/storage
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

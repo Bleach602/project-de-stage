@@ -24,5 +24,17 @@ Tech Stack (Technologies Utilisées)
     Backend : Java, Spring Boot (Spring MVC, Spring Data JPA, Spring Security)
     Frontend : HTML5, CSS3, JavaScript, Thymeleaf
     Base de données : PostgreSQL
-    Document & Cloud : Génération PDF (OpenPDF ), Stockage Cloud (Cloudinary)
+    Documents : Génération PDF (OpenPDF), stockage interchangeable (local ou Backblaze B2 via API S3)
     Build & Outillage : Maven, Git/GitHub
+
+
+## Configuration du stockage
+
+La plateforme utilise un fournisseur de stockage unique, sélectionné par configuration :
+
+- `STORAGE_PROVIDER=LOCAL` : fichiers sur la machine qui exécute l'application. Par défaut, le répertoire est `${user.home}/.iffpo/storage`. Les clés enregistrées en base restent relatives.
+- `STORAGE_PROVIDER=B2` : stockage Backblaze B2 via son API compatible S3. Renseigner `B2_ENDPOINT`, `B2_REGION`, `B2_BUCKET`, `B2_KEY_ID` et `B2_APPLICATION_KEY`.
+
+Pour changer l'emplacement du stockage local, définir `STORAGE_LOCAL_PATH`. Il n'est pas nécessaire de modifier les chemins enregistrés en base lors d'un déplacement du répertoire racine.
+
+Les documents privés restent servis par les contrôleurs protégés. Seules les photos d'actualités et de formateurs sont exposées par la route publique des fichiers.
