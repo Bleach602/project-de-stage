@@ -16,9 +16,14 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class PdfGenerationEvents {
 
+    private static final int MAX_CONNECTIONS = 50;
     private final ConcurrentHashMap<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
     public SseEmitter subscribe(Long ficheId, StatutGenerationPdf currentStatus) {
+        if (!emitters.containsKey(ficheId) && emitters.size() >= MAX_CONNECTIONS) {
+            throw new IllegalStateException("Capacité maximale de suivi atteinte.");
+        }
+
         SseEmitter emitter = new SseEmitter(5 * 60 * 1000L);
         SseEmitter previous = emitters.put(ficheId, emitter);
         if (previous != null) {
