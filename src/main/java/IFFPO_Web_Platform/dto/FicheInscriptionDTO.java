@@ -34,7 +34,6 @@ public class FicheInscriptionDTO {
     private String lieuNaissance;
 
     @NotNull(message = "Le sexe est obligatoire")
-    @Size(max = 12, message = "Le sexe ne doit pas depasser 12 carractères")
     private Sexe sexe;
 
     @NotBlank(message = "L'adresse est obligatoire")

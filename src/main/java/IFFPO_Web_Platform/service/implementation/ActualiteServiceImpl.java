@@ -8,6 +8,7 @@ import IFFPO_Web_Platform.repository.ActualiteRepository;
 import IFFPO_Web_Platform.service.ActualiteService;
 import IFFPO_Web_Platform.service.DocumentService;
 import IFFPO_Web_Platform.service.FileStorageService;
+import IFFPO_Web_Platform.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
 import IFFPO_Web_Platform.config.CacheConfig;

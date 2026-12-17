@@ -7,7 +7,6 @@ import IFFPO_Web_Platform.dto.paiement.PaymentRequest;
 import IFFPO_Web_Platform.entity.Recu;
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.service.*;
-import IFFPO_Web_Platform.service.Cloudinary.CloudinaryService;
 import IFFPO_Web_Platform.service.paaiement.PaiementService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +46,6 @@ public class DashboardController {
     private final CandidatureService candidatureService;
     private final NotificationService notificationService;
     private final UtilisateurService utilisateurService;
-    private CloudinaryService cloudinaryService;
 
 
 

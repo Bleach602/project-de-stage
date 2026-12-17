@@ -1,0 +1,6 @@
+ id |       date_creation        |     date_modification      |                nom_fichier                 | public_id | resource_type |  type_document  | url | candidature_id | content_type | is_public |                        storage_key                         | storage_provider 
+----+----------------------------+----------------------------+--------------------------------------------+-----------+---------------+-----------------+-----+----------------+--------------+-----------+------------------------------------------------------------+------------------
+  3 | 2026-12-17 12:14:59.195115 | 2026-12-17 12:14:59.195143 | Capture d’écran du 2026-12-09 22-45-26.png |           |               | ACTUALITE       |     |                | image/png    | t         | photos/actualites/21d0a96d-ec2f-4fae-a5a0-ba07c1d3e76e.png | LOCAL
+  2 | 2026-12-17 12:13:51.056284 | 2026-12-17 12:13:51.056317 | profile.jpg                                |           |               | PHOTO_FORMATEUR |     |                | image/jpeg   | t         | photos/formateurs/afa1bcf5-ffe4-48e1-b528-e4688f049c9b.jpg | LOCAL
+(2 lignes)
+
