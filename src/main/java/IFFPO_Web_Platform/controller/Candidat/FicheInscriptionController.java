@@ -92,7 +92,17 @@ public class FicheInscriptionController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(generationEvents.subscribe(id, statut(fiche)));
+        StatutGenerationPdf initialStatus = statut(fiche);
+        SseEmitter emitter = generationEvents.subscribe(id, initialStatus);
+
+        // Refermer la petite fenêtre entre la lecture initiale et l'abonnement :
+        // si le worker a changé l'état entre-temps, on pousse immédiatement le nouvel état.
+        ficheRepository.findByIdAndUtilisateur_Email(id, authentication.getName())
+                .map(this::statut)
+                .filter(latestStatus -> latestStatus != initialStatus)
+                .ifPresent(latestStatus -> generationEvents.publish(id, latestStatus));
+
+        return ResponseEntity.ok(emitter);
     }
 
     /**
