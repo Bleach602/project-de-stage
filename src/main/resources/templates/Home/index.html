@@ -293,7 +293,7 @@
         <div class="section-header" data-aos="fade-up">
             <span class="sub-title">Inscription</span>
             <h2>Un dossier simple à <span>constituer</span></h2>
-            <p>Rassemblez ces pièces et votre place est réservée pour cette rentrée 2026.</p>
+            <p>Rassemblez ces pièces pour préparer votre dossier en vue de la prochaine rentrée.</p>
         </div>
 
         <div class="dossier-grid">
@@ -477,10 +477,15 @@
                 <img th:src="@{/img/logo.jpg}" alt="Logo IFP-PO Les Perles d'Or" loading="lazy">
             </div>
             <h2>Votre avenir professionnel commence <span>maintenant</span></h2>
-            <p>Places limitées pour cette rentrée 2026. Rejoignez une institution où 100% de nos candidats réussissent leurs examens nationaux depuis 2021.</p>
+            <p>Préparez dès maintenant votre projet de formation pour la prochaine rentrée. Rejoignez une institution où 100% de nos candidats réussissent leurs examens nationaux depuis 2021.</p>
             <div class="final-cta-actions">
-                <a th:href="@{/login}" class="btn-primary">
-                    <i class="fas fa-user-graduate"></i> S'inscrire en ligne
+                <a th:href="${calendrierInscription.inscriptionsOuvertes} ? @{/login} : '#contact'"
+                   class="btn-primary"
+                   th:classappend="${!calendrierInscription.inscriptionsOuvertes} ? ' btn-inscription-fermee'">
+                    <i class="fas fa-user-graduate"></i>
+                    <span th:text="${calendrierInscription.inscriptionsOuvertes} ? 'S’inscrire en ligne' : 'Demander des renseignements'">
+                        Demander des renseignements
+                    </span>
                 </a>
                 <a href="https://wa.me/237698098266?text=Bonjour%20IFP-PO%20Les%20Perles%20d'Or%2C%20je%20souhaite%20avoir%20des%20informations."
                    target="_blank" rel="noopener" class="btn-whatsapp-cta">
@@ -521,7 +526,6 @@
 
 <!-- SCRIPTS -->
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script th:src="@{/js/home/script.js}"></script>
 <script th:src="@{/js/home/contactWhat.js}"></script>
 
 <script>
