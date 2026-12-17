@@ -40,3 +40,6 @@ build/
 !.env.example
 
 # NE PAS COMMITTER LE FICHIER .env
+# Fichiers téléversés : ne jamais versionner les documents utilisateurs
+storage/
+uploads/

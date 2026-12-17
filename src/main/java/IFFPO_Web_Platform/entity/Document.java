@@ -31,7 +31,7 @@ public class Document {
     @Column(name = "content_type", length = 150)
     private String contentType;
 
-    @Column(name = "is_public", nullable = false)
+    @Column(name = "is_public", nullable = false, columnDefinition = "boolean not null default false")
     private boolean isPublic = false;
 
     @OneToOne(mappedBy = "photoIdentite")
