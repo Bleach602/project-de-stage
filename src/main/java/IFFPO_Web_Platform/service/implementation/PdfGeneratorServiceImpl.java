@@ -1,12 +1,11 @@
 package IFFPO_Web_Platform.service.implementation;
 
-import IFFPO_Web_Platform.dto.cloudinary.CloudinaryResponse;
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.entity.FicheInscription;
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
-import IFFPO_Web_Platform.service.Cloudinary.CloudinaryService;
+import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.service.PdfGeneratorService;
 
 import com.lowagie.text.*;
@@ -23,8 +22,6 @@ import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -34,7 +31,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PdfGeneratorServiceImpl implements PdfGeneratorService {
 
-    private final CloudinaryService cloudinaryService;
+    private final StorageService storageService;
     private final FicheInscriptionRepository ficheRepository;
 
     // ============================================================
@@ -119,15 +116,15 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
 
             log.info("PDF généré : {} octets", pdfBytes.length);
 
-            CloudinaryResponse response = cloudinaryService.uploadFile(
-                    pdfBytes, nomFichier, TypeDocument.FICHE_INSCRIPTION);
-
+            String storageKey = "documents/fiches-inscription/" + java.util.UUID.randomUUID() + ".pdf";
+            storageService.store(pdfBytes, storageKey, "application/pdf");
             IFFPO_Web_Platform.entity.Document documentEntity = new IFFPO_Web_Platform.entity.Document();
             documentEntity.setTypeDocument(TypeDocument.FICHE_INSCRIPTION);
             documentEntity.setNomFichier(nomFichier);
-            documentEntity.setUrl(response.getSecureUrl());
-            documentEntity.setPublicId(response.getPublicId());
-            documentEntity.setResourceType(response.getResourceType());
+            documentEntity.setStorageKey(storageKey);
+            documentEntity.setStorageProvider("CONFIGURED");
+            documentEntity.setContentType("application/pdf");
+            documentEntity.setPublic(false);
 
             fiche.setFichePdf(documentEntity);
             ficheRepository.save(fiche);
@@ -342,7 +339,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
         cellulePhoto.setPadding(5);
         cellulePhoto.setMinimumHeight(110);
 
-        boolean photoAjoutee = ajouterPhotoCloudinary(fiche, cellulePhoto);
+        boolean photoAjoutee = ajouterPhotoStockage(fiche, cellulePhoto);
         if (!photoAjoutee) {
             Paragraph mention = new Paragraph("PHOTO\nD'IDENTITÉ",
                     FontFactory.getFont(FONT_TIMES, 8, new Color(180, 180, 180)));
@@ -565,50 +562,18 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
     // ============================================================
     // PHOTO CLOUDINARY
     // ============================================================
-    private boolean ajouterPhotoCloudinary(FicheInscription fiche, PdfPCell frameCell) {
-        if (fiche.getPhotoIdentite() == null || fiche.getPhotoIdentite().getUrl() == null) {
-            log.warn("Aucune photo associée à la fiche.");
-            return false;
-        }
-
-        String photoUrl = fiche.getPhotoIdentite().getUrl();
-
+    private boolean ajouterPhotoStockage(FicheInscription fiche, PdfPCell frameCell) {
+        if (fiche.getPhotoIdentite() == null || fiche.getPhotoIdentite().getStorageKey() == null) return false;
         try {
-            URL url = new URL(photoUrl);
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-            connection.setRequestMethod("GET");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(15000);
-            connection.setInstanceFollowRedirects(true);
-
-            int status = connection.getResponseCode();
-            if (status < 200 || status >= 300) {
-                log.error("Impossible de récupérer la photo. HTTP {}", status);
-                connection.disconnect();
-                return false;
-            }
-
-            byte[] photoBytes;
-            try (InputStream inputStream = connection.getInputStream()) {
-                photoBytes = inputStream.readAllBytes();
-            }
-            connection.disconnect();
-
-            if (photoBytes.length == 0) {
-                log.error("Photo vide retournée.");
-                return false;
-            }
-
-            Image photo = Image.getInstance(photoBytes);
+            byte[] bytes = storageService.read(fiche.getPhotoIdentite().getStorageKey());
+            if (bytes.length == 0) return false;
+            Image photo = Image.getInstance(bytes);
             photo.scaleToFit(90, 105);
             photo.setAlignment(Image.ALIGN_CENTER);
             frameCell.addElement(photo);
-
-            log.info("Photo ajoutée avec succès.");
             return true;
-
         } catch (Exception e) {
-            log.error("Impossible d'intégrer la photo.", e);
+            log.error("Impossible d'intégrer la photo au PDF.", e);
             return false;
         }
     }
@@ -626,12 +591,12 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
                 .orElseThrow(() -> new RuntimeException("Aucune fiche trouvée."));
 
         IFFPO_Web_Platform.entity.Document pdfEntity = fiche.getFichePdf();
-        if (pdfEntity == null || pdfEntity.getPublicId() == null) {
+        if (pdfEntity == null || pdfEntity.getStorageKey() == null) {
             throw new RuntimeException("Le PDF n'a pas encore été généré.");
         }
 
         try {
-            byte[] contenu = cloudinaryService.downloadFile(pdfEntity.getPublicId(), pdfEntity.getResourceType());
+            byte[] contenu = storageService.read(pdfEntity.getStorageKey());
 
             if (contenu == null || contenu.length == 0) {
                 throw new IOException("Le PDF est vide.");

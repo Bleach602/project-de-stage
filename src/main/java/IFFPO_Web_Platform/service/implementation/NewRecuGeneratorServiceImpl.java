@@ -1,6 +1,5 @@
 package IFFPO_Web_Platform.service.implementation;
 
-import IFFPO_Web_Platform.dto.cloudinary.CloudinaryResponse;
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.entity.Paiement;
 import IFFPO_Web_Platform.entity.Recu;
@@ -10,7 +9,7 @@ import IFFPO_Web_Platform.repository.DocumentRepository;
 import IFFPO_Web_Platform.repository.PaiementRepository;
 import IFFPO_Web_Platform.repository.RecuRepository;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import IFFPO_Web_Platform.service.Cloudinary.CloudinaryService;
+import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.service.RecuGeneratorService;
 
 import com.lowagie.text.*;
@@ -50,7 +49,7 @@ public class NewRecuGeneratorServiceImpl
 
     private final PaiementRepository paiementRepository;
 
-    private final CloudinaryService cloudinaryService;
+    private final StorageService storageService;
 
 
     // ============================================================
@@ -994,46 +993,9 @@ public class NewRecuGeneratorServiceImpl
             );
 
 
-            // ====================================================
-            // CLOUDINARY
-            // ====================================================
-
-            CloudinaryResponse cloudinaryResponse =
-                    cloudinaryService.uploadFile(
-                            pdfBytes,
-                            nomFichier,
-                            TypeDocument.RECU_PAIEMENT
-                    );
-
-
-            if (
-                    cloudinaryResponse == null
-            ) {
-
-                throw new RuntimeException(
-                        "Cloudinary n'a retourné aucune réponse."
-                );
-            }
-
-
-            if (
-                    cloudinaryResponse.getPublicId() == null
-                            ||
-                            cloudinaryResponse
-                                    .getPublicId()
-                                    .isBlank()
-            ) {
-
-                throw new RuntimeException(
-                        "Cloudinary n'a pas retourné de publicId."
-                );
-            }
-
-
-            log.info(
-                    "Reçu envoyé sur Cloudinary : {}",
-                    cloudinaryResponse.getPublicId()
-            );
+            // Stockage du reçu via le fournisseur configuré (LOCAL ou B2).
+            String storageKey = "documents/recus/" + UUID.randomUUID() + ".pdf";
+            storageService.store(pdfBytes, storageKey, "application/pdf");
 
 
             // ====================================================
@@ -1054,22 +1016,12 @@ public class NewRecuGeneratorServiceImpl
             );
 
 
-            document.setUrl(
-                    cloudinaryResponse.getSecureUrl()
-            );
+            document.setStorageKey(storageKey);
+            document.setStorageProvider("CONFIGURED");
+            document.setContentType("application/pdf");
+            document.setPublic(false);
 
-
-            document.setPublicId(
-                    cloudinaryResponse.getPublicId()
-            );
-
-
-            document.setResourceType(
-                    cloudinaryResponse.getResourceType()
-            );
-
-
-            document.setCandidature(
+document.setCandidature(
                     paiement.getCandidature()
             );
 
@@ -1115,9 +1067,9 @@ public class NewRecuGeneratorServiceImpl
 
 
             log.info(
-                    "✅ Reçu enregistré : id={}, publicId={}",
+                    "Reçu enregistré : id={}, storageKey={}",
                     savedRecu.getId(),
-                    document.getPublicId()
+                    document.getStorageKey()
             );
 
 
@@ -1418,15 +1370,11 @@ public class NewRecuGeneratorServiceImpl
 
 
         if (
-                document == null
-                        ||
-                        document.getPublicId() == null
-                        ||
-                        document.getPublicId().isBlank()
+                document == null || document.getStorageKey() == null || document.getStorageKey().isBlank()
         ) {
 
             throw new RuntimeException(
-                    "Le reçu ne possède pas de publicId Cloudinary."
+                    "Le reçu ne possède pas de clé de stockage."
             );
         }
 
@@ -1434,10 +1382,7 @@ public class NewRecuGeneratorServiceImpl
         try {
 
             byte[] contenu =
-                    cloudinaryService.downloadFile(
-                            document.getPublicId(),
-                            document.getResourceType()
-                    );
+                    storageService.read(document.getStorageKey());
 
 
             recu.setNbreTelechargements(
@@ -1507,13 +1452,11 @@ public class NewRecuGeneratorServiceImpl
 
 
         if (
-                document.getPublicId() == null
-                        ||
-                        document.getPublicId().isBlank()
+                document.getStorageKey() == null || document.getStorageKey().isBlank()
         ) {
 
             throw new RuntimeException(
-                    "Le document ne possède pas de publicId Cloudinary."
+                    "Le document ne possède pas de clé de stockage."
             );
         }
 
@@ -1521,16 +1464,13 @@ public class NewRecuGeneratorServiceImpl
         try {
 
             log.info(
-                    "Téléchargement du reçu depuis Cloudinary : {}",
-                    document.getPublicId()
+                    "Téléchargement du reçu : {}",
+                    document.getStorageKey()
             );
 
 
             byte[] contenu =
-                    cloudinaryService.downloadFile(
-                            document.getPublicId(),
-                            document.getResourceType()
-                    );
+                    storageService.read(document.getStorageKey());
 
 
             recu.setNbreTelechargements(
@@ -1549,7 +1489,7 @@ public class NewRecuGeneratorServiceImpl
         } catch (Exception e) {
 
             log.error(
-                    "Erreur téléchargement Cloudinary du reçu {}",
+                    "Erreur téléchargement du reçu {}",
                     id,
                     e
             );
