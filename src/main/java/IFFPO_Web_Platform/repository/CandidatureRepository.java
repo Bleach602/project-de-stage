@@ -78,6 +78,15 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
 
     long countByStatutCandidatureAndDateCandidatureBetween(StatutCandidature statutCandidature, LocalDate debut, LocalDate fin);
 
+    /** Agrège les statuts sur une période en une seule requête. */
+    @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c " +
+            "WHERE c.dateCandidature BETWEEN :debut AND :fin " +
+            "GROUP BY c.statutCandidature")
+    List<Object[]> compterCandidaturesParStatutEtPeriode(
+            @Param("debut") LocalDate debut,
+            @Param("fin") LocalDate fin
+    );
+
     @Query("SELECT c.dateCandidature FROM Candidature c WHERE c.dateCandidature BETWEEN :debut AND :fin")
     List<LocalDate> findDatesCandidatureEntrePeriode(@Param("debut") LocalDate debut, @Param("fin") LocalDate fin);
 
