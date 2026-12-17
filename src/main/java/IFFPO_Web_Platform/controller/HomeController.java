@@ -40,6 +40,8 @@ public class HomeController {
     @GetMapping("/")
     public String dashboard(Model model){
 
+        CalendrierInscriptionDTO calendrier = calendrierInscriptionService.calculer();
+        model.addAttribute("calendrierInscription", calendrier);
 
 //        List<FiliereDTO> filieres = (filiereId != null)
 //                ? List.of(filiereService.trouverParId(filiereId))
