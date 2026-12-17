@@ -77,16 +77,14 @@ public class DashboardController {
                 "candidatureValidee",
                 candidatureService.candidatureValidee(authentication.getName()));
 
-        model.addAttribute(
-                "notifications",
-                notificationService.getNotifications(authentication.getName()));
+        List<NotificationDTO> notifications =
+                notificationService.getNotifications(authentication.getName());
 
-        long nombreNotifications =
-                notificationService
-                        .getNotifications(authentication.getName())
-                        .stream()
-                        .filter(NotificationDTO::isNouvelle)
-                        .count();
+        model.addAttribute("notifications", notifications);
+
+        long nombreNotifications = notifications.stream()
+                .filter(NotificationDTO::isNouvelle)
+                .count();
 
         model.addAttribute(
                 "nombreNotifications",
