@@ -165,11 +165,11 @@ public class ActualiteServiceImpl implements ActualiteService {
         Actualites actualites = actualiteRepository.findById(id)
                 .orElseThrow(()-> new RuntimeException("Actualité introuvable"));
 
-        if (actualites.getPhoto() != null) {
-            fileStorageService.deleteFile(actualites.getPhoto());
-        }
-
+        Document photo = actualites.getPhoto();
         actualiteRepository.delete(actualites);
+        if (photo != null) {
+            fileStorageService.deleteFile(photo);
+        }
     }
 
     //CONVERTIR EN DTO
