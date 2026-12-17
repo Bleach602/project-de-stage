@@ -35,24 +35,43 @@ public class StatistiqueServiceImpl implements StatistiqueService {
 
         StatistiqueDTO dto = new StatistiqueDTO();
 
-        long total = candidatureRepository.count();
-        long enAttente = candidatureRepository.countByStatutCandidature(StatutCandidature.EN_ATTENTE);
-        long validees = candidatureRepository.countByStatutCandidature(StatutCandidature.VALIDER);
-        long rejetees = candidatureRepository.countByStatutCandidature(StatutCandidature.REJETEE);
-        long enCorrection = candidatureRepository.countByStatutCandidature(StatutCandidature.EN_COURS_DE_CORRECTION);
+        // Une seule requête agrège les candidatures par statut.
+        Map<StatutCandidature, Long> candidaturesParStatut = new EnumMap<>(StatutCandidature.class);
+        long total = 0L;
+        for (Object[] ligne : candidatureRepository.compterCandidaturesParStatut()) {
+            StatutCandidature statut = (StatutCandidature) ligne[0];
+            long nombre = ((Number) ligne[1]).longValue();
+            candidaturesParStatut.put(statut, nombre);
+            total += nombre;
+        }
+
+        long enAttente = candidaturesParStatut.getOrDefault(StatutCandidature.EN_ATTENTE, 0L);
+        long validees = candidaturesParStatut.getOrDefault(StatutCandidature.VALIDER, 0L);
+        long rejetees = candidaturesParStatut.getOrDefault(StatutCandidature.REJETEE, 0L);
+        long enCorrection = candidaturesParStatut.getOrDefault(StatutCandidature.EN_COURS_DE_CORRECTION, 0L);
 
         dto.setTotalCandidatures(total);
         dto.setCandidaturesEnAttente(enAttente);
         dto.setCandidaturesValidees(validees);
-        dto.setCandidaturesValidees(rejetees);
+        dto.setCandidaturesRejetees(rejetees);
         dto.setCandidaturesEnCorrection(enCorrection);
 
         dto.setTotalCandidats(utilisateurRepository.countByRole_Intitule(ROLE_CANDIDAT));
-
-        dto.setTotalFilieres(filiereRepository.count());
         dto.setTotalSpecialites(specialiteRepository.count());
-        dto.setFilieresOuvertes(filiereRepository.countByStatutFiliere(StatutFiliere.OUVERTE));
-        dto.setFilieresFermees(filiereRepository.countByStatutFiliere(StatutFiliere.FERMEE));
+
+        // Une seule requête agrège les filières ouvertes et fermées.
+        long totalFilieres = 0L;
+        Map<StatutFiliere, Long> filieresParStatut = new EnumMap<>(StatutFiliere.class);
+        for (Object[] ligne : filiereRepository.compterFilieresParStatut()) {
+            StatutFiliere statut = (StatutFiliere) ligne[0];
+            long nombre = ((Number) ligne[1]).longValue();
+            filieresParStatut.put(statut, nombre);
+            totalFilieres += nombre;
+        }
+
+        dto.setTotalFilieres(totalFilieres);
+        dto.setFilieresOuvertes(filieresParStatut.getOrDefault(StatutFiliere.OUVERTE, 0L));
+        dto.setFilieresFermees(filieresParStatut.getOrDefault(StatutFiliere.FERMEE, 0L));
 
         if (total > 0){
             dto.setTauxValidation(arrondir(validees * 100.0 / total));
