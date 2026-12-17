@@ -230,8 +230,7 @@
                             <input type="date"
                                    id="dateNaissance"
                                    name="dateNaissance"
-                                   min="1990-01-01"
-                                   max="2050-01-01"
+                                   th:attr="max=${dateNaissanceMax}"
                                    required
                                    th:readonly="${ficheExiste}">
 
@@ -338,12 +337,15 @@
                                 <span>*</span>
                             </label>
 
-                            <input type="number"
+                            <input type="text"
                                    id="anneeObtention"
                                    name="anneeObtention"
                                    placeholder="Ex. 2025"
-                                   min="1950"
-                                   max="2100"
+                                   inputmode="numeric"
+                                   pattern="(19|20)[0-9]{2}"
+                                   minlength="4"
+                                   maxlength="4"
+                                   title="Saisissez une seule année sur quatre chiffres, par exemple 2025."
                                    required
                                    th:readonly="${ficheExiste}">
 
