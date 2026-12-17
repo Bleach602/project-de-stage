@@ -1,11 +1,13 @@
 package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.dto.ActualiteDTO;
+import IFFPO_Web_Platform.dto.CalendrierInscriptionDTO;
 import IFFPO_Web_Platform.dto.FiliereDTO;
 import IFFPO_Web_Platform.dto.FormateurDTO;
 import IFFPO_Web_Platform.dto.Vitrine.ContactRequest;
 import IFFPO_Web_Platform.dto.Vitrine.WhatsAppContactResponse;
 import IFFPO_Web_Platform.service.ActualiteService;
+import IFFPO_Web_Platform.service.CalendrierInscriptionService;
 import IFFPO_Web_Platform.service.FiliereService;
 import IFFPO_Web_Platform.service.FormateurService;
 import IFFPO_Web_Platform.service.Vitrine.ContactService;
@@ -25,12 +27,14 @@ public class HomeController {
     private final ContactService contactService;
     private final FormateurService formateurService;
     private final ActualiteService actualiteService;
+    private final CalendrierInscriptionService calendrierInscriptionService;
 
-    public HomeController(FiliereService filiereService, ContactService contactService, FormateurService formateurService, ActualiteService actualiteService) {
+    public HomeController(FiliereService filiereService, ContactService contactService, FormateurService formateurService, ActualiteService actualiteService, CalendrierInscriptionService calendrierInscriptionService) {
         this.filiereService = filiereService;
         this.contactService = contactService;
         this.formateurService = formateurService;
         this.actualiteService = actualiteService;
+        this.calendrierInscriptionService = calendrierInscriptionService;
     }
 
     @GetMapping("/")
