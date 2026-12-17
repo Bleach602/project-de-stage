@@ -1,6 +1,13 @@
 package IFFPO_Web_Platform.service;
 
 import IFFPO_Web_Platform.config.CacheConfig;
+import IFFPO_Web_Platform.dto.FiliereDTO;
+import IFFPO_Web_Platform.entity.Filiere;
+import IFFPO_Web_Platform.repository.FiliereRepository;
+import IFFPO_Web_Platform.service.FiliereService;
+import org.springframework.aop.framework.ProxyFactory;
+import org.springframework.cache.annotation.AnnotationCacheOperationSource;
+import org.springframework.cache.interceptor.CacheInterceptor;
 import IFFPO_Web_Platform.service.implementation.ActualiteServiceImpl;
 import IFFPO_Web_Platform.service.implementation.FiliereServiceImpl;
 import IFFPO_Web_Platform.service.implementation.FormateurServiceImpl;
@@ -11,6 +18,8 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 class CacheActivationTest {
 
@@ -22,6 +31,38 @@ class CacheActivationTest {
         assertNotNull(cacheManager.getCache(CacheConfig.CACHE_FORMATEURS));
         assertNotNull(cacheManager.getCache(CacheConfig.CACHE_ACTUALITES));
         assertNotNull(cacheManager.getCache(CacheConfig.CACHE_ARCHIVES));
+    }
+
+    @Test
+    void uneLectureRepeteEstServieDuCachePuisUneCreationInvalideLaListe() {
+        FiliereRepository repository = mock(FiliereRepository.class);
+        when(repository.findAllWithSpecialites()).thenReturn(java.util.List.of());
+        when(repository.existsByNom("Nouvelle filière")).thenReturn(false);
+        when(repository.existsBySigle("NF")).thenReturn(false);
+        when(repository.save(any(Filiere.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        CacheInterceptor interceptor = new CacheInterceptor();
+        interceptor.setCacheManager(new CacheConfig().cacheManager());
+        interceptor.setCacheOperationSources(new AnnotationCacheOperationSource());
+
+        ProxyFactory proxyFactory = new ProxyFactory(new FiliereServiceImpl(repository));
+        proxyFactory.setInterfaces(FiliereService.class);
+        proxyFactory.addAdvice(interceptor);
+        FiliereService service = (FiliereService) proxyFactory.getProxy();
+
+        service.toutesFilieres();
+        service.toutesFilieres();
+        verify(repository, times(1)).findAllWithSpecialites();
+
+        FiliereDTO nouvelleFiliere = new FiliereDTO();
+        nouvelleFiliere.setNom("Nouvelle filière");
+        nouvelleFiliere.setSigle("NF");
+        nouvelleFiliere.setLimitePlaces(30);
+        service.creerFiliere(nouvelleFiliere);
+
+        service.toutesFilieres();
+        verify(repository, times(2)).findAllWithSpecialites();
     }
 
     @Test
