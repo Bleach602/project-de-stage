@@ -3,6 +3,7 @@ package IFFPO_Web_Platform.entity;
 import IFFPO_Web_Platform.entity.enums.OuiNon;
 import IFFPO_Web_Platform.entity.enums.Sexe;
 import IFFPO_Web_Platform.entity.enums.StatutResponsable;
+import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
