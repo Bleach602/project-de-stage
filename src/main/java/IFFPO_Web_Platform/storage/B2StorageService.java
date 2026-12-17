@@ -1,0 +1,80 @@
+package IFFPO_Web_Platform.storage;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Service;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+
+import java.net.URI;
+import java.time.Duration;
+
+@Service
+@ConditionalOnProperty(prefix = "storage", name = "provider", havingValue = "B2")
+public class B2StorageService implements StorageService {
+    private final B2Properties properties;
+    private final S3Client client;
+    private final S3Presigner presigner;
+
+    public B2StorageService(B2Properties properties) {
+        this.properties = properties;
+        if (blank(properties.getEndpoint()) || blank(properties.getRegion()) || blank(properties.getBucket())
+                || blank(properties.getKeyId()) || blank(properties.getApplicationKey())) {
+            throw new IllegalStateException("La configuration B2 est incomplète.");
+        }
+        var credentials = StaticCredentialsProvider.create(
+                AwsBasicCredentials.create(properties.getKeyId(), properties.getApplicationKey()));
+        var region = Region.of(properties.getRegion());
+        var endpoint = URI.create(properties.getEndpoint());
+        var s3Config = S3Configuration.builder().pathStyleAccessEnabled(true).build();
+        this.client = S3Client.builder().endpointOverride(endpoint).region(region)
+                .credentialsProvider(credentials).serviceConfiguration(s3Config).build();
+        this.presigner = S3Presigner.builder().endpointOverride(endpoint).region(region)
+                .credentialsProvider(credentials).serviceConfiguration(s3Config).build();
+    }
+
+    @Override
+    public String store(byte[] content, String key, String contentType) {
+        client.putObject(PutObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key))
+                .contentType(contentType == null ? "application/octet-stream" : contentType).build(),
+                RequestBody.fromBytes(content));
+        return key;
+    }
+
+    @Override
+    public byte[] read(String key) {
+        return client.getObjectAsBytes(GetObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key)).build()).asByteArray();
+    }
+
+    @Override
+    public void delete(String key) {
+        client.deleteObject(DeleteObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key)).build());
+    }
+
+    @Override
+    public String publicUrl(String key) {
+        return presignedUrl(key, Duration.ofHours(1));
+    }
+
+    @Override
+    public String presignedUrl(String key, Duration validity) {
+        var request = GetObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key)).build();
+        var presign = GetObjectPresignRequest.builder().signatureDuration(validity).getObjectRequest(request).build();
+        return presigner.presignGetObject(presign).url().toString();
+    }
+
+    private static String validateKey(String key) {
+        if (blank(key) || key.startsWith("/") || key.contains("\\") || key.contains(".."))
+            throw new IllegalArgumentException("Clé de stockage invalide.");
+        return key;
+    }
+    private static boolean blank(String value) { return value == null || value.isBlank(); }
+}

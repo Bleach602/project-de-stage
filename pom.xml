@@ -16,6 +16,7 @@
 	<description>Plateforme IFP-PERLE D'OR</description>
 
 	<properties>
+		<aws.sdk.version>2.31.54</aws.sdk.version>
 		<java.version>21</java.version>
 	</properties>
 
@@ -82,18 +83,7 @@
 			<groupId>org.apache.tika</groupId>
 			<artifactId>tika-core</artifactId>
 			<version>2.9.1</version>
-		</dependency>
-
-		<!-- ============================================================
-		CLOUDINARY
-		============================================================ -->
-		<dependency>
-			<groupId>com.cloudinary</groupId>
-			<artifactId>cloudinary-http44</artifactId>
-			<version>1.39.0</version>
-		</dependency>
-
-		<!-- ============================================================
+		</dependency><!-- ============================================================
 		VARIABLES D'ENVIRONNEMENT
 		============================================================ -->
 		<dependency>
