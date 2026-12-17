@@ -12,133 +12,54 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "document")
 public class Document {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TypeDocument typeDocument;
 
-
-
-    /**
-     * Nom original du fichier envoyé.
-     */
     private String nomFichier;
 
+    @Column(name = "storage_key", length = 1000, unique = true)
+    private String storageKey;
 
-    /**
-     * URL sécurisée fournie par Cloudinary.
-     */
-    @Column(length = 1000)
-    private String url;
+    @Column(name = "storage_provider", length = 30)
+    private String storageProvider;
 
+    @Column(name = "content_type", length = 150)
+    private String contentType;
 
-    /**
-     * Identifiant unique du fichier sur Cloudinary.
-     *
-     * Permet notamment de supprimer ou remplacer
-     * le fichier.
-     */
-    @Column(length = 500)
-    private String publicId;
-
-
-    /**
-     * Type de ressource Cloudinary.
-     *
-     * Exemple :
-     *
-     * image
-     * raw
-     * video
-     */
-    @Column(length = 50)
-    private String resourceType;
-
+    @Column(name = "is_public", nullable = false)
+    private boolean isPublic = false;
 
     @OneToOne(mappedBy = "photoIdentite")
     private FicheInscription ficheInscription;
-
-
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "candidature_id")
     private Candidature candidature;
 
-    //pour  les formateurs
-    @OneToOne(mappedBy = "photo")  //  mappedBy pointe vers le champ "photo" dans Formateur
+    @OneToOne(mappedBy = "photo")
     private Formateur formateur;
 
-    //pour les actu
-    @OneToOne(mappedBy = "photo")  // mappedBy pointe vers le champ "photo" dans Actualites
+    @OneToOne(mappedBy = "photo")
     private Actualites actualites;
 
-
     private LocalDateTime dateModification;
-
     private LocalDateTime dateCreation;
 
-
-    // =========================
-    // CONSTRUCTEUR PAR DEFAUT
-    // =========================
-
-    public Document() {
-    }
-
-
-    // =========================
-    // CONSTRUCTEUR
-    // =========================
-
-    public Document(
-            TypeDocument typeDocument,
-            String nomFichier,
-            String url,
-            String publicId,
-            String resourceType,
-            Candidature candidature
-    ) {
-
-        this.typeDocument = typeDocument;
-
-        this.nomFichier = nomFichier;
-
-        this.url = url;
-
-        this.publicId = publicId;
-
-        this.resourceType = resourceType;
-
-        this.candidature = candidature;
-    }
-
-
-
-    // =========================
-    // CREATION
-    // =========================
+    public Document() {}
 
     @PrePersist
     public void prePersist() {
-
         this.dateCreation = LocalDateTime.now();
-
         this.dateModification = LocalDateTime.now();
     }
 
-
-    // =========================
-    // MODIFICATION
-    // =========================
-
     @PreUpdate
     public void preUpdate() {
-
         this.dateModification = LocalDateTime.now();
     }
 }
