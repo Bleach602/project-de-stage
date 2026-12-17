@@ -83,7 +83,14 @@
 			<groupId>org.apache.tika</groupId>
 			<artifactId>tika-core</artifactId>
 			<version>2.9.1</version>
-		</dependency><!-- ============================================================
+		</dependency><!-- Stockage objet Backblaze B2 via API compatible S3 -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<version>${aws.sdk.version}</version>
+		</dependency>
+
+		<!-- ============================================================
 		VARIABLES D'ENVIRONNEMENT
 		============================================================ -->
 		<dependency>

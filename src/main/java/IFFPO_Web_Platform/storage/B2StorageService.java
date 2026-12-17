@@ -61,7 +61,7 @@ public class B2StorageService implements StorageService {
 
     @Override
     public String publicUrl(String key) {
-        return presignedUrl(key, Duration.ofHours(1));
+        return "/fichiers/public/" + validateKey(key);
     }
 
     @Override

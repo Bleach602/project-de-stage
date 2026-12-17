@@ -140,7 +140,7 @@ public class DocumentServiceImpl implements DocumentService {
         storageService.store(file.getBytes(), newKey, mime);
         document.setNomFichier(file.getOriginalFilename());
         document.setStorageKey(newKey);
-        document.setStorageProvider("CONFIGURED");
+        document.setStorageProvider(storageProperties.getProvider());
         document.setContentType(mime);
         documentRepository.save(document);
         if (oldKey != null && !oldKey.equals(newKey)) {

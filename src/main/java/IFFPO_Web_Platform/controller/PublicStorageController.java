@@ -29,9 +29,8 @@ public class PublicStorageController {
         if (!uri.startsWith(prefix)) return ResponseEntity.notFound().build();
 
         String key = uri.substring(prefix.length());
-        Document document = documentRepository.findByStorageKey(key)
-                .orElseThrow(() -> new IllegalArgumentException("Fichier introuvable."));
-        if (!document.isPublic()) return ResponseEntity.notFound().build();
+        Document document = documentRepository.findByStorageKey(key).orElse(null);
+        if (document == null || !document.isPublic()) return ResponseEntity.notFound().build();
         if (document.getTypeDocument() == null
                 || !(document.getTypeDocument().name().equals("ACTUALITE")
                 || document.getTypeDocument().name().equals("PHOTO_FORMATEUR"))) {
