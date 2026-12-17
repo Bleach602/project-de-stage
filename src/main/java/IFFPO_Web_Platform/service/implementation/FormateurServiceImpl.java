@@ -154,10 +154,10 @@ public class FormateurServiceImpl implements FormateurService {
         Formateur formateur = formateurRepository.findById(id)
                 .orElseThrow(()-> new RuntimeException("Formateur introuvable."));
 
-        //DELETE FILE PHYSIQUE AVANT LE DELETE EN BD
-//        if (formateur.getPhoto() != null){
-//            fileStorageService.deleteFichier(formateur.getPhoto());
-//        }
+        // Supprimer le fichier physique avant la suppression en base.
+        if (formateur.getPhoto() != null) {
+            fileStorageService.deleteFile(formateur.getPhoto());
+        }
 
         formateurRepository.delete(formateur);
     }

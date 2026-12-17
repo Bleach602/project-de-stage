@@ -51,6 +51,12 @@ public class FileStorageServiceImpl implements FileStorageService {
         }
     }
 
+    @Override
+    public void deleteFile(Document document) {
+        if (document == null || document.getStorageKey() == null || document.getStorageKey().isBlank()) return;
+        storageService.delete(document.getStorageKey());
+    }
+
     private String folderFor(TypeDocument type, String dossier) {
         return switch (type) {
             case ACTUALITE -> "photos/actualites";
