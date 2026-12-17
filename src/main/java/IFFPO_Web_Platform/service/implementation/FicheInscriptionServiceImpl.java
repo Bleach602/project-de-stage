@@ -11,7 +11,9 @@ import IFFPO_Web_Platform.repository.SpecialiteRepository;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.service.FicheInscriptionService;
 import IFFPO_Web_Platform.service.FileStorageService;
-import IFFPO_Web_Platform.service.PdfGeneratorService;
+import IFFPO_Web_Platform.service.PdfGenerationWorker;
+import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
+import org.springframework.core.task.TaskRejectedException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
@@ -32,7 +34,7 @@ public class FicheInscriptionServiceImpl implements FicheInscriptionService {
 
     private final FileStorageService fileStorageService;
     private final SpecialiteRepository specialiteRepository;
-    private final PdfGeneratorService pdfGeneratorService;
+    private final PdfGenerationWorker pdfGenerationWorker;
 
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("png", "jpg", "jpeg");
@@ -109,20 +111,25 @@ public class FicheInscriptionServiceImpl implements FicheInscriptionService {
         /*
          * Sauvegarde de la fiche d'inscription.
          */
+        ficheInscription.setStatutGenerationPdf(StatutGenerationPdf.EN_ATTENTE);
         FicheInscription ficheSauvegardee =
                 ficheRepository.save(ficheInscription);
 
         /*
-         * Génération du PDF officiel.
-         *
-         * Cette opération est exécutée une seule fois,
-         * juste après la création de la fiche.
+         * La génération du PDF est déléguée à un worker distinct.
+         * La requête HTTP ne reste plus bloquée pendant le rendu et l'upload.
          */
-        pdfGeneratorService.genererPdf(ficheSauvegardee);
+        try {
+            pdfGenerationWorker.generate(ficheSauvegardee.getId());
+        } catch (TaskRejectedException exception) {
+            ficheSauvegardee.setStatutGenerationPdf(StatutGenerationPdf.ECHEC);
+            ficheRepository.save(ficheSauvegardee);
+            throw new IllegalStateException(
+                    "Le service de génération est momentanément occupé. Vous pourrez relancer la génération depuis votre espace.",
+                    exception
+            );
+        }
 
-    /*
-//         * Retour de la fiche enregistrée.
-//         */
         return ficheSauvegardee;
     }
 
