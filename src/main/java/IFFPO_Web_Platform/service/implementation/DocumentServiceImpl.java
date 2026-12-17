@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.apache.tika.Tika;
 
 import java.io.IOException;
 import java.net.URI;
@@ -210,8 +211,8 @@ public class DocumentServiceImpl implements DocumentService {
         return folder + "/" + UUID.randomUUID() + ext;
     }
 
-    private String contentType(MultipartFile file) {
-        return file.getContentType() == null ? "application/octet-stream" : file.getContentType();
+    private String contentType(MultipartFile file) throws IOException {
+        return new Tika().detect(file.getBytes(), file.getOriginalFilename());
     }
 
     private String safeFilename(String filename) {

@@ -8,6 +8,7 @@ import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.storage.StorageProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.apache.tika.Tika;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -35,8 +36,9 @@ public class FileStorageServiceImpl implements FileStorageService {
             String folder = folderFor(typeDocument, dossier);
             String extension = extension(file.getOriginalFilename());
             String key = folder + "/" + UUID.randomUUID() + extension;
-            String contentType = file.getContentType() == null ? "application/octet-stream" : file.getContentType();
-            storageService.store(file.getBytes(), key, contentType);
+            byte[] content = file.getBytes();
+            String contentType = new Tika().detect(content, file.getOriginalFilename());
+            storageService.store(content, key, contentType);
 
             Document document = new Document();
             document.setTypeDocument(typeDocument);

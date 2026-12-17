@@ -41,6 +41,9 @@ public class PublicStorageController {
         MediaType mediaType = document.getContentType() == null
                 ? MediaType.APPLICATION_OCTET_STREAM
                 : MediaType.parseMediaType(document.getContentType());
+        if (!MediaType.IMAGE_PNG.equals(mediaType) && !MediaType.IMAGE_JPEG.equals(mediaType)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
