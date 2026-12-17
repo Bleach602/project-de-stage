@@ -20,6 +20,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -49,6 +50,12 @@ public class DocumentServiceImpl
      * Service responsable de Cloudinary.
      */
     private final CloudinaryService cloudinaryService;
+
+    /**
+     * Publie les opérations de nettoyage à exécuter après validation
+     * de la transaction métier.
+     */
+    private final ApplicationEventPublisher eventPublisher;
 
 
     // ============================================================
@@ -232,15 +239,15 @@ public class DocumentServiceImpl
 
         documentRepository.save(document);
 
-        // 8. Suppression ancien fichier Cloudinary
+        // 8. Demander la suppression de l'ancien fichier après le commit.
+        // Si la transaction échoue, l'ancien fichier reste disponible.
         if (ancienPublicId != null && !ancienPublicId.isBlank()) {
-            try {
-                cloudinaryService.deleteFile(ancienPublicId, ancienResourceType);
-            } catch (Exception e) {
-                System.err.println(
-                        "Impossible de supprimer l'ancien fichier Cloudinary : "
-                                + e.getMessage());
-            }
+            eventPublisher.publishEvent(
+                    new IFFPO_Web_Platform.event.CloudinaryFileDeletionEvent(
+                            ancienPublicId,
+                            ancienResourceType
+                    )
+            );
         }
 
         // ============================================================
