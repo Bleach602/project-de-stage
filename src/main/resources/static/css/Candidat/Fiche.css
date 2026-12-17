@@ -1077,3 +1077,63 @@
 
 }
 
+
+
+/* ============================================================
+   SUIVI DE GÉNÉRATION DE LA FICHE PDF
+   ============================================================ */
+.fiche-generation-panel {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin: 22px 0;
+    padding: 18px 20px;
+    border: 1px solid #dce5ef;
+    border-radius: 14px;
+    background: #f7f9fc;
+}
+.fiche-generation-panel[hidden],
+.fiche-generation-panel [hidden] {
+    display: none !important;
+}
+.fiche-generation-indicator {
+    display: grid;
+    place-items: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    color: #fff;
+    background: #0b1e3d;
+    font-size: 18px;
+}
+.fiche-generation-content {
+    min-width: 0;
+}
+.fiche-generation-content strong {
+    display: block;
+    color: #0b1e3d;
+    margin: 1px 0 5px;
+}
+.fiche-generation-content p {
+    margin: 0;
+    color: #596579;
+    line-height: 1.5;
+}
+.fiche-generation-content .btn {
+    margin-top: 12px;
+}
+.fiche-generation-panel.is-error {
+    border-color: #f0caca;
+    background: #fff8f8;
+}
+.fiche-generation-panel.is-error .fiche-generation-indicator {
+    background: #b42318;
+}
+.fiche-generation-panel.is-success {
+    border-color: #c7e6d2;
+    background: #f5fbf7;
+}
+.fiche-generation-panel.is-success .fiche-generation-indicator {
+    background: #16834a;
+}
