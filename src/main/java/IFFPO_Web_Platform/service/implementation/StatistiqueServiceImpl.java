@@ -100,12 +100,17 @@ public class StatistiqueServiceImpl implements StatistiqueService {
         dto.setEvolutionCandidatures(grouperParMois(datesCandidatures, debut, fin));
 
         // 2. Répartition par statut (sur la même période)
-        long validees = candidatureRepository.countByStatutCandidatureAndDateCandidatureBetween(
-                StatutCandidature.VALIDER, debut, fin);
-        long enAttente = candidatureRepository.countByStatutCandidatureAndDateCandidatureBetween(
-                StatutCandidature.EN_ATTENTE, debut, fin);
-        long rejetees = candidatureRepository.countByStatutCandidatureAndDateCandidatureBetween(
-                StatutCandidature.REJETEE, debut, fin);
+        Map<StatutCandidature, Long> statutsPeriode = new HashMap<>();
+        for (Object[] ligne : candidatureRepository.compterCandidaturesParStatutEtPeriode(debut, fin)) {
+            statutsPeriode.put(
+                    (StatutCandidature) ligne[0],
+                    ((Number) ligne[1]).longValue()
+            );
+        }
+
+        long validees = statutsPeriode.getOrDefault(StatutCandidature.VALIDER, 0L);
+        long enAttente = statutsPeriode.getOrDefault(StatutCandidature.EN_ATTENTE, 0L);
+        long rejetees = statutsPeriode.getOrDefault(StatutCandidature.REJETEE, 0L);
 
         List<PointStatistiqueDTO> repartition = new ArrayList<>();
         repartition.add(new PointStatistiqueDTO("Validées", validees));
