@@ -15,6 +15,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Collection;
 import java.util.Optional;
 
 public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
@@ -64,6 +65,16 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
 
     //METHODES POUR LES STATS(04)
     long countByStatutCandidature(StatutCandidature statutCandidature);
+
+    /** Agrège tous les statuts en une seule requête pour le tableau statistique. */
+    @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c GROUP BY c.statutCandidature")
+    List<Object[]> compterCandidaturesParStatut();
+
+    /** Ne charge que les candidatures susceptibles de générer une notification admin. */
+    @EntityGraph(attributePaths = {"utilisateur", "specialite"})
+    List<Candidature> findByStatutCandidatureInOrderByDateCandidatureDesc(
+            Collection<StatutCandidature> statuts
+    );
 
     long countByStatutCandidatureAndDateCandidatureBetween(StatutCandidature statutCandidature, LocalDate debut, LocalDate fin);
 
