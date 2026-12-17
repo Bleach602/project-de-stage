@@ -707,9 +707,9 @@
 
                         <a id="telechargerFicheBtn"
                            th:href="@{/candidat/attestation/maFiche}"
-                           class="btn btn-success"
-                           th:classappend="${!ficheExiste} ? ' disabled' : ''"
-                           th:attr="aria-disabled=${!ficheExiste}">
+                           class="btn btn-success disabled"
+                           aria-disabled="true"
+                           tabindex="-1">
 
                             <i class="fas fa-download"></i>
                             Télécharger ma fiche
