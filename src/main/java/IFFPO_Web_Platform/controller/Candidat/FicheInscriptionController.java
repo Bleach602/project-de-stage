@@ -10,7 +10,6 @@ import IFFPO_Web_Platform.service.PdfGenerationEvents;
 import IFFPO_Web_Platform.service.PdfGenerationStateService;
 import IFFPO_Web_Platform.service.PdfGenerationWorker;
 import IFFPO_Web_Platform.service.PdfGeneratorService;
-import IFFPO_Web_Platform.service.PdfGenerationStateService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
