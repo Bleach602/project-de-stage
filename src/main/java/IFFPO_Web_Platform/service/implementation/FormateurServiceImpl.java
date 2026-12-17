@@ -33,6 +33,7 @@ public class FormateurServiceImpl implements FormateurService {
     private final FormateurRepository formateurRepository;
     private final FileStorageService fileStorageService;
     private final DocumentService documentService;
+    private final StorageService storageService;
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("png", "jpg", "jpeg");
     private static final long MAX_FILE_SIZE = 25 * 1024 * 1024;
@@ -102,7 +103,7 @@ public class FormateurServiceImpl implements FormateurService {
         formateur.setWhatsAppNumber(normalizeWhatsAppNumber(dto.getWhatsAppNumber()));
         formateur.setAdresseMail(dto.getAdresseMail());
 
-        // Sauvegarde de la photo sur Cloudinary
+        // Sauvegarde de la photo dans le stockage configuré
         MultipartFile photo = validateImage(dto.getPhoto());
 
         Document photoFormateur = fileStorageService.saveDocument(photo, TypeDocument.PHOTO_FORMATEUR, "Formateur");
@@ -198,9 +199,8 @@ public class FormateurServiceImpl implements FormateurService {
         formateurDTO.setWhatsAppNumber(formateur.getWhatsAppNumber());
         formateurDTO.setAdresseMail(formateur.getAdresseMail());
 
-        //  Récupérer l'URL de la photo depuis Cloudinary
-        if (formateur.getPhoto() != null && formateur.getPhoto().getUrl() != null) {
-            formateurDTO.setPhotoUrl(formateur.getPhoto().getUrl());
+        if (formateur.getPhoto() != null && formateur.getPhoto().getStorageKey() != null) {
+            formateurDTO.setPhotoUrl(storageService.publicUrl(formateur.getPhoto().getStorageKey()));
         }
 
         return formateurDTO;

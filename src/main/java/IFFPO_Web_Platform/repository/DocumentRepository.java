@@ -14,6 +14,8 @@ import java.util.Optional;
 public interface DocumentRepository extends JpaRepository<Document, Long> {
 
 
+    Optional<Document> findByStorageKey(String storageKey);
+
     FicheInscription findByFicheInscriptionAndTypeDocument(FicheInscription fiche, TypeDocument type);
 
 

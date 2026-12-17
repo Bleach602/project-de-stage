@@ -62,7 +62,7 @@ public class SecuriryConfig {
                                 "/", "/offres", "/inscription", "/inscription/etape1",
                                 "/img/**", "/css/**", "/js/**", "/archive", "/robots.txt",
                                 "/orientation", "/login", "/api/contact/**",
-                                "/admin/access-refuse"
+                                "/admin/access-refuse", "/fichiers/public/**"
                         ).permitAll()
 
                         .requestMatchers("/candidat/**").hasRole("CANDIDAT")

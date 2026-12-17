@@ -32,6 +32,7 @@ public class ActualiteServiceImpl implements ActualiteService {
     private final ActualiteRepository actualiteRepository;
     private final FileStorageService fileStorageService;
     private final DocumentService documentService;
+    private final StorageService storageService;
 
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("png", "jpg", "jpeg");
     private static final long MAX_FILE_SIZE = 25 * 1024 * 1024;
@@ -113,7 +114,7 @@ public class ActualiteServiceImpl implements ActualiteService {
         actualites.setDateEXpiration(datePublication.plusDays(14));
         //actualites.setDateEXpiration(datePublication.(2));
 
-        // Sauvegarde de la photo sur Cloudinary
+        // Sauvegarde de la photo dans le stockage configuré
         MultipartFile photo = validateImage(dto.getImage());
 
         Document actu = fileStorageService.saveDocument(photo, TypeDocument.ACTUALITE, "Actualites");
@@ -183,9 +184,8 @@ public class ActualiteServiceImpl implements ActualiteService {
         actualiteDTO.setDateEvenement(actualites.getDateEvenement());
         actualiteDTO.setDateEXpiration(actualites.getDateEXpiration());
 
-        //  Récupérer l'URL de la photo depuis Cloudinary
-        if (actualites.getPhoto() != null && actualites.getPhoto().getUrl() != null) {
-            actualiteDTO.setPhotoUrl(actualites.getPhoto().getUrl());
+        if (actualites.getPhoto() != null && actualites.getPhoto().getStorageKey() != null) {
+            actualiteDTO.setPhotoUrl(storageService.publicUrl(actualites.getPhoto().getStorageKey()));
         }
 
         return actualiteDTO;
