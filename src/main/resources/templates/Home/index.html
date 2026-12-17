@@ -139,23 +139,23 @@
         <!-- Colonne gauche : contenu texte -->
         <div class="hero-content">
 
-            <!-- Badge date dynamique -->
-            <div class="badge-diplome">
-                <i class="fas fa-certificate"></i>
-                <span id="badgeLabel">Inscriptions ouvertes jusqu'au</span>
-                <span class="date-rentree-wrapper" id="dateRentreeWrapper">
-                    <span class="cal-icon"><i class="fas fa-calendar-alt"></i></span>
-                    <span class="date-prefix" id="datePrefix">Clôture le</span>
-                    <span class="rentree-date" id="date-inscription">2026</span>
-                    <span class="date-badge-important" id="dateBadgeImportant">
-                        <i class="fas fa-bolt"></i> Bientôt
-                    </span>
-                    <span class="jours-restants" id="joursRestants">
-                        <i class="fas fa-clock"></i> J-<span id="jours-restants-num">45</span>
-                    </span>
-                    <span class="date-particles">
-                        <span></span><span></span><span></span><span></span>
-                    </span>
+            <!-- Calendrier annuel des inscriptions : rendu côté serveur, sans JavaScript. -->
+            <div class="badge-diplome"
+                 th:classappend="${calendrierInscription.inscriptionsOuvertes} ? ' inscriptions-ouvertes' : ' inscriptions-fermees'"
+                 role="status" aria-live="polite">
+                <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                <span id="badgeLabel" th:text="${calendrierInscription.messageStatut}">
+                    Inscriptions fermées
+                </span>
+                <span class="date-rentree-wrapper">
+                    <span class="cal-icon"><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                    <span class="date-prefix" id="datePrefix"
+                          th:text="${calendrierInscription.prefixDate}">Ouverture le</span>
+                    <strong class="rentree-date" id="date-inscription"
+                            th:text="${calendrierInscription.dateReference}">1 août 2027</strong>
+                    <span class="date-badge-important"
+                          th:classappend="${calendrierInscription.inscriptionsOuvertes} ? ' badge-ouvert' : ' badge-ferme'"
+                          th:text="${calendrierInscription.statutBadge}">Fermé</span>
                 </span>
             </div>
 
@@ -171,8 +171,13 @@
 
             <!-- Boutons -->
             <div class="hero-actions">
-                <a th:href="@{/login}" class="btn-primary">
-                    S'inscrire en ligne <i class="fas fa-arrow-right-long"></i>
+                <a th:href="${calendrierInscription.inscriptionsOuvertes} ? @{/login} : '#contact'"
+                   class="btn-primary"
+                   th:classappend="${!calendrierInscription.inscriptionsOuvertes} ? ' btn-inscription-fermee'">
+                    <span th:text="${calendrierInscription.inscriptionsOuvertes} ? 'S’inscrire en ligne' : 'Se renseigner sur la prochaine rentrée'">
+                        Se renseigner sur la prochaine rentrée
+                    </span>
+                    <i class="fas fa-arrow-right-long"></i>
                 </a>
                 <a href="#filiere" class="btn-secondary-hero">
                     <i class="fas fa-play"></i> Découvrir nos formations
@@ -273,7 +278,7 @@
                 <p>Filières disponibles</p>
             </div>
             <div class="stat-item">
-                <h4 id="Next-date-inscription"></h4>
+                <h4 id="Next-date-inscription" th:text="${calendrierInscription.dateProchaineRentree}">Deuxième lundi de septembre</h4>
                 <p>Prochaine rentrée</p>
             </div>
         </div>
