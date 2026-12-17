@@ -13,6 +13,8 @@ public interface FicheInscriptionRepository extends JpaRepository<FicheInscripti
 
     Optional<FicheInscription> findByUtilisateur(Utilisateur utilisateur);
 
+    Optional<FicheInscription> findByUtilisateur_Email(String email);
+
     /**
      * Charge toutes les relations utilisées par le PDF avant de quitter
      * le contexte de persistance : aucune requête lazy depuis le worker.
