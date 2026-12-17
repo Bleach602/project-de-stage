@@ -87,6 +87,11 @@ public class FicheInscription {
     @JoinColumn(name = "pdf_id")
     private Document fichePdf;
 
+    /** État persistant du traitement de génération du PDF officiel. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statut_generation_pdf", length = 20)
+    private StatutGenerationPdf statutGenerationPdf = StatutGenerationPdf.EN_ATTENTE;
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "specialite_id", nullable = false)
