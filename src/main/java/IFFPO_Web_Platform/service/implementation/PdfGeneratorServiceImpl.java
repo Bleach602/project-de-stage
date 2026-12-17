@@ -6,6 +6,7 @@ import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
 import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.storage.StorageProperties;
 import IFFPO_Web_Platform.service.PdfGeneratorService;
 
 import com.lowagie.text.*;
@@ -32,6 +33,7 @@ import java.util.Optional;
 public class PdfGeneratorServiceImpl implements PdfGeneratorService {
 
     private final StorageService storageService;
+    private final StorageProperties storageProperties;
     private final FicheInscriptionRepository ficheRepository;
 
     // ============================================================
@@ -122,7 +124,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
             documentEntity.setTypeDocument(TypeDocument.FICHE_INSCRIPTION);
             documentEntity.setNomFichier(nomFichier);
             documentEntity.setStorageKey(storageKey);
-            documentEntity.setStorageProvider("CONFIGURED");
+            documentEntity.setStorageProvider(storageProperties.getProvider());
             documentEntity.setContentType("application/pdf");
             documentEntity.setPublic(false);
 
@@ -560,7 +562,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
     }
 
     // ============================================================
-    // PHOTO CLOUDINARY
+    // PHOTO DEPUIS LE STOCKAGE
     // ============================================================
     private boolean ajouterPhotoStockage(FicheInscription fiche, PdfPCell frameCell) {
         if (fiche.getPhotoIdentite() == null || fiche.getPhotoIdentite().getStorageKey() == null) return false;

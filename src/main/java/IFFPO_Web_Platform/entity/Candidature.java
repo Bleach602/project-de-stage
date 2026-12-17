@@ -60,36 +60,7 @@ public class Candidature {
     @JoinColumn(name = "fiche_inscription_id", nullable = false)
     private FicheInscription ficheInscription;
 
-    //METHODE UTILITAIRE POUR AJOUTER DES DOCUMENTS
-    /**
-     * Ajoute un document à la candidature.
-     *
-     * Le fichier est déjà envoyé vers Cloudinary.
-     */
-    public void addDocument(
-            TypeDocument typeDocument,
-            String nomFichier,
-            String url,
-            String publicId,
-            String resourceType
-    ) {
-
-        Document document =
-                new Document(
-                        typeDocument,
-                        nomFichier,
-                        url,
-                        publicId,
-                        resourceType,
-                        this
-                );
-
-
-        this.documents.add(document);
-    }
-
-    //     Associe un document existant à la candidature.
-
+    /** Associe un document déjà enregistré à cette candidature. */
     public void addDocument(Document document) {
 
         document.setCandidature(this);

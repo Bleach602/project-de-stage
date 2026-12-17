@@ -10,6 +10,7 @@ import IFFPO_Web_Platform.repository.PaiementRepository;
 import IFFPO_Web_Platform.repository.RecuRepository;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.storage.StorageProperties;
 import IFFPO_Web_Platform.service.RecuGeneratorService;
 
 import com.lowagie.text.*;
@@ -50,6 +51,7 @@ public class NewRecuGeneratorServiceImpl
     private final PaiementRepository paiementRepository;
 
     private final StorageService storageService;
+    private final StorageProperties storageProperties;
 
 
     // ============================================================
@@ -1017,7 +1019,7 @@ public class NewRecuGeneratorServiceImpl
 
 
             document.setStorageKey(storageKey);
-            document.setStorageProvider("CONFIGURED");
+            document.setStorageProvider(storageProperties.getProvider());
             document.setContentType("application/pdf");
             document.setPublic(false);
 

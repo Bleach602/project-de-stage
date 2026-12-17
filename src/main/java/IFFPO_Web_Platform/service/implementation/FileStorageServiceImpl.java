@@ -5,6 +5,7 @@ import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.DocumentRepository;
 import IFFPO_Web_Platform.service.FileStorageService;
 import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.storage.StorageProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,6 +19,7 @@ import java.util.UUID;
 public class FileStorageServiceImpl implements FileStorageService {
     private final DocumentRepository documentRepository;
     private final StorageService storageService;
+    private final StorageProperties storageProperties;
 
     @Override
     public Document savePhoto(MultipartFile file) {
@@ -61,7 +63,7 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
     private String storageProvider() {
-        return System.getProperty("storage.provider", "CONFIGURED");
+        return storageProperties.getProvider();
     }
 
     private String extension(String filename) {

@@ -7,6 +7,7 @@ import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.*;
 import IFFPO_Web_Platform.service.DocumentService;
 import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.storage.StorageProperties;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
@@ -34,6 +35,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final ActualiteRepository actualiteRepository;
     private final FormateurRepository formateurRepository;
     private final StorageService storageService;
+    private final StorageProperties storageProperties;
 
     public Resource telecharger(Long documentId) {
         Document document = findDocument(documentId);
@@ -69,7 +71,7 @@ public class DocumentServiceImpl implements DocumentService {
 
         document.setNomFichier(nouveauFichier.getOriginalFilename());
         document.setStorageKey(newKey);
-        document.setStorageProvider("CONFIGURED");
+        document.setStorageProvider(storageProperties.getProvider());
         document.setContentType(contentType);
         documentRepository.save(document);
 
