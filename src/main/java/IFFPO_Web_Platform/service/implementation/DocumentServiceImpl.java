@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
@@ -93,7 +94,16 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     public ResponseEntity<Resource> voirDocument(Long documentId) {
         Document document = findDocument(documentId);
-        byte[] bytes = storageService.read(requireKey(document));
+        String key = requireKey(document);
+
+        // Le contrôleur appelant applique d'abord son contrôle d'autorisation métier.
+        // Pour B2, l'accès direct est ensuite limité à une URL signée de courte durée.
+        if ("B2".equalsIgnoreCase(storageProperties.getProvider())) {
+            URI signedUri = URI.create(storageService.presignedUrl(key, Duration.ofMinutes(5)));
+            return ResponseEntity.status(302).location(signedUri).build();
+        }
+
+        byte[] bytes = storageService.read(key);
         MediaType mediaType = document.getContentType() != null
                 ? MediaType.parseMediaType(document.getContentType())
                 : determinerMediaType(document.getNomFichier());
