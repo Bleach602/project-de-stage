@@ -21,9 +21,9 @@ public class PdfGenerationWorker {
     @Async("pdfGenerationExecutor")
     public void generate(Long ficheId) {
         try {
+            stateService.update(ficheId, StatutGenerationPdf.EN_COURS);
             FicheInscription fiche = ficheRepository.findWithPdfDataById(ficheId)
                     .orElseThrow(() -> new IllegalStateException("Fiche introuvable."));
-            stateService.update(ficheId, StatutGenerationPdf.EN_COURS);
 
             // Le moteur PDF et son rendu Cloudinary existants sont conservés.
             pdfGeneratorService.genererPdf(fiche);
