@@ -22,7 +22,7 @@ public class CalendrierInscriptionService {
 
     private static final ZoneId ZONE_INSTITUT = ZoneId.of("Africa/Douala");
     private static final DateTimeFormatter FORMAT_DATE =
-            DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH);
+            DateTimeFormatter.ofPattern("dd MMMM yyyy", Locale.FRENCH);
 
     public CalendrierInscriptionDTO calculer() {
         LocalDate aujourdHui = LocalDate.now(ZONE_INSTITUT);
