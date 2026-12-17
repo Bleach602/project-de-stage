@@ -10,6 +10,7 @@ import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.service.UtilisateurService;
 import IFFPO_Web_Platform.specification.UtilisateurSpecification;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -110,14 +111,14 @@ public class UtilisateurServiceImpl implements UtilisateurService {
 
     @Override
     public List<Utilisateur> trouverPermisions_Gest_cont_LimitDEUX() {
-        return utilisateurRepository.findUtilisateursAvecPermission("PERM_GESTION_CONTENU")
-                .stream().limit(3).toList();
+        return utilisateurRepository.findUtilisateursAvecPermission(
+                "PERM_GESTION_CONTENU", PageRequest.of(0, 3));
     }
 
     @Override
     public List<Utilisateur> trouverPermisions_Gest_Candidat_LimitDEUX() {
-        return utilisateurRepository.findUtilisateursAvecPermission("PERM_GESTION_CANDIDATURE")
-                .stream().limit(1).toList();
+        return utilisateurRepository.findUtilisateursAvecPermission(
+                "PERM_GESTION_CANDIDATURE", PageRequest.of(0, 1));
     }
 
     @Override
