@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
@@ -47,7 +48,10 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long>,
             JOIN r.permissions p
             WHERE p.nom = :permission
             """)
-    List<Utilisateur> findUtilisateursAvecPermission(@Param("permission") String permission);
+    List<Utilisateur> findUtilisateursAvecPermission(
+            @Param("permission") String permission,
+            Pageable pageable
+    );
 
     // Filtrage des utilisateurs éligibles à la suppression de compte.
     @Modifying
