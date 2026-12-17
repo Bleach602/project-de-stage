@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -26,8 +27,15 @@ public class AdminNotificationServiceImpl implements AdminNotificationService {
 
         List<AdminNotificationDTO> notifications = new ArrayList<>();
 
-        // Récupère toutes les candidatures triées par date desc
-        List<Candidature> candidatures = candidatureRepository.findAll();
+        // Seules les candidatures en attente ou en cours de correction peuvent
+        // produire une notification. On évite de charger tout l'historique.
+        List<Candidature> candidatures =
+                candidatureRepository.findByStatutCandidatureInOrderByDateCandidatureDesc(
+                        Arrays.asList(
+                                StatutCandidature.EN_ATTENTE,
+                                StatutCandidature.EN_COURS_DE_CORRECTION
+                        )
+                );
 
         for (Candidature c : candidatures) {
 
@@ -111,8 +119,8 @@ public class AdminNotificationServiceImpl implements AdminNotificationService {
 
     @Override
     public long countNouvelles() {
-        return getNotifications().stream()
-                .filter(AdminNotificationDTO::isNouvelle)
-                .count();
+        // Les notifications nouvelles correspondent aux candidatures EN_ATTENTE.
+        // Le comptage est fait directement en base, sans construire toute la liste DTO.
+        return candidatureRepository.countByStatutCandidature(StatutCandidature.EN_ATTENTE);
     }
 }
