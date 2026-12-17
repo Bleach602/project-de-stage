@@ -69,6 +69,26 @@
             <!-- =====================================================
                  FORMULAIRE
                  ===================================================== -->
+                    <!-- SUIVI DE LA GÉNÉRATION PDF -->
+                    <section id="ficheGenerationPanel"
+                             class="fiche-generation-panel"
+                             hidden
+                             th:attr="data-state-url=@{/candidat/fiche/etat},data-stream-base=@{/candidat/fiche/}">
+                        <div class="fiche-generation-indicator" aria-hidden="true">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="fiche-generation-content">
+                            <strong id="ficheGenerationTitle">Préparation de votre fiche</strong>
+                            <p id="ficheGenerationMessage" role="status" aria-live="polite">
+                                Votre demande a été enregistrée.
+                            </p>
+                            <button type="button" id="ficheGenerationRetry" class="btn btn-outline" hidden>
+                                <i class="fas fa-redo"></i> Relancer la génération
+                            </button>
+                        </div>
+                    </section>
+
+
             <form id="ficheForm"
                   th:action="@{/candidat/fiche/save}"
                   method="post"
@@ -660,25 +680,6 @@
 
                     </div>
 
-
-                    <!-- SUIVI DE LA GÉNÉRATION PDF -->
-                    <section id="ficheGenerationPanel"
-                             class="fiche-generation-panel"
-                             hidden
-                             th:attr="data-state-url=@{/candidat/fiche/etat},data-stream-base=@{/candidat/fiche/}">
-                        <div class="fiche-generation-indicator" aria-hidden="true">
-                            <i class="fas fa-file-pdf"></i>
-                        </div>
-                        <div class="fiche-generation-content">
-                            <strong id="ficheGenerationTitle">Préparation de votre fiche</strong>
-                            <p id="ficheGenerationMessage" role="status" aria-live="polite">
-                                Votre demande a été enregistrée.
-                            </p>
-                            <button type="button" id="ficheGenerationRetry" class="btn btn-outline" hidden>
-                                <i class="fas fa-redo"></i> Relancer la génération
-                            </button>
-                        </div>
-                    </section>
 
                     <!-- ACTIONS -->
                     <div class="fiche-actions">
