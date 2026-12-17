@@ -36,7 +36,7 @@ public class StatistiqueServiceImpl implements StatistiqueService {
         StatistiqueDTO dto = new StatistiqueDTO();
 
         // Une seule requête agrège les candidatures par statut.
-        Map<StatutCandidature, Long> candidaturesParStatut = new EnumMap<>(StatutCandidature.class);
+        Map<StatutCandidature, Long> candidaturesParStatut = new HashMap<>();
         long total = 0L;
         for (Object[] ligne : candidatureRepository.compterCandidaturesParStatut()) {
             StatutCandidature statut = (StatutCandidature) ligne[0];
@@ -61,7 +61,7 @@ public class StatistiqueServiceImpl implements StatistiqueService {
 
         // Une seule requête agrège les filières ouvertes et fermées.
         long totalFilieres = 0L;
-        Map<StatutFiliere, Long> filieresParStatut = new EnumMap<>(StatutFiliere.class);
+        Map<StatutFiliere, Long> filieresParStatut = new HashMap<>();
         for (Object[] ligne : filiereRepository.compterFilieresParStatut()) {
             StatutFiliere statut = (StatutFiliere) ligne[0];
             long nombre = ((Number) ligne[1]).longValue();
