@@ -69,6 +69,10 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
     //METHODES POUR LES STATS(04)
     long countByStatutCandidature(StatutCandidature statutCandidature);
 
+    /** Agrège les candidatures par statut pour le tableau de bord général. */
+    @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c GROUP BY c.statutCandidature")
+    List<Object[]> compterCandidaturesParStatut();
+
     /** Agrège les statuts sans dépendre de la pagination ni du filtre de statut courant. */
     @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c " +
             "LEFT JOIN c.specialite s LEFT JOIN s.filiere f " +
