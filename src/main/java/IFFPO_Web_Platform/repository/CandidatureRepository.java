@@ -35,7 +35,6 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
     Page<Candidature> findAll(Specification<Candidature> specification, Pageable pageable);
 
     Optional<Candidature> findByReference(String reference);
-
     /** Dernière référence attribuée pour une spécialité et une année données. */
     Optional<Candidature> findTopByReferenceStartingWithOrderByReferenceDesc(String prefix);
 
@@ -69,7 +68,7 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
     //METHODES POUR LES STATS(04)
     long countByStatutCandidature(StatutCandidature statutCandidature);
 
-    /** Agrège les candidatures par statut pour le tableau de bord général. */
+    /** Agrège tous les statuts en une seule requête pour le tableau de bord général. */
     @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c GROUP BY c.statutCandidature")
     List<Object[]> compterCandidaturesParStatut();
 
