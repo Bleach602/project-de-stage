@@ -7,16 +7,21 @@ import IFFPO_Web_Platform.service.FileStorageService;
 import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.storage.StorageProperties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.apache.tika.Tika;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FileStorageServiceImpl implements FileStorageService {
     private final DocumentRepository documentRepository;
     private final StorageService storageService;
@@ -29,9 +34,42 @@ public class FileStorageServiceImpl implements FileStorageService {
 
     @Override
     public Document saveDocument(MultipartFile file, TypeDocument typeDocument, String dossier) {
-        if (file == null || file.isEmpty()) return null;
-        if (typeDocument == null) throw new IllegalArgumentException("Le type du document est obligatoire.");
+        return saveDocumentInternal(file, typeDocument, dossier, key -> {});
+    }
 
+    @Override
+    public List<Document> saveDocuments(List<MultipartFile> files, List<TypeDocument> types, List<String> dossiers) {
+        if (files == null || types == null || dossiers == null || files.isEmpty()
+                || files.size() != types.size() || files.size() != dossiers.size()) {
+            throw new IllegalArgumentException("Les fichiers et leurs informations doivent être fournis en nombre identique.");
+        }
+        List<String> uploadedKeys = new ArrayList<>();
+        List<Document> documents = new ArrayList<>();
+        try {
+            for (int i = 0; i < files.size(); i++) {
+                if (files.get(i) == null || files.get(i).isEmpty() || types.get(i) == null) {
+                    throw new IllegalArgumentException("Chaque document du dossier doit être renseigné.");
+                }
+                documents.add(saveDocumentInternal(files.get(i), types.get(i), dossiers.get(i), uploadedKeys::add));
+            }
+            return List.copyOf(documents);
+        } catch (RuntimeException originalError) {
+            for (int i = uploadedKeys.size() - 1; i >= 0; i--) {
+                String key = uploadedKeys.get(i);
+                try {
+                    storageService.delete(key);
+                } catch (RuntimeException cleanupError) {
+                    log.error("Échec du nettoyage du fichier après un dépôt incomplet : {}", key, cleanupError);
+                    originalError.addSuppressed(cleanupError);
+                }
+            }
+            throw originalError;
+        }
+    }
+
+    private Document saveDocumentInternal(MultipartFile file, TypeDocument typeDocument, String dossier, Consumer<String> onStored) {
+        if (file == null || file.isEmpty()) throw new IllegalArgumentException("Le fichier est obligatoire.");
+        if (typeDocument == null) throw new IllegalArgumentException("Le type du document est obligatoire.");
         try {
             String folder = folderFor(typeDocument, dossier);
             String extension = extension(file.getOriginalFilename());
@@ -39,7 +77,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             byte[] content = file.getBytes();
             String contentType = new Tika().detect(content, file.getOriginalFilename());
             storageService.store(content, key, contentType);
-
+            onStored.accept(key);
             Document document = new Document();
             document.setTypeDocument(typeDocument);
             document.setNomFichier(file.getOriginalFilename());

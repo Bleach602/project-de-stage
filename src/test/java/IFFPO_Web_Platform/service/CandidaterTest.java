@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -267,106 +268,35 @@ public class CandidaterTest {
     }
 
     @Test
-    void doitDeposerCandidatureAvecSucces() {
-
-        //ARrange
-
+    void doitDeposerCandidatureAvecSucces() throws Exception {
         Utilisateur user = new Utilisateur();
         Specialite specialite = new Specialite();
         FicheInscription fiche = new FicheInscription();
-        SessionCandidature sessionCandidature = new SessionCandidature();
-        Candidature candidature = new Candidature();
-
-        Document documentCni = new Document();
-        Document documentDiplome = new Document();
-        Document documentActe = new Document();
-
-
-        user.setEmail("Arafat@gmail.com");
-        sessionCandidature.setStatutSession(StatutSession.OUVERTE);
+        SessionCandidature session = new SessionCandidature();
+        user.setEmail("candidat@example.com");
         fiche.setSpecialite(specialite);
-        candidature.setFicheInscription(fiche);
+        session.setStatutSession(StatutSession.OUVERTE);
 
+        byte[] png = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        MultipartFile cni = new org.springframework.mock.web.MockMultipartFile("cni", "cni.png", "image/png", png);
+        MultipartFile diplome = new org.springframework.mock.web.MockMultipartFile("diplome", "diplome.png", "image/png", png);
+        MultipartFile acte = new org.springframework.mock.web.MockMultipartFile("acte", "acte.png", "image/png", png);
+        List<Document> documents = List.of(new Document(), new Document(), new Document());
 
-        MultipartFile cni = mock(MultipartFile.class);
-        MultipartFile acte = mock(MultipartFile.class);
-        MultipartFile diplome = mock(MultipartFile.class);
+        when(utilisateurRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(candidatureRepository.countByUtilisateur(user)).thenReturn(0L);
+        when(ficheInscriptionRepository.findByUtilisateur(user)).thenReturn(Optional.of(fiche));
+        when(candidatureRepository.existsByUtilisateurAndSpecialite(user, specialite)).thenReturn(false);
+        when(sessionRepository.findByStatutSession(StatutSession.OUVERTE)).thenReturn(Optional.of(session));
+        when(fileStorageService.saveDocuments(anyList(), anyList(), anyList())).thenReturn(documents);
 
-        when(utilisateurRepository.findByEmail(user.getEmail()))
-                .thenReturn(Optional.of(user));
+        assertDoesNotThrow(() -> candidatureService.deposerCandidature(user.getEmail(), cni, diplome, acte));
 
-        when(candidatureRepository.countByUtilisateur(user))
-                .thenReturn(0L);
-
-        when(ficheInscriptionRepository.findByUtilisateur(user))
-                .thenReturn(Optional.of(fiche));
-
-        when(candidatureRepository.existsByUtilisateurAndSpecialite(user,specialite))
-                .thenReturn(false);
-
-        when(sessionRepository.findByStatutSession(StatutSession.OUVERTE))
-                .thenReturn(Optional.of(sessionCandidature));
-
-        when(fileStorageService.saveDocument(
-                cni,
-                TypeDocument.CNI,
-                "cni"))
-                .thenReturn(documentCni);
-
-        when(fileStorageService.saveDocument(
-                diplome,
-                TypeDocument.DIPLOME,
-                "diplome"))
-                .thenReturn(documentDiplome);
-
-        when(fileStorageService.saveDocument(
-                acte,
-                TypeDocument.ACTE_NAISSANCE,
-                "acte_naissance"))
-                .thenReturn(documentActe);
-
-        //ACT + ASSERT
-
-       assertDoesNotThrow( () ->
-               candidatureService.deposerCandidature(user.getEmail(),
-                       cni,diplome,acte));
-
-        verify(utilisateurRepository, times(1))
-                .findByEmail(user.getEmail());
-
-        verify(candidatureRepository, times(1))
-                .countByUtilisateur(user);
-
-        verify(ficheInscriptionRepository, times(1))
-                .findByUtilisateur(user);
-
-        verify(candidatureRepository, times(1))
-                .existsByUtilisateurAndSpecialite(
-                        user, specialite);
-
-        verify(sessionRepository, times(1))
-                .findByStatutSession(
-                        StatutSession.OUVERTE);
-
-        verify(fileStorageService, times(1))
-                .saveDocument(cni, TypeDocument.CNI, "cni");
-
-
-        verify(fileStorageService, times(1))
-                .saveDocument(diplome, TypeDocument.DIPLOME, "diplome");
-
-        verify(fileStorageService, times(1))
-                .saveDocument(
-                        acte,
-                        TypeDocument.ACTE_NAISSANCE,
-                        "acte_naissance");
-
-        verify(candidatureRepository, times(1))
-                .save(any(Candidature.class));
-
+        verify(fileStorageService).saveDocuments(
+                eq(List.of(cni, diplome, acte)),
+                eq(List.of(TypeDocument.CNI, TypeDocument.DIPLOME, TypeDocument.ACTE_NAISSANCE)),
+                eq(List.of("cni", "diplome", "acte_naissance"))
+        );
+        verify(candidatureRepository).save(any(Candidature.class));
     }
-
-
-
-
-    }
+}

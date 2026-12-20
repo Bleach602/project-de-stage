@@ -11,7 +11,10 @@ import IFFPO_Web_Platform.repository.*;
 import IFFPO_Web_Platform.service.CandidatureService;
 import IFFPO_Web_Platform.service.FileStorageService;
 import IFFPO_Web_Platform.specification.CandidatureSpecification;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
 import org.springframework.data.domain.Page;
@@ -30,6 +33,7 @@ import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class CandidatureServiceImpl implements CandidatureService {
 
     private final UtilisateurRepository utilisateurRepository;
@@ -165,7 +169,7 @@ public class CandidatureServiceImpl implements CandidatureService {
 
     // de mon côté
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void deposerCandidature(
             String utilisateurEmail,
             MultipartFile cni,
@@ -257,10 +261,36 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setStatutCandidature(
                 StatutCandidature.EN_ATTENTE);
 
-        candidature.addDocument( fileStorageService.saveDocument(validateImage(cni), TypeDocument.CNI,"cni"));
-        candidature.addDocument( fileStorageService.saveDocument(validateImage(diplome),TypeDocument.DIPLOME,"diplome"));
-        candidature.addDocument( fileStorageService.saveDocument(validateImage(acte),TypeDocument.ACTE_NAISSANCE,"acte_naissance"));
+        // Valider les trois pièces avant le premier transfert vers le stockage distant.
+        MultipartFile cniValidee = validateImage(cni);
+        MultipartFile diplomeValide = validateImage(diplome);
+        MultipartFile acteValide = validateImage(acte);
 
+        List<IFFPO_Web_Platform.entity.Document> documents = fileStorageService.saveDocuments(
+                List.of(cniValidee, diplomeValide, acteValide),
+                List.of(TypeDocument.CNI, TypeDocument.DIPLOME, TypeDocument.ACTE_NAISSANCE),
+                List.of("cni", "diplome", "acte_naissance")
+        );
+        // Si la transaction SQL échoue après les transferts, supprimer aussi les objets distants.
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                    for (IFFPO_Web_Platform.entity.Document document : documents) {
+                        try {
+                            fileStorageService.deleteFile(document);
+                        } catch (RuntimeException cleanupError) {
+                            log.error("Impossible de nettoyer un document après l'annulation de la candidature : {}",
+                                    document.getStorageKey(), cleanupError);
+                        }
+                    }
+                }
+            }
+            });
+        }
+
+        documents.forEach(candidature::addDocument);
         candidatureRepository.save(candidature);
 
 

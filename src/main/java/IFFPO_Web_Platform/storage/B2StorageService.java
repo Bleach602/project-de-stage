@@ -3,6 +3,7 @@ package IFFPO_Web_Platform.storage;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -35,8 +36,13 @@ public class B2StorageService implements StorageService {
         var region = Region.of(properties.getRegion());
         var endpoint = URI.create(properties.getEndpoint());
         var s3Config = S3Configuration.builder().pathStyleAccessEnabled(true).build();
+        ClientOverrideConfiguration clientTimeouts = ClientOverrideConfiguration.builder()
+                .apiCallTimeout(Duration.ofSeconds(90))
+                .apiCallAttemptTimeout(Duration.ofSeconds(30))
+                .build();
         this.client = S3Client.builder().endpointOverride(endpoint).region(region)
-                .credentialsProvider(credentials).serviceConfiguration(s3Config).build();
+                .credentialsProvider(credentials).serviceConfiguration(s3Config)
+                .overrideConfiguration(clientTimeouts).build();
         this.presigner = S3Presigner.builder().endpointOverride(endpoint).region(region)
                 .credentialsProvider(credentials).serviceConfiguration(s3Config).build();
     }
