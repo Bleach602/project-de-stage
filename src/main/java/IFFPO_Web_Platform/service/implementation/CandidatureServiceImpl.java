@@ -87,6 +87,12 @@ public class CandidatureServiceImpl implements CandidatureService {
     }
 
     @Override
+    public long compterAvecFiltres(Long sessionId, Long filiereId, Long specialiteId) {
+        return candidatureRepository.count(
+                CandidatureSpecification.avecFiltres(sessionId, null, filiereId, specialiteId));
+    }
+
+    @Override
     public Candidature trouverParId(Long id) {
         return candidatureRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("Candidature introuvable"));

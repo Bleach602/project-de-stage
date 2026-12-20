@@ -21,6 +21,9 @@ public interface CandidatureService {
     Map<StatutCandidature, Long> statistiquesAvecFiltres(
             Long sessionId, Long filiereId, Long specialiteId);
 
+    /** Compte les candidatures selon les filtres, sans tenir compte du statut. */
+    long compterAvecFiltres(Long sessionId, Long filiereId, Long specialiteId);
+
     Candidature trouverParId(Long id);
 
     String valider(Long id);

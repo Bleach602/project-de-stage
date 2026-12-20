@@ -749,6 +749,10 @@ main {
     color: var(--danger);
 }
 
+.stat-card.stat-correction .stat-number {
+    color: #7c3aed;
+}
+
 
 /* =========================================================
    15. RESPONSIVE
@@ -761,7 +765,7 @@ main {
     }
 
     .stats-bar {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
     .table-roles {

@@ -68,13 +68,15 @@ public class CandidatureController {
 
         Map<StatutCandidature, Long> statistiques =
                 candidatureService.statistiquesAvecFiltres(sessionId, filiereId, specialiteId);
-        long totalCandidatures = statistiques.values().stream()
-                .mapToLong(Long::longValue).sum();
+        long totalCandidatures = candidatureService.compterAvecFiltres(
+                sessionId, filiereId, specialiteId);
 
         model.addAttribute("totalCandidatures", totalCandidatures);
         model.addAttribute("nombreEnAttente", statistiques.getOrDefault(StatutCandidature.EN_ATTENTE, 0L));
         model.addAttribute("nombreValidees", statistiques.getOrDefault(StatutCandidature.VALIDER, 0L));
         model.addAttribute("nombreRejetees", statistiques.getOrDefault(StatutCandidature.REJETEE, 0L));
+        model.addAttribute("nombreEnCorrection",
+                statistiques.getOrDefault(StatutCandidature.EN_COURS_DE_CORRECTION, 0L));
 
         model.addAttribute("sessionId", sessionId);
         model.addAttribute("statut", statut);

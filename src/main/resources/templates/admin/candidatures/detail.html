@@ -404,6 +404,17 @@
 
             </div>
 
+            <div id="candidate-photo-preview" class="candidate-photo-preview" hidden>
+                <div class="candidate-photo-frame">
+                    <img id="candidate-photo-image"
+                         alt="Photo d'identité du candidat"
+                         loading="lazy">
+                </div>
+                <p id="candidate-photo-error" class="candidate-photo-error" hidden>
+                    Impossible de charger la photo d'identité.
+                </p>
+            </div>
+
         </div>
 
 
@@ -652,18 +663,15 @@
                 </div>
 
 
-                <a th:href="@{/dashboard/documents/{id}/voir(id=${candidature.ficheInscription.photoIdentite.id})}"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="btn btn-outline btn-sm">
-
+                <button type="button"
+                        id="toggle-candidate-photo"
+                        class="btn btn-outline btn-sm"
+                        aria-expanded="false"
+                        aria-controls="candidate-photo-preview"
+                        th:attr="data-photo-url=@{/dashboard/documents/{id}/voir(id=${candidature.ficheInscription.photoIdentite.id})}">
                     <i class="bx bx-show"></i>
-
-                    <span>
-                    Voir la photo
-                </span>
-
-                </a>
+                    <span>Voir la photo</span>
+                </button>
 
             </div>
 
@@ -1153,6 +1161,34 @@
      ========================================================= -->
 
 <script>
+
+    const photoButton = document.getElementById('toggle-candidate-photo');
+    if (photoButton) {
+        photoButton.addEventListener('click', function () {
+            const preview = document.getElementById('candidate-photo-preview');
+            const image = document.getElementById('candidate-photo-image');
+            const error = document.getElementById('candidate-photo-error');
+
+            if (!preview.hidden) {
+                preview.hidden = true;
+                photoButton.setAttribute('aria-expanded', 'false');
+                photoButton.querySelector('span').textContent = 'Voir la photo';
+                return;
+            }
+
+            preview.hidden = false;
+            error.hidden = true;
+            photoButton.setAttribute('aria-expanded', 'true');
+            photoButton.querySelector('span').textContent = 'Masquer la photo';
+
+            if (!image.getAttribute('src')) {
+                image.addEventListener('error', function () {
+                    error.hidden = false;
+                }, { once: true });
+                image.src = photoButton.dataset.photoUrl;
+            }
+        });
+    }
 
     function ouvrirModal(id) {
 
