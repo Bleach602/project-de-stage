@@ -28,7 +28,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RequiredArgsConstructor
@@ -48,6 +50,8 @@ public class CandidatureServiceImpl implements CandidatureService {
 
     private final FileStorageService fileStorageService;
 
+    private final ReferenceGeneratorCandidature referenceGeneratorCandidature;
+
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("png", "jpg", "jpeg");
     private static final long MAX_FILE_SIZE = 25 * 1024 * 1024;
     private final Tika tika = new Tika();
@@ -65,6 +69,21 @@ public class CandidatureServiceImpl implements CandidatureService {
         return candidatureRepository.findAll(
                 CandidatureSpecification.avecFiltres(sessionId, statut,
                         filiereId, specialiteId), pageable);
+    }
+
+    @Override
+    public Map<StatutCandidature, Long> statistiquesAvecFiltres(
+            Long sessionId, Long filiereId, Long specialiteId) {
+        Map<StatutCandidature, Long> statistiques = new EnumMap<>(StatutCandidature.class);
+        for (StatutCandidature statut : StatutCandidature.values()) {
+            statistiques.put(statut, 0L);
+        }
+
+        for (Object[] ligne : candidatureRepository.compterCandidaturesParStatutAvecFiltres(
+                sessionId, filiereId, specialiteId)) {
+            statistiques.put((StatutCandidature) ligne[0], (Long) ligne[1]);
+        }
+        return statistiques;
     }
 
     @Override
@@ -291,6 +310,8 @@ public class CandidatureServiceImpl implements CandidatureService {
         }
 
         documents.forEach(candidature::addDocument);
+        candidature.setReference(referenceGeneratorCandidature.generateReference(
+                candidature.getSpecialite(), candidature.getDateCandidature()));
         candidatureRepository.save(candidature);
 
 

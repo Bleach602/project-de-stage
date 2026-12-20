@@ -9,12 +9,17 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface CandidatureService {
 
     Page<Candidature> listerAvecFiltres(Long sessionId, StatutCandidature statut,
                                         Long filiereId, Long specialiteId, Pageable pageable);
+
+    /** Statistiques par statut, indépendantes de la page et du filtre de statut courant. */
+    Map<StatutCandidature, Long> statistiquesAvecFiltres(
+            Long sessionId, Long filiereId, Long specialiteId);
 
     Candidature trouverParId(Long id);
 
