@@ -89,6 +89,17 @@
                     </section>
 
 
+            <div th:if="${validationErrors != null and !validationErrors.isEmpty()}"
+                 class="fiche-validation-summary" role="alert" aria-live="assertive">
+                <strong><i class="fas fa-exclamation-circle"></i> Corrigez les champs suivants :</strong>
+                <ul>
+                    <li th:each="erreur : ${validationErrors.entrySet()}">
+                        <strong th:text="${erreur.key}">champ</strong> :
+                        <span th:text="${erreur.value}">Message de validation</span>
+                    </li>
+                </ul>
+            </div>
+
             <form id="ficheForm"
                   th:action="@{/candidat/fiche/save}"
                   method="post"

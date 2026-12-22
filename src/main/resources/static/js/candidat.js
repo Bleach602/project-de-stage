@@ -799,56 +799,40 @@
 
 
         const fileInputs = [
-    {
-        input: "candCni",
-        list: "cniFileList"
-    },
-
-            {
-                input: "photo",
-                list: "PhotoFileList"
-            },
-
-    {
-        input: "candDiplome",
-        list: "diplomeFileList"
-    },
-    {
-        input: "candActe",
-        list: "acteFileList"
-    }
+            { input: "candCni", list: "cniFileList", preview: "cniPreview" },
+            { input: "candDiplome", list: "diplomeFileList", preview: "diplomePreview" },
+            { input: "candActe", list: "acteFileList", preview: "actePreview" }
         ];
-
+        const maxImageSize = 5 * 1024 * 1024;
+        const allowedImageTypes = ["image/png", "image/jpeg"];
+        const previewUrls = new WeakMap();
         fileInputs.forEach(item => {
-
-        const input = document.getElementById(item.input);
-        const fileList = document.getElementById(item.list);
-
-        if (!input || !fileList) return;
-
-        input.addEventListener("change", function () {
-
-        if (this.files.length > 0) {
-
-        const file = this.files[0];
-
-        fileList.innerHTML = `
-                    <span class="file-tag file-selected">
-                        <i class="fas fa-check-circle"></i>
-                        ${file.name}
-                    </span>
-                `;
-
-    } else {
-
-        fileList.innerHTML = `
-                    JPEG, JPG, PNG (max 25 Mo)
-                `;
-    }
-    });
-    });
-
-
+            const input = document.getElementById(item.input);
+            const list = document.getElementById(item.list);
+            const preview = document.getElementById(item.preview);
+            if (!input || !list) return;
+            input.addEventListener("change", function () {
+                const file = this.files && this.files[0];
+                const oldUrl = previewUrls.get(input);
+                if (oldUrl) URL.revokeObjectURL(oldUrl);
+                if (preview) preview.hidden = true;
+                if (!file) { list.textContent = "PNG, JPG ou JPEG — 5 Mo maximum"; return; }
+                if (!/\\.(png|jpe?g)$/i.test(file.name) || !allowedImageTypes.includes(file.type)) {
+                    this.value = ""; list.textContent = "Format refusé : PNG ou JPEG uniquement."; return;
+                }
+                if (file.size > maxImageSize) {
+                    this.value = ""; list.textContent = "Fichier trop volumineux : 5 Mo maximum."; return;
+                }
+                list.textContent = file.name + " (" + (file.size / 1048576).toFixed(2) + " Mo)";
+                if (preview) {
+                    const img = preview.querySelector("img");
+                    if (img) {
+                        const url = URL.createObjectURL(file);
+                        previewUrls.set(input, url); img.src = url; preview.hidden = false;
+                    }
+                }
+            });
+        });
 
     /* Boutons modifier documents */
 
@@ -882,6 +866,11 @@
 
     const documentId =
         document.getElementById("documentId");
+    const currentDocName = document.getElementById("currentDocName");
+    const popupFileInput = document.querySelector("#documentPopup input[name=\"fichier\"]");
+    const popupFileList = document.getElementById("popupFileList");
+    const popupImagePreview = document.getElementById("popupImagePreview");
+    let popupPreviewUrl = null;
 
 
     /* Boutons Modifier */
@@ -894,14 +883,13 @@
                 "click",
                 function () {
 
-                    if (documentId) {
-
-                        documentId.value =
-                            this.dataset.id || "";
-
-                    }
-
-
+                    if (documentId) documentId.value = this.dataset.id || "";
+                    if (currentDocName) currentDocName.textContent = this.dataset.nom || "Document actuel";
+                    if (popupFileInput) popupFileInput.value = "";
+                    if (popupFileList) popupFileList.textContent = "PNG, JPG ou JPEG — 5 Mo maximum";
+                    if (popupPreviewUrl) URL.revokeObjectURL(popupPreviewUrl);
+                    popupPreviewUrl = null;
+                    if (popupImagePreview) popupImagePreview.hidden = true;
                     if (documentPopup) {
 
                         documentPopup.style.display =
@@ -915,16 +903,34 @@
         });
 
 
+    if (popupFileInput) popupFileInput.addEventListener("change", function () {
+        const file = this.files && this.files[0];
+        if (popupPreviewUrl) URL.revokeObjectURL(popupPreviewUrl);
+        popupPreviewUrl = null;
+        if (popupImagePreview) popupImagePreview.hidden = true;
+        if (!file) return;
+        if (!/\\.(png|jpe?g)$/i.test(file.name) || !["image/png", "image/jpeg"].includes(file.type)) {
+            this.value = ""; if (popupFileList) popupFileList.textContent = "Format refusé : PNG ou JPEG uniquement."; return;
+        }
+        if (file.size > maxImageSize) {
+            this.value = ""; if (popupFileList) popupFileList.textContent = "Fichier trop volumineux : 5 Mo maximum."; return;
+        }
+        if (popupFileList) popupFileList.textContent = file.name;
+        if (popupImagePreview) {
+            const img = popupImagePreview.querySelector("img");
+            popupPreviewUrl = URL.createObjectURL(file);
+            if (img) img.src = popupPreviewUrl;
+            popupImagePreview.hidden = false;
+        }
+    });
+
     /* Fermer popup */
 
     function closeDocumentPopup() {
 
-        if (documentPopup) {
-
-            documentPopup.style.display =
-                "none";
-
-        }
+        if (documentPopup) documentPopup.style.display = "none";
+        if (popupPreviewUrl) URL.revokeObjectURL(popupPreviewUrl);
+        popupPreviewUrl = null;
 
     }
 

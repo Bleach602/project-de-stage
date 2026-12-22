@@ -46,7 +46,7 @@ public class FicheInscriptionDTO {
     @NotBlank(message = "Le diplôme est obligatoire")
     @Size(
             max = 50,
-            message = "Le diplôme ne doit pas dépasser 30 caractères"
+            message = "Le diplôme ne doit pas dépasser 50 caractères"
     )
     private String diplomePlusEleve;
 

@@ -2,6 +2,8 @@ package IFFPO_Web_Platform.service.implementation;
 
 import org.apache.tika.Tika;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -12,12 +14,12 @@ import java.util.Set;
 @Service
 public class FileValidationService {
 
-    private static final long MAX_IMAGE_SIZE = 25L * 1024 * 1024;
+    @Value("${app.upload.max-image-size:5MB}")
+    private DataSize maxImageSize;
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg");
     private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
             "image/png",
-            "image/jpeg",
-            "image/jpg"
+            "image/jpeg"
     );
 
     private final Tika tika = new Tika();
@@ -26,8 +28,9 @@ public class FileValidationService {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Le fichier image est obligatoire.");
         }
-        if (file.getSize() > MAX_IMAGE_SIZE) {
-            throw new IllegalArgumentException("Le fichier dépasse la taille maximale autorisée de 25 Mo.");
+        if (file.getSize() > maxImageSize.toBytes()) {
+            throw new IllegalArgumentException("Le fichier dépasse la taille maximale autorisée de "
+                    + maxImageSize.toMegabytes() + " Mo.");
         }
 
         String filename = file.getOriginalFilename();
