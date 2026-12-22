@@ -938,7 +938,7 @@
         popupPreviewUrl = null;
         if (popupImagePreview) popupImagePreview.hidden = true;
         if (!file) return;
-        if (!/\\.(png|jpe?g)$/i.test(file.name) || !["image/png", "image/jpeg"].includes(file.type)) {
+        if (!/\.(png|jpe?g)$/i.test(file.name) || !["image/png", "image/jpeg"].includes(file.type)) {
             this.value = ""; if (popupFileList) { popupFileList.textContent = "Format refusé. Choisissez une image PNG, JPG ou JPEG."; popupFileList.classList.add("file-error"); popupFileList.classList.remove("file-selected"); } return;
         }
         if (file.size > maxImageSize) {
