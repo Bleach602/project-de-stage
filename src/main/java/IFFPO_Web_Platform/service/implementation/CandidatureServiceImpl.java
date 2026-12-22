@@ -1,9 +1,6 @@
 package IFFPO_Web_Platform.service.implementation;
 
-import IFFPO_Web_Platform.entity.Candidature;
-import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.SessionCandidature;
-import IFFPO_Web_Platform.entity.Utilisateur;
+import IFFPO_Web_Platform.entity.*;
 import IFFPO_Web_Platform.entity.enums.StatutCandidature;
 import IFFPO_Web_Platform.entity.enums.StatutSession;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;
@@ -287,38 +284,62 @@ public class CandidatureServiceImpl implements CandidatureService {
                 StatutCandidature.EN_ATTENTE);
 
         // Valider les trois pièces avant le premier transfert vers le stockage distant.
+        // 1. Valider les trois pièces avant tout transfert vers B2.
         MultipartFile cniValidee = validateImage(cni);
         MultipartFile diplomeValide = validateImage(diplome);
         MultipartFile acteValide = validateImage(acte);
 
-        List<IFFPO_Web_Platform.entity.Document> documents = fileStorageService.saveDocuments(
+// 2. Générer la référence avant la persistance.
+        candidature.setReference(
+                referenceGeneratorCandidature.generateReference(
+                        candidature.getSpecialite(),
+                        candidature.getDateCandidature()
+                )
+        );
+
+// 3. Persister réellement la candidature avant les documents.
+        candidatureRepository.saveAndFlush(candidature);
+
+// 4. Envoyer les trois documents en un seul traitement groupé.
+        List<Document> documents = fileStorageService.saveDocuments(
                 List.of(cniValidee, diplomeValide, acteValide),
-                List.of(TypeDocument.CNI, TypeDocument.DIPLOME, TypeDocument.ACTE_NAISSANCE),
+                List.of(
+                        TypeDocument.CNI,
+                        TypeDocument.DIPLOME,
+                        TypeDocument.ACTE_NAISSANCE
+                ),
                 List.of("cni", "diplome", "acte_naissance")
         );
-        // Si la transaction SQL échoue après les transferts, supprimer aussi les objets distants.
+
+// 5. Programmer le nettoyage des fichiers distants si la transaction SQL échoue.
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status != TransactionSynchronization.STATUS_COMMITTED) {
-                    for (IFFPO_Web_Platform.entity.Document document : documents) {
-                        try {
-                            fileStorageService.deleteFile(document);
-                        } catch (RuntimeException cleanupError) {
-                            log.error("Impossible de nettoyer un document après l'annulation de la candidature : {}",
-                                    document.getStorageKey(), cleanupError);
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCompletion(int status) {
+                            if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                                for (Document document : documents) {
+                                    try {
+                                        fileStorageService.deleteFile(document);
+                                    } catch (RuntimeException cleanupError) {
+                                        log.error(
+                                                "Impossible de nettoyer un document après l'annulation de la candidature : {}",
+                                                document.getStorageKey(),
+                                                cleanupError
+                                        );
+                                    }
+                                }
+                            }
                         }
                     }
-                }
-            }
-            });
+            );
         }
 
+// 6. Associer les documents à la candidature persistée.
         documents.forEach(candidature::addDocument);
-        candidature.setReference(referenceGeneratorCandidature.generateReference(
-                candidature.getSpecialite(), candidature.getDateCandidature()));
-        candidatureRepository.save(candidature);
+
+// 7. Enregistrer les associations.
+        documentRepository.saveAll(documents);
 
 
     }
