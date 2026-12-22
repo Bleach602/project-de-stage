@@ -494,7 +494,7 @@
                                 <input type="file"
                                        id="photo"
                                        name="photo"
-                                       accept=".jpg,.jpeg,.png"
+                                       accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                                        th:disabled="${ficheExiste}">
 
                                 <div class="file-upload-content">
@@ -507,7 +507,8 @@
                                         <strong>
                                             Sélectionner une photo
                                         </strong>
-                                        <div class="file-list" id="PhotoFileList">JPEG, JPG, PNG (max 25 Mo)</div>
+                                        <div class="file-list" id="PhotoFileList" aria-live="polite">PNG, JPG ou JPEG — 5 Mo maximum</div>
+                                    <div class="image-preview" id="photoPreview" hidden><img alt="Aperçu de la photo d’identité"></div>
 <!--                                        <span>-->
 <!--                                            JPG ou PNG · 25 Mo maximum-->
 <!--                                        </span>-->

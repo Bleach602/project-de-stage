@@ -799,6 +799,7 @@
 
 
         const fileInputs = [
+            { input: "photo", list: "PhotoFileList", preview: "photoPreview" },
             { input: "candCni", list: "cniFileList", preview: "cniPreview" },
             { input: "candDiplome", list: "diplomeFileList", preview: "diplomePreview" },
             { input: "candActe", list: "acteFileList", preview: "actePreview" }
@@ -806,29 +807,57 @@
         const maxImageSize = 5 * 1024 * 1024;
         const allowedImageTypes = ["image/png", "image/jpeg"];
         const previewUrls = new WeakMap();
-        fileInputs.forEach(item => {
+
+        fileInputs.forEach(function (item) {
             const input = document.getElementById(item.input);
             const list = document.getElementById(item.list);
             const preview = document.getElementById(item.preview);
             if (!input || !list) return;
+
             input.addEventListener("change", function () {
                 const file = this.files && this.files[0];
                 const oldUrl = previewUrls.get(input);
                 if (oldUrl) URL.revokeObjectURL(oldUrl);
-                if (preview) preview.hidden = true;
-                if (!file) { list.textContent = "PNG, JPG ou JPEG — 5 Mo maximum"; return; }
-                if (!/\\.(png|jpe?g)$/i.test(file.name) || !allowedImageTypes.includes(file.type)) {
-                    this.value = ""; list.textContent = "Format refusé : PNG ou JPEG uniquement."; return;
+                previewUrls.delete(input);
+
+                if (preview) {
+                    preview.hidden = true;
+                    const oldImage = preview.querySelector("img");
+                    if (oldImage) oldImage.removeAttribute("src");
                 }
+                list.classList.remove("file-selected", "file-error");
+
+                if (!file) {
+                    list.textContent = "PNG, JPG ou JPEG — 5 Mo maximum";
+                    return;
+                }
+
+                const hasAllowedExtension = /\.(png|jpe?g)$/i.test(file.name);
+                const hasAllowedMimeType = allowedImageTypes.includes(file.type);
+                if (!hasAllowedExtension || !hasAllowedMimeType) {
+                    this.value = "";
+                    list.textContent = "Format refusé. Choisissez une image PNG, JPG ou JPEG.";
+                    list.classList.add("file-error");
+                    return;
+                }
+
                 if (file.size > maxImageSize) {
-                    this.value = ""; list.textContent = "Fichier trop volumineux : 5 Mo maximum."; return;
+                    this.value = "";
+                    list.textContent = "Fichier trop volumineux : 5 Mo maximum.";
+                    list.classList.add("file-error");
+                    return;
                 }
-                list.textContent = file.name + " (" + (file.size / 1048576).toFixed(2) + " Mo)";
+
+                list.textContent = "✓ " + file.name + " (" + (file.size / 1048576).toFixed(2) + " Mo)";
+                list.classList.add("file-selected");
+
                 if (preview) {
                     const img = preview.querySelector("img");
                     if (img) {
                         const url = URL.createObjectURL(file);
-                        previewUrls.set(input, url); img.src = url; preview.hidden = false;
+                        previewUrls.set(input, url);
+                        img.src = url;
+                        preview.hidden = false;
                     }
                 }
             });
@@ -886,7 +915,7 @@
                     if (documentId) documentId.value = this.dataset.id || "";
                     if (currentDocName) currentDocName.textContent = this.dataset.nom || "Document actuel";
                     if (popupFileInput) popupFileInput.value = "";
-                    if (popupFileList) popupFileList.textContent = "PNG, JPG ou JPEG — 5 Mo maximum";
+                    if (popupFileList) { popupFileList.textContent = "PNG, JPG ou JPEG — 5 Mo maximum"; popupFileList.classList.remove("file-selected", "file-error"); }
                     if (popupPreviewUrl) URL.revokeObjectURL(popupPreviewUrl);
                     popupPreviewUrl = null;
                     if (popupImagePreview) popupImagePreview.hidden = true;
@@ -910,12 +939,12 @@
         if (popupImagePreview) popupImagePreview.hidden = true;
         if (!file) return;
         if (!/\\.(png|jpe?g)$/i.test(file.name) || !["image/png", "image/jpeg"].includes(file.type)) {
-            this.value = ""; if (popupFileList) popupFileList.textContent = "Format refusé : PNG ou JPEG uniquement."; return;
+            this.value = ""; if (popupFileList) { popupFileList.textContent = "Format refusé. Choisissez une image PNG, JPG ou JPEG."; popupFileList.classList.add("file-error"); popupFileList.classList.remove("file-selected"); } return;
         }
         if (file.size > maxImageSize) {
-            this.value = ""; if (popupFileList) popupFileList.textContent = "Fichier trop volumineux : 5 Mo maximum."; return;
+            this.value = ""; if (popupFileList) { popupFileList.textContent = "Fichier trop volumineux : 5 Mo maximum."; popupFileList.classList.add("file-error"); popupFileList.classList.remove("file-selected"); } return;
         }
-        if (popupFileList) popupFileList.textContent = file.name;
+        if (popupFileList) { popupFileList.textContent = "✓ " + file.name; popupFileList.classList.add("file-selected"); popupFileList.classList.remove("file-error"); }
         if (popupImagePreview) {
             const img = popupImagePreview.querySelector("img");
             popupPreviewUrl = URL.createObjectURL(file);

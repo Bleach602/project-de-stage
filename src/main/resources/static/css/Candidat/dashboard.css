@@ -3394,3 +3394,35 @@ tr.doc-row-corriger:hover {
     }
 }
 
+
+
+/* Sélection des pièces : nom vert et aperçu immédiat. */
+.file-list.file-selected {
+    color: #15803d;
+    font-weight: 700;
+}
+.file-list.file-error {
+    color: #b91c1c;
+    font-weight: 600;
+}
+.image-preview {
+    margin-top: 0.75rem;
+    padding: 0.65rem;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    background: #f0fdf4;
+    width: fit-content;
+    max-width: 100%;
+}
+.image-preview[hidden] {
+    display: none !important;
+}
+.image-preview img {
+    display: block;
+    max-width: min(100%, 260px);
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+}
