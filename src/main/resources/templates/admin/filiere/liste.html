@@ -125,7 +125,8 @@
                         <thead>
                         <tr>
                             <th style="width: 50px;">#</th>
-                            <th style="width: 230px;">Nom</th>
+                            <th style="width: 200px;">Nom</th>
+                            <th style="width: 100px;">Sigle</th>
                             <th>Frais préinscription</th>
                             <th>Tranche 1</th>
                             <th>Tranche 2</th>
@@ -135,11 +136,12 @@
                         </thead>
                         <tbody>
                         <tr th:if="${#lists.isEmpty(specialites)}">
-                            <td colspan="7" style="text-align:center; padding: 2rem; color: var(--color-text-secondary);">Aucune spécialité enregistrée pour le moment.</td>
+                            <td colspan="8" style="text-align:center; padding: 2rem; color: var(--color-text-secondary);">Aucune spécialité enregistrée pour le moment.</td>
                         </tr>
                         <tr th:each="spec, stat : ${specialites}">
                             <td th:text="${stat.count}" style="font-weight: 600; color: var(--color-text-secondary);">1</td>
                             <td class="cell-truncate" th:text="${spec.nom}" th:title="${spec.nom}" style="font-weight: 600;">Comptabilité</td>
+                            <td><span class="count-badge" th:text="${spec.sigle}">INFO</span></td>
                             <td th:text="${#numbers.formatDecimal(spec.fraisPreInscription, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'">10 000 FCFA</td>
                             <td th:text="${#numbers.formatDecimal(spec.tranche1, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'">50 000 FCFA</td>
                             <td th:text="${#numbers.formatDecimal(spec.tranche2, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'">50 000 FCFA</td>
@@ -150,6 +152,7 @@
                                        th:data-id="${spec.id}"
                                        th:data-filiere-id="${filiereSelectionnee?.id}"
                                        th:data-nom="${spec.nom}"
+                                       th:data-sigle="${spec.sigle}"
                                        th:data-description="${spec.description}"
                                        th:data-frais="${spec.fraisPreInscription}"
                                        th:data-tranche1="${spec.tranche1}"
@@ -278,6 +281,12 @@
                     <input type="text" th:field="*{nom}" class="form-control" placeholder="Entrez le nom de la spécialité" required />
                 </div>
                 <div class="form-group">
+                    <label>Sigle / Acronyme <span>*</span></label>
+                    <input type="text" th:field="*{sigle}" class="form-control"
+                           placeholder="Ex. INFO" maxlength="30" required />
+                    <small>Le sigle doit être unique dans toute l'application.</small>
+                </div>
+                <div class="form-group">
                     <label>Description de la spécialité <span>(facultatif)</span></label>
                     <input type="text" th:field="*{description}" class="form-control" />
                 </div>
@@ -385,6 +394,12 @@
                         <input type="text" class="form-control" id="editSpecialiteNom" name="nom" required />
                     </div>
                     <div class="form-group">
+                        <label for="editSpecialiteSigle">Sigle / Acronyme</label>
+                        <input type="text" class="form-control" id="editSpecialiteSigle"
+                               name="sigle" maxlength="30" required />
+                        <small>Le sigle doit être unique dans toute l'application.</small>
+                    </div>
+                    <div class="form-group">
                         <label for="editSpecialiteDescription">Description de la spécialité</label>
                         <input type="text" class="form-control" id="editSpecialiteDescription" name="description" rows="3" />
                     </div>
@@ -428,6 +443,7 @@
                     if (idInput) idInput.value = this.getAttribute('data-id') || '';
                     if (nomInput) nomInput.value = this.getAttribute('data-nom') || '';
                     if (sigleInput) sigleInput.value = this.getAttribute('data-sigle') || '';
+                    if (sigleInput) sigleInput.value = this.getAttribute('data-sigle') || '';
                     if (placesInput) placesInput.value = this.getAttribute('data-limite-places') || '';
                     if (editFiliereModal) editFiliereModal.style.display = 'flex';
                 });
@@ -442,6 +458,7 @@
                     const filiereIdInput = document.getElementById('editSpecialiteFiliereId');
                     if (filiereIdInput) filiereIdInput.value = this.getAttribute('data-filiere-id') || '';
                     const nomInput = document.getElementById('editSpecialiteNom');
+                    const sigleInput = document.getElementById('editSpecialiteSigle');
                     const fraisInput = document.getElementById('editSpecialiteFrais');
                     if (nomInput) nomInput.value = this.getAttribute('data-nom') || '';
                     if (fraisInput) fraisInput.value = this.getAttribute('data-frais') || '';
