@@ -2,6 +2,7 @@ package IFFPO_Web_Platform.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
@@ -12,6 +13,10 @@ public class SpecialiteDTO {
 
     @NotBlank
     private String nom;
+
+    @NotBlank(message = "Le sigle de la spécialité est obligatoire.")
+    @Size(max = 30, message = "Le sigle ne peut pas dépasser 30 caractères.")
+    private String sigle;
 
     private String description;
 
@@ -67,6 +72,13 @@ public class SpecialiteDTO {
     }
 
 
+    public SpecialiteDTO(Long id, Long filiereId, String nom, String sigle, String description,
+                         BigDecimal fraisPreInscription,
+                         BigDecimal tranche1, BigDecimal tranche2, BigDecimal tranche3) {
+        this(id, filiereId, nom, description, fraisPreInscription, tranche1, tranche2, tranche3);
+        this.sigle = sigle;
+    }
+
     //GETTERS & SETTERS
     public Long getId() {
         return id;
@@ -90,6 +102,14 @@ public class SpecialiteDTO {
 
     public void setNom(String nom) {
         this.nom = nom;
+    }
+
+    public String getSigle() {
+        return sigle;
+    }
+
+    public void setSigle(String sigle) {
+        this.sigle = sigle;
     }
 
     public String getDescription() {

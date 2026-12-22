@@ -16,6 +16,9 @@ public class Specialite {
     @Column(nullable = false, unique = true, length = 100)
     private String nom;
 
+    @Column(nullable = false, unique = true, length = 30)
+    private String sigle;
+
     @Column(length = 255)
     private String description;
 
@@ -54,6 +57,14 @@ public class Specialite {
 
     public void setNom(String nom) {
         this.nom = nom;
+    }
+
+    public String getSigle() {
+        return sigle;
+    }
+
+    public void setSigle(String sigle) {
+        this.sigle = sigle;
     }
 
     public String getDescription() {

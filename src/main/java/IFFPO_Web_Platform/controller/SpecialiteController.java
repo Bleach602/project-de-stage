@@ -69,11 +69,12 @@ public class SpecialiteController {
                                    BindingResult bindingResult, Model model,
                                    RedirectAttributes redirectAttributes){
 
-        if (bindingResult.hasErrors()){
-            model.addAttribute("filiere", filiereService.trouverParId(filiereId));
-            model.addAttribute("specialites", specialiteService.recupererParFiliere(filiereId));
-
-            return "admin/specialite/liste";
+        if (bindingResult.hasErrors()) {
+            String message = bindingResult.getFieldError() != null
+                    ? bindingResult.getFieldError().getDefaultMessage()
+                    : "Les informations de la spécialité sont invalides.";
+            redirectAttributes.addFlashAttribute("errorMessage", message);
+            return "redirect:/dashboard/filieres?filiereId=" + filiereId;
         }
 
         try {
@@ -82,7 +83,7 @@ public class SpecialiteController {
                     "Spécialité ajoutée avec succès !");
 
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Impossible d'enregistrer : un des montants est trop élevé ou invalide.");
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
 
         return "redirect:/dashboard/filieres?filiereId=" + filiereId;
@@ -98,8 +99,12 @@ public class SpecialiteController {
             return "redirect:/dashboard/filieres?filiereId=" + filiereId;
         }
 
-        specialiteService.modifierSpecialite(specialiteDTO.getId(), specialiteDTO);
-        redirectAttributes.addFlashAttribute("successMessage", "Spécialité modifiée avec succès !");
+        try {
+            specialiteService.modifierSpecialite(specialiteDTO.getId(), specialiteDTO);
+            redirectAttributes.addFlashAttribute("successMessage", "Spécialité modifiée avec succès !");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
         return "redirect:/dashboard/filieres?filiereId=" + filiereId;
     }
 
