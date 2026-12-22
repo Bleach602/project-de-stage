@@ -17,6 +17,8 @@
     <link rel="stylesheet" th:href="@{/css/adminCSS/fragments/admin_sidebar.css}">
     <link rel="stylesheet" th:href="@{/css/adminCSS/fragments/admin_navbar.css}">
     <link rel="stylesheet" th:href="@{/css/adminCSS/admin_layout.css}">
+    <link rel="stylesheet" th:href="@{/css/adminCSS/admin_operations.css}">
+    <link rel="stylesheet" th:href="@{/css/adminCSS/profile_modal.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 </head>
 
@@ -34,6 +36,7 @@
      ============================================================ -->
 
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div th:replace="~{admin/fragments/profile_modal :: profileModal}"></div>
 
 
 <!-- ============================================================
@@ -119,6 +122,18 @@
         const mainWrapper = document.getElementById('mainWrapper');
 
         const MOBILE_BREAKPOINT = 992;
+        const profileModal = document.getElementById('adminProfileModal');
+        document.querySelectorAll('[data-open-profile-modal]').forEach(trigger => trigger.addEventListener('click', () => {
+            if (profileModal) { profileModal.classList.add('is-open'); profileModal.setAttribute('aria-hidden','false'); document.body.classList.add('modal-open'); }
+        }));
+        window.closeAdminProfileModal = function () {
+            if (profileModal) { profileModal.classList.remove('is-open'); profileModal.setAttribute('aria-hidden','true'); document.body.classList.remove('modal-open'); }
+        };
+        if (profileModal) {
+            profileModal.addEventListener('click', event => { if (event.target === profileModal) window.closeAdminProfileModal(); });
+            profileModal.querySelectorAll('[data-close-profile-modal]').forEach(button => button.addEventListener('click', window.closeAdminProfileModal));
+        }
+        document.addEventListener('keydown', event => { if (event.key === 'Escape' && profileModal && profileModal.classList.contains('is-open')) window.closeAdminProfileModal(); });
 
 
         /* ============================================================

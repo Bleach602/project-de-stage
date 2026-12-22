@@ -27,9 +27,9 @@ public class RoleController {
     @GetMapping()
     public String liste(Model model){
 
-        model.addAttribute("roles", roleService.listerTous());
+        model.addAttribute("roles", roleService.listerTous().stream().filter(role -> !"ROLE_GESTIONNAIRE_SYSTEME".equals(role.getIntitule())).toList());
         model.addAttribute("roleDTO", new RoleDTO());
-        model.addAttribute("AllsPermissions", permissionRepository.findAll());
+        model.addAttribute("AllsPermissions", permissionRepository.findAll().stream().filter(permission -> !"PERM_GERER_CONFIGURATION".equals(permission.getNom())).toList());
 
         return "admin/roles/liste";
     }

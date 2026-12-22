@@ -157,7 +157,7 @@
             <a th:href="@{/dashboard/profil}" class="user-menu-item">
                 <i class='bx bx-user'></i><span>Mon profil</span>
             </a>
-            <a th:href="@{/dashboard/parametres}" class="user-menu-item">
+            <a th:href="@{/dashboard/parametres}" class="user-menu-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
                 <i class='bx bx-cog'></i><span>Paramètres</span>
             </a>
         </div>

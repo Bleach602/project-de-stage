@@ -3,7 +3,7 @@
    Navbar Premium – Header Administration
    ============================================================ -->
 
-<div th:fragment="navbar" class="navbar" role="banner">
+<div th:fragment="navbar" class="navbar" role="banner" xmlns:sec="http://www.w3.org/1999/xhtml">
     <div class="navbar-left">
         <!-- Bouton Hamburger pour mobile -->
         <button id="toggle-sidebar" class="hamburger-btn" aria-label="Ouvrir le menu de navigation">
@@ -75,7 +75,7 @@
                     <i class='bx bx-user'></i>
                     <span>Mon profil</span>
                 </a>
-                <a th:href="@{/dashboard/parametres}" class="dropdown-item">
+                <a th:href="@{/dashboard/parametres}" class="dropdown-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
                     <i class='bx bx-cog'></i>
                     <span>Paramètres</span>
                 </a>

@@ -34,6 +34,8 @@ public class DataInitializer implements CommandLineRunner {
         initPermissions();
         Role roleCandidat = initRoleCandidat();
         initRoleAdmin();
+        initRoleGestionnaireSysteme();
+        attribuerPermissionProfilAuxRolesAdministratifs();
         initCompteAdmin();
 
     }
@@ -44,7 +46,8 @@ public class DataInitializer implements CommandLineRunner {
                 "PERM_GESTION_CANDIDATURE", "PERM_GESTION_SESSIONS",
                 "PERM_GESTION_FILIERE", "PERM_VOIR_STATISTIQUES",
                 "PERM_GESTION_ROLES","PERM_GESTION_SPECIALITE",
-                "PERM_GESTION_ACTUALITE"
+                "PERM_GESTION_ACTUALITE", "PERM_MODIFIER_PROFIL",
+                "PERM_CONSULTER_AUDIT", "PERM_GERER_CONFIGURATION"
         }) {
             if (permissionRepository.findByNom(nom).isEmpty()){
                 Permissions p = new Permissions();
@@ -65,12 +68,34 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void initRoleAdmin(){
-        if (roleRepository.findByIntitule("ROLE_ADMIN").isEmpty()){
-            Role admin = new Role();
-            admin.setIntitule("ROLE_ADMIN");
-            admin.setPermissions(Set.copyOf(permissionRepository.findAll()));
-            roleRepository.save(admin);
-        }
+        Role admin = roleRepository.findByIntitule("ROLE_ADMIN").orElseGet(() -> {
+            Role nouveau = new Role();
+            nouveau.setIntitule("ROLE_ADMIN");
+            return nouveau;
+        });
+        Set<Permissions> permissions = new java.util.HashSet<>(permissionRepository.findAll());
+        permissions.removeIf(permission -> "PERM_GERER_CONFIGURATION".equals(permission.getNom()));
+        admin.setPermissions(permissions);
+        roleRepository.save(admin);
+    }
+
+    private void initRoleGestionnaireSysteme() {
+        Permissions configuration = permissionRepository.findByNom("PERM_GERER_CONFIGURATION")
+                .orElseThrow(() -> new IllegalStateException("Permission de configuration absente."));
+        Role gestionnaire = roleRepository.findByIntitule("ROLE_GESTIONNAIRE_SYSTEME").orElseGet(() -> {
+            Role nouveau = new Role();
+            nouveau.setIntitule("ROLE_GESTIONNAIRE_SYSTEME");
+            return nouveau;
+        });
+        gestionnaire.getPermissions().add(configuration);
+        roleRepository.save(gestionnaire);
+    }
+
+    private void attribuerPermissionProfilAuxRolesAdministratifs() {
+        Permissions profil = permissionRepository.findByNom("PERM_MODIFIER_PROFIL")
+                .orElseThrow(() -> new IllegalStateException("Permission de profil absente."));
+        roleRepository.findAll().stream().filter(role -> !"ROLE_CANDIDAT".equals(role.getIntitule()))
+                .forEach(role -> { role.getPermissions().add(profil); roleRepository.save(role); });
     }
 
     private void initCompteAdmin(){

@@ -21,6 +21,7 @@ import java.util.List;
 public class UtilisateurServiceImpl implements UtilisateurService {
 
     private static final String ROLE_CANDIDAT = "ROLE_CANDIDAT";
+    private static final String ROLE_GESTIONNAIRE_SYSTEME = "ROLE_GESTIONNAIRE_SYSTEME";
 
     private final UtilisateurRepository utilisateurRepository;
     private final RoleRepository roleRepository;
@@ -58,6 +59,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         Role role = roleRepository.findById(dto.getRoleId())
                 .orElseThrow(() -> new RuntimeException("Role non trouvé."));
 
+        if (ROLE_GESTIONNAIRE_SYSTEME.equals(role.getIntitule())) throw new IllegalStateException("Le rôle gestionnaire système est réservé.");
         if (ROLE_CANDIDAT.equals(role.getIntitule())) {
             throw new IllegalStateException(
                     "Impossible d'attribuer ROLE_CANDIDAT depuis ce formulaire."
@@ -82,6 +84,7 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         Role newRole = roleRepository.findById(dto.getRoleId())
                 .orElseThrow(() -> new RuntimeException("User non trouvé."));
 
+        if (ROLE_GESTIONNAIRE_SYSTEME.equals(newRole.getIntitule())) throw new IllegalStateException("Le rôle gestionnaire système est réservé.");
         boolean ancienEstCandidat = ROLE_CANDIDAT.equals(utilisateur.getRole().getIntitule());
         boolean nouveauEstCandidat = ROLE_CANDIDAT.equals(newRole.getIntitule());
 

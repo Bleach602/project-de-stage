@@ -37,6 +37,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public Role creer(RoleDTO dto) {
 
+        if ("ROLE_GESTIONNAIRE_SYSTEME".equalsIgnoreCase(dto.getIntitule())) throw new IllegalArgumentException("Ce rôle est réservé au système.");
         Role role = new Role();
         role.setIntitule(dto.getIntitule());
         role.setPermissions(resoudrePermissions(dto.getPermissionIds()));
@@ -56,7 +57,9 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public void supprimer(Long id) {
-        roleRepository.deleteById(id);
+        Role role = trouverParId(id);
+        if ("ROLE_GESTIONNAIRE_SYSTEME".equals(role.getIntitule())) throw new IllegalArgumentException("Le rôle gestionnaire système ne peut pas être supprimé.");
+        roleRepository.delete(role);
     }
 
     private Set<Permissions> resoudrePermissions(List<Long> ids){
@@ -65,7 +68,9 @@ public class RoleServiceImpl implements RoleService {
             return new HashSet<>();
         }
 
-        return new HashSet<>(permissionRepository.findAllById(ids));
+        Set<Permissions> permissions = new HashSet<>(permissionRepository.findAllById(ids));
+        permissions.removeIf(permission -> "PERM_GERER_CONFIGURATION".equals(permission.getNom()));
+        return permissions;
     }
 
 

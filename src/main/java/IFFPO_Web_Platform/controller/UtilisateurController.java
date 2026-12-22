@@ -67,7 +67,7 @@ public class UtilisateurController {
         if (!model.containsAttribute("userUpdateDTO")) {
             model.addAttribute("userUpdateDTO", new UserUpdateDTO());
         }
-        model.addAttribute("rolesAdministratifs", roleRepository.findByIntituleNot(ROLE_CANDIDAT));
+        model.addAttribute("rolesAdministratifs", roleRepository.findAll().stream().filter(role -> !ROLE_CANDIDAT.equals(role.getIntitule())).filter(role -> !"ROLE_GESTIONNAIRE_SYSTEME".equals(role.getIntitule())).toList());
 
         return "admin/utilisateurs/liste";
 

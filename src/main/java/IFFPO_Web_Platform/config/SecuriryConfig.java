@@ -76,7 +76,10 @@ public class SecuriryConfig {
                                 "PERM_VOIR_STATISTIQUES",
                                 "PERM_GESTION_ROLES",
                                 "PERM_GESTION_SPECIALITE",
-                                "PERM_GESTION_ACTUALITE"
+                                "PERM_GESTION_ACTUALITE",
+                                "PERM_MODIFIER_PROFIL",
+                                "PERM_CONSULTER_AUDIT",
+                                "PERM_GERER_CONFIGURATION"
                         )
 
                         .anyRequest().authenticated())
