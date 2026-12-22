@@ -154,9 +154,7 @@
         </div>
 
         <div class="footer-user-menu" id="userMenu">
-            <a th:href="@{/dashboard/profil}" class="user-menu-item">
-                <i class='bx bx-user'></i><span>Mon profil</span>
-            </a>
+            <button type="button" class="user-menu-item" data-open-profile-modal sec:authorize="hasAuthority('PERM_MODIFIER_PROFIL')"><i class='bx bx-user'></i><span>Mon profil</span></button>
             <a th:href="@{/dashboard/parametres}" class="user-menu-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
                 <i class='bx bx-cog'></i><span>Paramètres</span>
             </a>

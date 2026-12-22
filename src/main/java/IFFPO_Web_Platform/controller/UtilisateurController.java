@@ -57,7 +57,8 @@ public class UtilisateurController {
         model.addAttribute("roleId", roleId);
         model.addAttribute("statut", statutCompte);
         model.addAttribute("recherche", recherche);
-        model.addAttribute("tousLesRoles", roleRepository.findAll());
+        model.addAttribute("tousLesRoles", roleRepository.findAll().stream()
+                .filter(role -> !"ROLE_GESTIONNAIRE_SYSTEME".equals(role.getIntitule())).toList());
         model.addAttribute("tousLesStatuts", StatutCompte.values());
 
         // Ajouts indispensables pour alimenter les modales de la liste

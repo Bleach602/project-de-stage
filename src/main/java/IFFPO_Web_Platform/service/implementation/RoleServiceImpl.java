@@ -49,6 +49,10 @@ public class RoleServiceImpl implements RoleService {
     public Role modifier(Long id, RoleDTO dto) {
 
         Role role = trouverParId(id);
+        if ("ROLE_GESTIONNAIRE_SYSTEME".equals(role.getIntitule())
+                || "ROLE_GESTIONNAIRE_SYSTEME".equalsIgnoreCase(dto.getIntitule())) {
+            throw new IllegalArgumentException("Le rôle gestionnaire système est réservé au système.");
+        }
         role.setIntitule(dto.getIntitule());
         role.setPermissions(resoudrePermissions(dto.getPermissionIds()));
 
