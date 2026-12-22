@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Map;
+import java.util.LinkedHashMap;
 
 @Controller
 @RequiredArgsConstructor
@@ -46,8 +47,14 @@ public class FicheInscriptionController {
             RedirectAttributes redirectAttributes) {
 
         if (bindingResult.hasErrors()) {
+            Map<String, String> validationErrors = new LinkedHashMap<>();
+            bindingResult.getFieldErrors().forEach(error ->
+                    validationErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+            bindingResult.getGlobalErrors().forEach(error ->
+                    validationErrors.putIfAbsent("formulaire", error.getDefaultMessage()));
+            redirectAttributes.addFlashAttribute("validationErrors", validationErrors);
             redirectAttributes.addFlashAttribute("errorMessage",
-                    "Formulaire invalide, vérifiez les champs.");
+                    "La fiche n’a pas été enregistrée. Corrigez les champs signalés ci-dessous.");
             return "redirect:/candidat/dashboard";
         }
 

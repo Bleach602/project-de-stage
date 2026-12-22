@@ -35,6 +35,8 @@ import java.util.Optional;
 @Slf4j
 public class CandidatureServiceImpl implements CandidatureService {
 
+    private final FileValidationService fileValidationService;
+
     private final UtilisateurRepository utilisateurRepository;
 
     private final CandidatureRepository candidatureRepository;
@@ -49,13 +51,6 @@ public class CandidatureServiceImpl implements CandidatureService {
 
     private final ReferenceGeneratorCandidature referenceGeneratorCandidature;
 
-    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("png", "jpg", "jpeg");
-    private static final long MAX_FILE_SIZE = 25 * 1024 * 1024;
-    private final Tika tika = new Tika();
-    private static final List<String> ALLOWED_MIME_TYPES = Arrays.asList(
-            "image/png",
-            "image/jpeg" // Couvre également les fichiers .jpg
-    );
 
 
 
@@ -283,11 +278,11 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setStatutCandidature(
                 StatutCandidature.EN_ATTENTE);
 
-        // Valider les trois pièces avant le premier transfert vers le stockage distant.
         // 1. Valider les trois pièces avant tout transfert vers B2.
-        MultipartFile cniValidee = validateImage(cni);
-        MultipartFile diplomeValide = validateImage(diplome);
-        MultipartFile acteValide = validateImage(acte);
+        MultipartFile cniValidee = fileValidationService.validateImage(cni);
+        MultipartFile diplomeValide = fileValidationService.validateImage(diplome);
+        MultipartFile acteValide = fileValidationService.validateImage(acte);
+
 
 // 2. Générer la référence avant la persistance.
         candidature.setReference(
@@ -379,49 +374,7 @@ public class CandidatureServiceImpl implements CandidatureService {
     }
 
 
-    public MultipartFile validateImage(MultipartFile file) {
-        // 1. Vérifier si le fichier est vide
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Le fichier est vide.");
-        }
 
-        // 2. Vérification de la taille max
-        if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("Le fichier dépasse la taille maximale autorisée de 5 Mo.");
-        }
-
-        // 3. Vérification de l'extension du fichier
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !hasAllowedExtension(originalFilename)) {
-            throw new IllegalArgumentException("Extension de fichier non autorisée. Formats acceptés : .png, .jpg, .jpeg");
-        }
-
-        // 4. Sécurité renforcée : Vérification des Magic Bytes via Apache Tika
-        try (InputStream inputStream = file.getInputStream()) {
-            String detectedMimeType = tika.detect(inputStream, originalFilename);
-
-            if (!ALLOWED_MIME_TYPES.contains(detectedMimeType)) {
-                throw new IllegalArgumentException("Le contenu réel du fichier ne correspond pas à une image valide (PNG ou JPEG).");
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Erreur lors de la lecture du fichier.", e);
-        }
-        return file;
-    }
-
-
-    private boolean hasAllowedExtension(String filename) {
-        String extension = getFileExtension(filename).toLowerCase();
-        return ALLOWED_EXTENSIONS.contains(extension);
-    }
-
-    private String getFileExtension(String filename) {
-        int lastIndexOfDot = filename.lastIndexOf(".");
-        if (lastIndexOfDot == -1) {
-            return "";
-        }
-        return filename.substring(lastIndexOfDot + 1);
-    }
 
 
 

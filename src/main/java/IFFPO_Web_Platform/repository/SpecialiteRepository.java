@@ -21,6 +21,10 @@ public interface SpecialiteRepository extends JpaRepository<Specialite, Long> {
 
     List<Specialite> findByFiliereId(Long filiereId);
 
+    boolean existsBySigleIgnoreCase(String sigle);
+
+    boolean existsBySigleIgnoreCaseAndIdNot(String sigle, Long id);
+
     //Verifie s'il existe des candidatures...
 //    boolean existsByIdAndCandidaturesNoEmpty(Long id);
 

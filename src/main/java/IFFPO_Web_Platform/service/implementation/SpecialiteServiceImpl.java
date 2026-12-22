@@ -11,6 +11,7 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +32,7 @@ public class SpecialiteServiceImpl implements SpecialiteService {
 
         dto.setId(entity.getId());
         dto.setNom(entity.getNom());
+        dto.setSigle(entity.getSigle());
         dto.setDescription(entity.getDescription());
         dto.setFraisPreInscription(entity.getFraisPreInscription());
         dto.setTranche1(entity.getTranche1());
@@ -61,9 +63,15 @@ public class SpecialiteServiceImpl implements SpecialiteService {
         Filiere filiere = filiereRepository.findById(filiereId)
                 .orElseThrow(()-> new RuntimeException("Aucune filière avec l'Id" + filiereId));
 
+        String sigle = normaliserSigle(specialiteDTO.getSigle());
+        if (specialiteRepository.existsBySigleIgnoreCase(sigle)) {
+            throw new IllegalArgumentException("Ce sigle est déjà utilisé par une autre spécialité.");
+        }
+
         Specialite specialite = new Specialite();
 
-        specialite.setNom(specialiteDTO.getNom());
+        specialite.setNom(specialiteDTO.getNom().trim());
+        specialite.setSigle(sigle);
         specialite.setDescription(specialiteDTO.getDescription());
         specialite.setFraisPreInscription(specialiteDTO.getFraisPreInscription());
         specialite.setTranche1(specialiteDTO.getTranche1());
@@ -80,7 +88,13 @@ public class SpecialiteServiceImpl implements SpecialiteService {
         Specialite specialite = specialiteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Spécialité introuvable"));
 
-        specialite.setNom(dto.getNom());
+        String sigle = normaliserSigle(dto.getSigle());
+        if (specialiteRepository.existsBySigleIgnoreCaseAndIdNot(sigle, id)) {
+            throw new IllegalArgumentException("Ce sigle est déjà utilisé par une autre spécialité.");
+        }
+
+        specialite.setNom(dto.getNom().trim());
+        specialite.setSigle(sigle);
         specialite.setDescription(dto.getDescription());
         specialite.setFraisPreInscription(dto.getFraisPreInscription());
         specialite.setTranche1(dto.getTranche1());
@@ -100,6 +114,17 @@ public class SpecialiteServiceImpl implements SpecialiteService {
     }
 
 
+
+    private String normaliserSigle(String sigle) {
+        if (sigle == null || sigle.isBlank()) {
+            throw new IllegalArgumentException("Le sigle de la spécialité est obligatoire.");
+        }
+        String valeur = sigle.trim().toUpperCase(Locale.ROOT);
+        if (valeur.length() > 30 || !valeur.matches("[A-Z0-9][A-Z0-9_-]*")) {
+            throw new IllegalArgumentException("Le sigle doit contenir uniquement des lettres, des chiffres, des tirets ou des underscores (30 caractères maximum).");
+        }
+        return valeur;
+    }
 
     @Override
     public List<Specialite> GetSpecialiteParFiliere(Long id) {

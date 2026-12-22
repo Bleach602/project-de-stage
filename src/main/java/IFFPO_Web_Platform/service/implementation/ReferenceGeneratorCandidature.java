@@ -7,7 +7,6 @@ import IFFPO_Web_Platform.repository.SpecialiteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.Locale;
 
@@ -23,7 +22,7 @@ public class ReferenceGeneratorCandidature {
      * Le verrou pessimiste sur la spécialité sérialise les dépôts simultanés
      * visant cette même spécialité.
      *
-     * Exemple : CAND-2026_INFORMATIQUE_0001
+     * Exemple : CAND-2026_INFO_0001
      */
     public String generateReference(Specialite specialite, LocalDate dateCandidature) {
         if (specialite == null || specialite.getId() == null) {
@@ -37,7 +36,7 @@ public class ReferenceGeneratorCandidature {
                 .orElseThrow(() -> new IllegalStateException("Spécialité introuvable pour générer la référence."));
 
         String prefix = "CAND-" + dateCandidature.getYear()
-                + "_" + normaliserSpecialite(specialiteVerrouillee.getNom()) + "_";
+                + "_" + normaliserSigle(specialiteVerrouillee.getSigle()) + "_";
 
         int dernierNumero = candidatureRepository
                 .findTopByReferenceStartingWithOrderByReferenceDesc(prefix)
@@ -57,22 +56,14 @@ public class ReferenceGeneratorCandidature {
         }
     }
 
-    private String normaliserSpecialite(String nom) {
-        if (nom == null || nom.isBlank()) {
-            throw new IllegalArgumentException("Le nom de la spécialité est obligatoire pour générer une référence.");
+    private String normaliserSigle(String sigle) {
+        if (sigle == null || sigle.isBlank()) {
+            throw new IllegalArgumentException("Le sigle de la spécialité est obligatoire pour générer une référence.");
         }
-
-        String sansAccents = Normalizer.normalize(nom, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-
-        String slug = sansAccents.toUpperCase(Locale.ROOT)
-                .replaceAll("[^A-Z0-9-]+", "_")
-                .replaceAll("_+", "_")
-                .replaceAll("^_|_$", "");
-
-        if (slug.isBlank()) {
-            throw new IllegalArgumentException("Le nom de la spécialité ne permet pas de générer une référence.");
+        String valeur = sigle.trim().toUpperCase(Locale.ROOT);
+        if (!valeur.matches("[A-Z0-9][A-Z0-9_-]*")) {
+            throw new IllegalArgumentException("Le sigle de la spécialité contient des caractères non autorisés.");
         }
-        return slug;
+        return valeur;
     }
 }

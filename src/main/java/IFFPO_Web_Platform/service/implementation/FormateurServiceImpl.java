@@ -31,18 +31,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FormateurServiceImpl implements FormateurService {
 
+    private final FileValidationService fileValidationService;
+
     private final FormateurRepository formateurRepository;
     private final FileStorageService fileStorageService;
     private final DocumentService documentService;
     private final StorageService storageService;
 
-    private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList("png", "jpg", "jpeg");
-    private static final long MAX_FILE_SIZE = 25 * 1024 * 1024;
-    private final Tika tika = new Tika();
-    private static final List<String> ALLOWED_MIME_TYPES = Arrays.asList(
-            "image/png",
-            "image/jpeg" // Couvre également les fichiers .jpg
-    );
 
 
     @Override
@@ -105,7 +100,7 @@ public class FormateurServiceImpl implements FormateurService {
         formateur.setAdresseMail(dto.getAdresseMail());
 
         // Sauvegarde de la photo dans le stockage configuré
-        MultipartFile photo = validateImage(dto.getPhoto());
+        MultipartFile photo = fileValidationService.validateImage(dto.getPhoto());
 
         Document photoFormateur = fileStorageService.saveDocument(photo, TypeDocument.PHOTO_FORMATEUR, "Formateur");
 
@@ -209,47 +204,5 @@ public class FormateurServiceImpl implements FormateurService {
 
     // utilitaire pour securisé les images televerser
 
-    public MultipartFile validateImage(MultipartFile file) {
-        // 1. Vérifier si le fichier est vide
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Le fichier est vide.");
-        }
 
-        // 2. Vérification de la taille max
-        if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("Le fichier dépasse la taille maximale autorisée de 5 Mo.");
-        }
-
-        // 3. Vérification de l'extension du fichier
-        String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null || !hasAllowedExtension(originalFilename)) {
-            throw new IllegalArgumentException("Extension de fichier non autorisée. Formats acceptés : .png, .jpg, .jpeg");
-        }
-
-        // 4. Sécurité renforcée : Vérification des Magic Bytes via Apache Tika
-        try (InputStream inputStream = file.getInputStream()) {
-            String detectedMimeType = tika.detect(inputStream, originalFilename);
-
-            if (!ALLOWED_MIME_TYPES.contains(detectedMimeType)) {
-                throw new IllegalArgumentException("Le contenu réel du fichier ne correspond pas à une image valide (PNG ou JPEG).");
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("Erreur lors de la lecture du fichier.", e);
-        }
-        return file;
-    }
-
-
-    private boolean hasAllowedExtension(String filename) {
-        String extension = getFileExtension(filename).toLowerCase();
-        return ALLOWED_EXTENSIONS.contains(extension);
-    }
-
-    private String getFileExtension(String filename) {
-        int lastIndexOfDot = filename.lastIndexOf(".");
-        if (lastIndexOfDot == -1) {
-            return "";
-        }
-        return filename.substring(lastIndexOfDot + 1);
-    }
 }

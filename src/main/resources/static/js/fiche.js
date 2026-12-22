@@ -136,9 +136,12 @@
 
     nextStep3.addEventListener("click", function () {
 
-        if (!step2.querySelector("input, select").checkValidity()) {
-
-            step2.querySelector("input, select").reportValidity();
+        const fields = Array.from(step2.querySelectorAll("input, select, textarea"))
+            .filter(field => field.willValidate && !field.disabled);
+        const invalidField = fields.find(field => !field.checkValidity());
+        if (invalidField) {
+            invalidField.reportValidity();
+            invalidField.focus();
             return;
         }
 

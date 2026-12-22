@@ -88,9 +88,6 @@
 
                     <!-- Actions -->
                     <td>
-
-                        <!-- Actions -->
-                    <td>
                         <div class="doc-actions">
                             <a th:href="@{/candidat/document/{id}/voir(id=${document.id})}"
                                target="_blank"
@@ -136,7 +133,7 @@
         <!-- Footer -->
         <div class="documents-footer">
             <span class="documents-info">
-                <i class="fas fa-info-circle"></i> Formats acceptés : PDF, JPG, PNG (max 5 Mo)
+                <i class="fas fa-info-circle"></i> Formats acceptés : PNG, JPG ou JPEG uniquement (5 Mo maximum)
             </span>
         </div>
 
@@ -182,9 +179,10 @@
                             <p class="drop-text">Glissez-déposez votre fichier ici</p>
                             <p class="drop-hint">ou cliquez pour parcourir</p>
                         </div>
-                        <input accept=".jpg,.png,.pdf" type="file" name="fichier" required>
+                        <input accept=".jpg,.jpeg,.png,image/jpeg,image/png" type="file" name="fichier" required>
                     </div>
-                    <div class="file-list" id="popupFileList">Formats acceptés : JPG, PNG, PDF (max 5 Mo)</div>
+                    <div class="file-list" id="popupFileList">PNG, JPG ou JPEG — 5 Mo maximum</div>
+                    <div class="image-preview" id="popupImagePreview" hidden><img alt="Aperçu du nouveau document"></div>
                 </div>
 
                 <div class="popup-actions">

@@ -37,6 +37,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final ActualiteRepository actualiteRepository;
     private final FormateurRepository formateurRepository;
     private final StorageService storageService;
+    private final FileValidationService fileValidationService;
     private final StorageProperties storageProperties;
 
     public Resource telecharger(Long documentId) {
@@ -50,6 +51,7 @@ public class DocumentServiceImpl implements DocumentService {
         if (nouveauFichier == null || nouveauFichier.isEmpty())
             throw new IllegalArgumentException("Aucun nouveau fichier sélectionné.");
 
+        nouveauFichier = fileValidationService.validateImage(nouveauFichier);
         Document document = findDocument(documentId);
         Candidature candidature = document.getCandidature();
         if (candidature == null)
@@ -121,6 +123,7 @@ public class DocumentServiceImpl implements DocumentService {
     public Document remplacerPhotoFormateur_and_Actualite(Long formateurId, MultipartFile nouveauFichier) throws IOException {
         if (nouveauFichier == null || nouveauFichier.isEmpty())
             throw new IllegalArgumentException("Aucun nouveau fichier sélectionné.");
+        nouveauFichier = fileValidationService.validateImage(nouveauFichier);
         Formateur formateur = formateurRepository.findById(formateurId)
                 .orElseThrow(() -> new IllegalArgumentException("Formateur introuvable : " + formateurId));
         if (formateur.getPhoto() == null) throw new IllegalStateException("Le formateur n'a pas de photo à remplacer.");
@@ -135,6 +138,7 @@ public class DocumentServiceImpl implements DocumentService {
     public Document remplacerPhoto_Actualite(Long actualiteId, MultipartFile nouveauFichier) throws IOException {
         if (nouveauFichier == null || nouveauFichier.isEmpty())
             throw new IllegalArgumentException("Aucun nouveau fichier sélectionné.");
+        nouveauFichier = fileValidationService.validateImage(nouveauFichier);
         Actualites actualites = actualiteRepository.findById(actualiteId)
                 .orElseThrow(() -> new IllegalArgumentException("Actualité introuvable : " + actualiteId));
         if (actualites.getPhoto() == null) throw new IllegalStateException("L'actualité n'a pas de photo à remplacer.");
