@@ -723,6 +723,47 @@ img {
     overflow-wrap: anywhere;
 }
 
+/* Aperçu de la photo dans la carte candidat */
+.candidate-photo-preview {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-soft);
+    text-align: center;
+}
+
+.candidate-photo-preview[hidden] {
+    display: none;
+}
+
+.candidate-photo-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    max-height: 360px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: #eef2f7;
+}
+
+.candidate-photo-frame img {
+    display: block;
+    max-width: 100%;
+    max-height: 340px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.candidate-photo-error {
+    margin: .75rem 0 0;
+    color: var(--danger-text);
+    font-size: .85rem;
+}
+
 .card-footer-action {
     display: flex;
     justify-content: flex-end;

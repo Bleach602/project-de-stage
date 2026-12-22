@@ -29,22 +29,26 @@
     <!-- =========================================================
          STATISTIQUES RAPIDES
          ========================================================= -->
-    <div class="stats-bar" th:if="${not candidatures.empty}">
+    <div class="stats-bar" th:if="${totalCandidatures > 0}">
         <div class="stat-card stat-total">
-            <div class="stat-number" th:text="${#lists.size(candidatures)}">0</div>
+            <div class="stat-number" th:text="${totalCandidatures}">0</div>
             <div class="stat-label">Total</div>
         </div>
         <div class="stat-card stat-attente">
-            <div class="stat-number" th:text="${#lists.size(candidatures.?[statutCandidature.name() == 'EN_ATTENTE'])}">0</div>
+            <div class="stat-number" th:text="${nombreEnAttente}">0</div>
             <div class="stat-label">En attente</div>
         </div>
         <div class="stat-card stat-valide">
-            <div class="stat-number" th:text="${#lists.size(candidatures.?[statutCandidature.name() == 'VALIDE'])}">0</div>
+            <div class="stat-number" th:text="${nombreValidees}">0</div>
             <div class="stat-label">Validées</div>
         </div>
         <div class="stat-card stat-rejete">
-            <div class="stat-number" th:text="${#lists.size(candidatures.?[statutCandidature.name() == 'REJETE'])}">0</div>
+            <div class="stat-number" th:text="${nombreRejetees}">0</div>
             <div class="stat-label">Rejetées</div>
+        </div>
+        <div class="stat-card stat-correction">
+            <div class="stat-number" th:text="${nombreEnCorrection}">0</div>
+            <div class="stat-label">En correction</div>
         </div>
     </div>
 

@@ -35,6 +35,8 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
     Page<Candidature> findAll(Specification<Candidature> specification, Pageable pageable);
 
     Optional<Candidature> findByReference(String reference);
+    /** Dernière référence attribuée pour une spécialité et une année données. */
+    Optional<Candidature> findTopByReferenceStartingWithOrderByReferenceDesc(String prefix);
 
     long countBySessionCandidature_AnneeAcademique(String anneeAcademique);
 
@@ -66,9 +68,22 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long>,
     //METHODES POUR LES STATS(04)
     long countByStatutCandidature(StatutCandidature statutCandidature);
 
-    /** Agrège tous les statuts en une seule requête pour le tableau statistique. */
+    /** Agrège tous les statuts en une seule requête pour le tableau de bord général. */
     @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c GROUP BY c.statutCandidature")
     List<Object[]> compterCandidaturesParStatut();
+
+    /** Agrège les statuts sans dépendre de la pagination ni du filtre de statut courant. */
+    @Query("SELECT c.statutCandidature, COUNT(c) FROM Candidature c " +
+            "LEFT JOIN c.specialite s LEFT JOIN s.filiere f " +
+            "WHERE (:sessionId IS NULL OR c.sessionCandidature.id = :sessionId) " +
+            "AND (:filiereId IS NULL OR f.id = :filiereId) " +
+            "AND (:specialiteId IS NULL OR s.id = :specialiteId) " +
+            "GROUP BY c.statutCandidature")
+    List<Object[]> compterCandidaturesParStatutAvecFiltres(
+            @Param("sessionId") Long sessionId,
+            @Param("filiereId") Long filiereId,
+            @Param("specialiteId") Long specialiteId
+    );
 
     /** Ne charge que les candidatures susceptibles de générer une notification admin. */
     @EntityGraph(attributePaths = {"utilisateur", "specialite"})

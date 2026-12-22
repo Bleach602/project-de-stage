@@ -8,6 +8,7 @@ import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
 import IFFPO_Web_Platform.repository.SessionRepository;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.service.implementation.CandidatureServiceImpl;
+import IFFPO_Web_Platform.service.implementation.ReferenceGeneratorCandidature;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -15,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +42,9 @@ public class CandidaterTest {
 
     @Mock
     SessionRepository sessionRepository;
+
+    @Mock
+    ReferenceGeneratorCandidature referenceGeneratorCandidature;
 
     @InjectMocks
     CandidatureServiceImpl candidatureService;
@@ -289,6 +294,8 @@ public class CandidaterTest {
         when(candidatureRepository.existsByUtilisateurAndSpecialite(user, specialite)).thenReturn(false);
         when(sessionRepository.findByStatutSession(StatutSession.OUVERTE)).thenReturn(Optional.of(session));
         when(fileStorageService.saveDocuments(anyList(), anyList(), anyList())).thenReturn(documents);
+        when(referenceGeneratorCandidature.generateReference(eq(specialite), any(LocalDate.class)))
+                .thenReturn("CAND-2026_SPECIALITE_0001");
 
         assertDoesNotThrow(() -> candidatureService.deposerCandidature(user.getEmail(), cni, diplome, acte));
 
@@ -297,6 +304,7 @@ public class CandidaterTest {
                 eq(List.of(TypeDocument.CNI, TypeDocument.DIPLOME, TypeDocument.ACTE_NAISSANCE)),
                 eq(List.of("cni", "diplome", "acte_naissance"))
         );
-        verify(candidatureRepository).save(any(Candidature.class));
+        verify(candidatureRepository).save(argThat(candidature ->
+                "CAND-2026_SPECIALITE_0001".equals(candidature.getReference())));
     }
 }
