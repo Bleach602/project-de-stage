@@ -1,0 +1,71 @@
+package IFFPO_Web_Platform.service.implementation;
+
+import IFFPO_Web_Platform.config.CustomUserDetails;
+import IFFPO_Web_Platform.entity.AuditEvent;
+import IFFPO_Web_Platform.repository.AuditEventRepository;
+import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+
+@Service
+public class AuditService {
+    private final AuditEventRepository repository;
+
+    public AuditService(AuditEventRepository repository) {
+        this.repository = repository;
+    }
+
+    @Transactional
+    public void enregistrer(Authentication authentication, String actionType,
+                            String actionLabel, String targetLabel, Object targetId) {
+        if (authentication == null || !authentication.isAuthenticated()) return;
+
+        String actorName = authentication.getName();
+        String actorEmail = authentication.getName();
+        if (authentication.getPrincipal() instanceof CustomUserDetails principal) {
+            var user = principal.getUtilisateur();
+            actorName = (user.getPrenom() + " " + user.getNom()).trim();
+            actorEmail = user.getEmail();
+        }
+
+        AuditEvent event = new AuditEvent();
+        event.setActorName(actorName);
+        event.setActorEmail(actorEmail);
+        event.setActionType(actionType);
+        event.setActionLabel(actionLabel);
+        event.setTargetLabel(targetLabel);
+        event.setTargetId(targetId == null ? null : String.valueOf(targetId));
+        event.setCreatedAt(LocalDateTime.now());
+        repository.save(event);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuditEvent> rechercher(String recherche, String typeAction,
+                                       LocalDate dateDebut, LocalDate dateFin) {
+        LocalDateTime debut = dateDebut == null ? null : dateDebut.atStartOfDay();
+        LocalDateTime fin = dateFin == null ? null : dateFin.atTime(LocalTime.MAX);
+        return repository.search(recherche, typeAction, debut, fin);
+    }
+
+    @Transactional(readOnly = true)
+    public long compter() { return repository.count(); }
+
+    @Transactional(readOnly = true)
+    public long compterActeurs() { return repository.countDistinctActors(); }
+
+    @Transactional(readOnly = true)
+    public LocalDateTime derniereActivite() { return repository.findLatestEventAt(); }
+
+    @Scheduled(cron = "0 15 3 * * *", zone = "Africa/Douala")
+    @Transactional
+    public void purgerEvenementsExpires() {
+        repository.deleteOlderThan(LocalDateTime.now().minusDays(7));
+    }
+}
