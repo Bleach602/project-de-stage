@@ -59,6 +59,7 @@ public class SessionController {
     @PostMapping("/creer")
     public String saveSession(@Valid @ModelAttribute("createSessionDTO") SessionCandidatureDTO dto,
                               BindingResult bindingResult,
+                              Authentication authentication,
                               RedirectAttributes redirectAttributes){
 
         if (bindingResult.hasErrors()){
