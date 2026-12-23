@@ -43,7 +43,7 @@
         </div>
 
         <!-- Profil utilisateur -->
-        <div class="user-profile" id="userProfile">
+        <div class="user-profile" id="userProfile" data-open-profile-modal role="button" tabindex="0" aria-label="Modifier mon profil" sec:authorize="hasAuthority('PERM_MODIFIER_PROFIL')">
             <div class="user-avatar-wrapper">
                 <div class="avatar">
                     <span class="avatar-initials"
@@ -65,24 +65,7 @@
                 </span>
             </div>
 
-            <button class="user-dropdown-btn" id="userDropdownBtn" aria-label="Menu utilisateur">
-                <i class='bx bx-chevron-down'></i>
-            </button>
 
-            <!-- Dropdown menu -->
-            <div class="user-dropdown-menu" id="userDropdownMenu">
-                <button type="button" class="dropdown-item" data-open-profile-modal sec:authorize="hasAuthority('PERM_MODIFIER_PROFIL')"><i class='bx bx-user'></i><span>Mon profil</span></button>
-                <a th:href="@{/dashboard/parametres}" class="dropdown-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
-                    <i class='bx bx-cog'></i>
-                    <span>Paramètres</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item danger" onclick="ouvrirModalDeconnexion(event)">
-                    <i class='bx bx-log-out'></i>
-                    <span>Se déconnecter</span>
-                    <span class="dropdown-shortcut">⌘Q</span>
-                </a>
-            </div>
         </div>
 
     </div>
