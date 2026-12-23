@@ -1,17 +1,17 @@
 package IFFPO_Web_Platform.service;
 
 import IFFPO_Web_Platform.dto.NotificationDTO;
-import IFFPO_Web_Platform.entity.Candidature;
-
+import IFFPO_Web_Platform.entity.enums.TypeNotification;
 import java.util.List;
 
 public interface NotificationService {
-
-    /**
-     * Construit les notifications
-     * du candidat connecté.
-
-     */
     List<NotificationDTO> getNotifications(String email);
-
+    long countNouvelles(String email);
+    void marquerLue(Long id, String email);
+    void marquerToutesLues(String email);
+    void supprimer(Long id, String email);
+    void creerPourUtilisateur(String email, String titre, String message,
+                              TypeNotification type, String icon, String lien);
+    void notifierPermission(String permission, String titre, String message,
+                            TypeNotification type, String icon, String lien);
 }

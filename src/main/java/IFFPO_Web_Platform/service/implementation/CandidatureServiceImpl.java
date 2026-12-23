@@ -7,6 +7,8 @@ import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.*;
 import IFFPO_Web_Platform.service.CandidatureService;
 import IFFPO_Web_Platform.service.FileStorageService;
+import IFFPO_Web_Platform.service.NotificationService;
+import IFFPO_Web_Platform.entity.enums.TypeNotification;
 import IFFPO_Web_Platform.specification.CandidatureSpecification;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -50,6 +52,7 @@ public class CandidatureServiceImpl implements CandidatureService {
     private final FileStorageService fileStorageService;
 
     private final ReferenceGeneratorCandidature referenceGeneratorCandidature;
+    private final NotificationService notificationService;
 
 
 
@@ -92,6 +95,7 @@ public class CandidatureServiceImpl implements CandidatureService {
 
 
     @Override
+    @Transactional
     public String valider(Long id) {
 
         Candidature candidature = trouverParId(id);
@@ -100,6 +104,10 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setStatutCandidature(StatutCandidature.VALIDER);
         candidature.setDateValidation(LocalDate.now());
         candidatureRepository.save(candidature);
+        notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
+                "Candidature validée", "Votre candidature en " + candidature.getSpecialite().getNom()
+                        + " a été validée. Vous pouvez maintenant effectuer le paiement.",
+                TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
 
         // Retourner l'URL WhatsApp
         return genererUrlWhatsApp(id);
@@ -108,6 +116,7 @@ public class CandidatureServiceImpl implements CandidatureService {
 
 
     @Override
+    @Transactional
     public String rejeter(Long id, String motifRejet) {
 
         if (motifRejet == null || motifRejet.isBlank()){
@@ -120,6 +129,9 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setStatutCandidature(StatutCandidature.REJETEE);
         candidature.setMotifRejet(motifRejet);
         candidatureRepository.save(candidature);
+        notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
+                "Candidature rejetée", "Motif : " + motifRejet,
+                TypeNotification.ERROR, "fa-times-circle", "/candidat/dashboard");
 
         // Retourner l'URL WhatsApp
         return genererUrlWhatsApp(id);
@@ -160,6 +172,10 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setMessageCorrection(messageCorrection);
 
         candidatureRepository.save(candidature);
+        notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
+                "Correction demandée", "Votre dossier doit être corrigé : "
+                        + candidature.getDocumentsACorriger() + ". Motif : " + messageCorrection,
+                TypeNotification.WARNING, "fa-exclamation-triangle", "/candidat/dashboard");
 
         return genererUrlWhatsApp(id);
     }
@@ -335,7 +351,14 @@ public class CandidatureServiceImpl implements CandidatureService {
 
 // 7. Enregistrer les associations.
         documentRepository.saveAll(documents);
-
+        notificationService.creerPourUtilisateur(utilisateur.getEmail(), "Candidature déposée",
+                "Votre candidature en " + candidature.getSpecialite().getNom()
+                        + " a été enregistrée avec succès.",
+                TypeNotification.INFO, "fa-file-alt", "/candidat/dashboard");
+        notificationService.notifierPermission("PERM_GESTION_CANDIDATURE", "Nouvelle candidature",
+                utilisateur.getPrenom() + " " + utilisateur.getNom() + " a déposé une candidature en "
+                        + candidature.getSpecialite().getNom() + ".",
+                TypeNotification.INFO, "bx-file", "/dashboard/candidatures/" + candidature.getId());
 
     }
 

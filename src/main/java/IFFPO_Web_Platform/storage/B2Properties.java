@@ -9,6 +9,7 @@ public class B2Properties {
     private String bucket;
     private String keyId;
     private String applicationKey;
+    private String publicBaseUrl;
 
     public String getEndpoint() { return endpoint; }
     public void setEndpoint(String endpoint) { this.endpoint = endpoint; }
@@ -20,4 +21,6 @@ public class B2Properties {
     public void setKeyId(String keyId) { this.keyId = keyId; }
     public String getApplicationKey() { return applicationKey; }
     public void setApplicationKey(String applicationKey) { this.applicationKey = applicationKey; }
+    public String getPublicBaseUrl() { return publicBaseUrl; }
+    public void setPublicBaseUrl(String publicBaseUrl) { this.publicBaseUrl = publicBaseUrl; }
 }

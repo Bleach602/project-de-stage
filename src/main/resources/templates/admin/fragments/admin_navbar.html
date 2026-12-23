@@ -197,7 +197,7 @@
             </div>`;
 
                 try {
-                    const res = await fetch('/dashboard/notifications', {
+                    const res = await fetch('/notifications', {
                         headers: { 'Accept': 'application/json' }
                     });
 
@@ -216,8 +216,12 @@
                 }
             }
 
-            function majCompteur() {
-                const nbNouvelles = notifications.filter(n => n.nouvelle).length;
+            async function majCompteur() {
+                let nbNouvelles = notifications.filter(n => n.nouvelle).length;
+                try {
+                    const countResponse = await fetch('/notifications/count');
+                    if (countResponse.ok) nbNouvelles = await countResponse.json();
+                } catch (error) { console.warn('Compteur de notifications indisponible', error); }
 
                 if (countBadge) {
                     if (nbNouvelles > 0) {
@@ -254,22 +258,50 @@
                 }
 
                 listEl.innerHTML = filtrees.map(n => `
-            <a href="${n.lien || '#'}"
-               class="notif-item ${n.nouvelle ? 'notif-item-new' : ''}">
-                <div class="notif-item-icon notif-type-${(n.type || 'info').toLowerCase()}">
-                    <i class='bx ${n.icon || 'bx-bell'}'></i>
-                </div>
-                <div class="notif-item-body">
-                    <div class="notif-item-head">
-                        <strong>${escapeHtml(n.titre || '')}</strong>
-                        <span class="notif-time">${formatDate(n.date)}</span>
+            <article class="notif-item ${n.nouvelle ? 'notif-item-new' : ''}" data-id="${n.id}">
+                <a href="${n.lien && n.lien.startsWith('/') ? n.lien : '#'}" class="notif-item-link">
+                    <div class="notif-item-icon notif-type-${(n.type || 'info').toLowerCase()}">
+                        <i class='bx ${escapeHtml(n.icon || 'bx-bell')}'></i>
                     </div>
-                    <p>${escapeHtml(n.message || '')}</p>
+                    <div class="notif-item-body">
+                        <div class="notif-item-head">
+                            <strong>${escapeHtml(n.titre || '')}</strong>
+                            <span class="notif-time">${formatDate(n.date)}</span>
+                        </div>
+                        <p>${escapeHtml(n.message || '')}</p>
+                    </div>
+                    ${n.nouvelle ? '<span class="notif-dot"></span>' : ''}
+                </a>
+                <div class="notif-item-actions">
+                    ${n.nouvelle ? `<button type="button" data-action="read" data-id="${n.id}">Marquer lue</button>` : ''}
+                    <button type="button" data-action="delete" data-id="${n.id}">Supprimer</button>
                 </div>
-                ${n.nouvelle ? '<span class="notif-dot"></span>' : ''}
-            </a>
+            </article>
         `).join('');
             }
+
+            listEl.addEventListener('click', async (event) => {
+                const button = event.target.closest('button[data-action]');
+                const item = event.target.closest('.notif-item');
+                if (!button || !item) return;
+                event.preventDefault();
+                const id = button.dataset.id;
+                const action = button.dataset.action;
+                const token = document.querySelector('meta[name="_csrf"]')?.content || '';
+                const header = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+                const endpoint = action === 'read' ? '/notifications/' + id + '/read' : '/notifications/' + id + '/delete';
+                try {
+                    const response = await fetch(endpoint, { method: 'POST', headers: { [header]: token } });
+                    if (!response.ok) throw new Error('Action impossible');
+                    if (action === 'delete') notifications = notifications.filter(n => String(n.id) !== String(id));
+                    else {
+                        const notification = notifications.find(n => String(n.id) === String(id));
+                        if (notification) notification.nouvelle = false;
+                    }
+                    majCompteur();
+                    afficherListe();
+                } catch (error) { console.error(error); }
+            });
 
             // ---------- Filtres ----------
             filters.forEach(btn => {

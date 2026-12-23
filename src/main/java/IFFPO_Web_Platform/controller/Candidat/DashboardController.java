@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 import java.net.URLEncoder;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 
@@ -84,14 +85,6 @@ public class DashboardController {
                 notificationService.getNotifications(authentication.getName());
 
         model.addAttribute("notifications", notifications);
-
-        long nombreNotifications = notifications.stream()
-                .filter(NotificationDTO::isNouvelle)
-                .count();
-
-        model.addAttribute(
-                "nombreNotifications",
-                nombreNotifications);
 
 
         candidatureService.findDerniereCandidature(email)
@@ -220,37 +213,22 @@ public class DashboardController {
 
     @GetMapping("/recu/{id}")
     public ResponseEntity<byte[]> telecharger(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
+        String email = authentication.getName();
+        String urlPresignee = recuGeneratorService.urlPresigneeRecuParId(id, email);
+        if (urlPresignee != null) {
+            return ResponseEntity.status(302).location(URI.create(urlPresignee)).build();
+        }
 
-        Recu recu =
-                recuGeneratorService.GetById(id);
-
-
-        byte[] contenu =
-                recuGeneratorService
-                        .telechargerRecuParId(id);
-
-
+        Recu recu = recuGeneratorService.GetById(id, email);
+        byte[] contenu = recuGeneratorService.telechargerRecuParId(id, email);
         return ResponseEntity.ok()
-
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\""
-                                + recu.getDocument().getNomFichier()
-                                + "\""
-                )
-
-                .contentType(
-                        MediaType.APPLICATION_PDF
-                )
-
-                .contentLength(
-                        contenu.length
-                )
-
-                .body(
-                        contenu
-                );
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + recu.getDocument().getNomFichier() + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .contentLength(contenu.length)
+                .body(contenu);
     }
 }

@@ -16,7 +16,7 @@ public interface RecuGeneratorService {
 
     void save(Recu recu);
 
-    Recu GetById(Long id);
+    Recu GetById(Long id, String email);
 
     /**
      * Télécharge le reçu de paiement
@@ -28,5 +28,6 @@ public interface RecuGeneratorService {
     Resource telechargerRecu(String email);
 
 
-    byte[] telechargerRecuParId(Long id);
+    byte[] telechargerRecuParId(Long id, String email);
+    String urlPresigneeRecuParId(Long id, String email);
 }

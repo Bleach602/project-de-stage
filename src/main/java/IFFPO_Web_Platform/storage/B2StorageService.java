@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.storage;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
@@ -19,7 +19,7 @@ import java.net.URI;
 import java.time.Duration;
 
 @Service
-@ConditionalOnProperty(prefix = "storage", name = "provider", havingValue = "B2")
+@ConditionalOnExpression("'${storage.provider:B2}'.equalsIgnoreCase('B2') || '${storage.provider:}'.isBlank()")
 public class B2StorageService implements StorageService {
     private final B2Properties properties;
     private final S3Client client;
@@ -29,7 +29,7 @@ public class B2StorageService implements StorageService {
         this.properties = properties;
         if (blank(properties.getEndpoint()) || blank(properties.getRegion()) || blank(properties.getBucket())
                 || blank(properties.getKeyId()) || blank(properties.getApplicationKey())) {
-            throw new IllegalStateException("La configuration B2 est incomplète.");
+            throw new IllegalStateException("La configuration B2 est incomplète : vérifiez B2_ENDPOINT, B2_REGION, B2_BUCKET, B2_KEY_ID et B2_APPLICATION_KEY.");
         }
         var credentials = StaticCredentialsProvider.create(
                 AwsBasicCredentials.create(properties.getKeyId(), properties.getApplicationKey()));
@@ -67,12 +67,22 @@ public class B2StorageService implements StorageService {
 
     @Override
     public String publicUrl(String key) {
-        return "/fichiers/public/" + validateKey(key);
+        String base = properties.getPublicBaseUrl();
+        if (blank(base)) throw new IllegalStateException("B2_PUBLIC_BASE_URL doit être configurée pour les fichiers publics.");
+        return base.replaceAll("/+$", "") + "/" + validateKey(key);
     }
 
     @Override
     public String presignedUrl(String key, Duration validity) {
         var request = GetObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key)).build();
+        var presign = GetObjectPresignRequest.builder().signatureDuration(validity).getObjectRequest(request).build();
+        return presigner.presignGetObject(presign).url().toString();
+    }
+
+    @Override
+    public String presignedUrl(String key, Duration validity, String responseContentDisposition) {
+        var request = GetObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key))
+                .responseContentDisposition(responseContentDisposition).build();
         var presign = GetObjectPresignRequest.builder().signatureDuration(validity).getObjectRequest(request).build();
         return presigner.presignGetObject(presign).url().toString();
     }

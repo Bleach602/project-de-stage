@@ -6,8 +6,11 @@ import IFFPO_Web_Platform.entity.enums.StatutCandidature;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.*;
 import IFFPO_Web_Platform.service.DocumentService;
+import IFFPO_Web_Platform.service.NotificationService;
+import IFFPO_Web_Platform.entity.enums.TypeNotification;
 import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.storage.StorageProperties;
+import IFFPO_Web_Platform.storage.LocalStorageAccess;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
@@ -16,6 +19,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.multipart.MultipartFile;
 import org.apache.tika.Tika;
 
@@ -39,24 +43,28 @@ public class DocumentServiceImpl implements DocumentService {
     private final StorageService storageService;
     private final FileValidationService fileValidationService;
     private final StorageProperties storageProperties;
+    private final LocalStorageAccess localStorageAccess;
+    private final NotificationService notificationService;
 
     public Resource telecharger(Long documentId) {
         Document document = findDocument(documentId);
-        return new ByteArrayResource(storageService.read(requireKey(document)));
+        return new ByteArrayResource(readStored(document));
     }
 
     @Override
     @Transactional
-    public void remplacerDocument(Long documentId, MultipartFile nouveauFichier) throws IOException {
+    public void remplacerDocument(Long documentId, MultipartFile nouveauFichier, String email) throws IOException {
         if (nouveauFichier == null || nouveauFichier.isEmpty())
             throw new IllegalArgumentException("Aucun nouveau fichier sélectionné.");
 
-        nouveauFichier = fileValidationService.validateImage(nouveauFichier);
         Document document = findDocument(documentId);
         Candidature candidature = document.getCandidature();
-        if (candidature == null)
-            throw new IllegalStateException("Ce document n'est associé à aucune candidature.");
+        if (candidature == null || candidature.getUtilisateur() == null
+                || !candidature.getUtilisateur().getEmail().equalsIgnoreCase(email)) {
+            throw new AccessDeniedException("Vous ne pouvez pas modifier ce document.");
+        }
 
+        nouveauFichier = fileValidationService.validateImage(nouveauFichier);
         StatutCandidature statut = candidature.getStatutCandidature();
         if (statut != StatutCandidature.EN_ATTENTE && statut != StatutCandidature.EN_COURS_DE_CORRECTION)
             throw new IllegalStateException("Votre dossier est déjà traité. Les documents ne peuvent plus être modifiés.");
@@ -69,6 +77,7 @@ public class DocumentServiceImpl implements DocumentService {
             throw new IllegalStateException("Limite de corrections atteinte. Contactez l'administration.");
 
         String oldKey = document.getStorageKey();
+        String oldProvider = document.getStorageProvider();
         String newKey = buildKey(type, nouveauFichier.getOriginalFilename());
         String contentType = contentType(nouveauFichier);
         storageService.store(nouveauFichier.getBytes(), newKey, contentType);
@@ -80,7 +89,7 @@ public class DocumentServiceImpl implements DocumentService {
         documentRepository.save(document);
 
         if (oldKey != null && !oldKey.equals(newKey)) {
-            try { storageService.delete(oldKey); } catch (RuntimeException ignored) { /* nettoyage différé possible */ }
+            try { deleteStored(oldKey, oldProvider); } catch (RuntimeException ignored) { /* nettoyage différé possible */ }
         }
 
         if (statut == StatutCandidature.EN_COURS_DE_CORRECTION && concerne) {
@@ -91,22 +100,43 @@ public class DocumentServiceImpl implements DocumentService {
                 candidature.setMessageCorrection(null);
             }
             candidatureRepository.save(candidature);
+            notificationService.notifierPermission("PERM_GESTION_CANDIDATURE", "Correction reçue",
+                    candidature.getUtilisateur().getPrenom() + " " + candidature.getUtilisateur().getNom()
+                            + " a renvoyé les documents corrigés pour sa candidature.",
+                    TypeNotification.SUCCESS, "bx-check-circle", "/dashboard/candidatures/" + candidature.getId());
         }
     }
 
     @Override
-    public ResponseEntity<Resource> voirDocument(Long documentId) {
+    @Transactional
+    public ResponseEntity<Resource> voirDocumentCandidat(Long documentId, String email) {
         Document document = findDocument(documentId);
+        Candidature candidature = document.getCandidature();
+        if (candidature == null || candidature.getUtilisateur() == null
+                || !candidature.getUtilisateur().getEmail().equalsIgnoreCase(email)) {
+            throw new AccessDeniedException("Vous ne pouvez pas consulter ce document.");
+        }
+        return construireReponseDocument(document);
+    }
+
+    @Override
+    public ResponseEntity<Resource> voirDocument(Long documentId) {
+        return construireReponseDocument(findDocument(documentId));
+    }
+
+    private ResponseEntity<Resource> construireReponseDocument(Document document) {
         String key = requireKey(document);
 
         // Le contrôleur appelant applique d'abord son contrôle d'autorisation métier.
-        // Pour B2, l'accès direct est ensuite limité à une URL signée de courte durée.
-        if ("B2".equalsIgnoreCase(storageProperties.getProvider())) {
+        String provider = providerFor(document);
+        if ("B2".equalsIgnoreCase(provider)) {
             URI signedUri = URI.create(storageService.presignedUrl(key, Duration.ofMinutes(5)));
             return ResponseEntity.status(302).location(signedUri).build();
         }
 
-        byte[] bytes = storageService.read(key);
+        byte[] bytes = "LOCAL".equalsIgnoreCase(provider)
+                ? localStorageAccess.read(key)
+                : storageService.read(key);
         MediaType mediaType = document.getContentType() != null
                 ? MediaType.parseMediaType(document.getContentType())
                 : determinerMediaType(document.getNomFichier());
@@ -150,6 +180,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     private void replaceStoredFile(Document document, MultipartFile file) throws IOException {
         String oldKey = document.getStorageKey();
+        String oldProvider = document.getStorageProvider();
         String newKey = buildKey(document.getTypeDocument(), file.getOriginalFilename());
         String mime = contentType(file);
         storageService.store(file.getBytes(), newKey, mime);
@@ -159,7 +190,7 @@ public class DocumentServiceImpl implements DocumentService {
         document.setContentType(mime);
         documentRepository.save(document);
         if (oldKey != null && !oldKey.equals(newKey)) {
-            try { storageService.delete(oldKey); } catch (RuntimeException ignored) { }
+            try { deleteStored(oldKey, oldProvider); } catch (RuntimeException ignored) { }
         }
     }
 
@@ -190,6 +221,23 @@ public class DocumentServiceImpl implements DocumentService {
     private Document findDocument(Long id) {
         return documentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Document introuvable."));
+    }
+
+
+    private String providerFor(Document document) {
+        return document.getStorageProvider() == null || document.getStorageProvider().isBlank()
+                ? storageProperties.getProvider() : document.getStorageProvider();
+    }
+
+    private byte[] readStored(Document document) {
+        String key = requireKey(document);
+        return "LOCAL".equalsIgnoreCase(providerFor(document))
+                ? localStorageAccess.read(key) : storageService.read(key);
+    }
+
+    private void deleteStored(String key, String provider) {
+        if ("LOCAL".equalsIgnoreCase(provider)) localStorageAccess.delete(key);
+        else storageService.delete(key);
     }
 
     private String requireKey(Document document) {
