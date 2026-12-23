@@ -47,6 +47,26 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
+    public String store(Path content, String key, String contentType) {
+        if (content == null || !Files.isRegularFile(content))
+            throw new IllegalArgumentException("Le fichier à stocker est introuvable.");
+        Path target = resolve(key);
+        try {
+            Files.createDirectories(target.getParent());
+            Path temporary = target.resolveSibling(target.getFileName() + "." + UUID.randomUUID() + ".tmp");
+            Files.copy(content, temporary, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException unsupportedAtomicMove) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return normalizeKey(key);
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossible d'enregistrer le fichier local.", e);
+        }
+    }
+
+    @Override
     public byte[] read(String key) {
         try { return Files.readAllBytes(resolve(key)); }
         catch (IOException e) { throw new IllegalStateException("Fichier introuvable ou illisible.", e); }
