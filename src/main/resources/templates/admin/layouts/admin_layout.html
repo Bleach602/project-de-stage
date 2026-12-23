@@ -707,6 +707,30 @@
 
 </style>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.password-toggle').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            const input = this.parentElement.querySelector('input');
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            this.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            this.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+            const icon = this.querySelector('i');
+            if (icon) icon.className = visible ? 'bx bx-hide' : 'bx bx-show';
+        });
+    });
+    document.querySelectorAll('[data-open-profile-modal][role="button"]').forEach(function (trigger) {
+        trigger.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                trigger.click();
+            }
+        });
+    });
+});
+</script>
 </body>
 </html>
 
