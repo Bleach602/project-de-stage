@@ -63,7 +63,7 @@ public class AuditService {
     @Transactional(readOnly = true)
     public LocalDateTime derniereActivite() { return repository.findLatestEventAt(); }
 
-    @Scheduled(cron = "0 15 3 * * *", zone = "Africa/Douala")
+    @Scheduled(cron = "0 0 * * * *", zone = "Africa/Douala")
     @Transactional
     public void purgerEvenementsExpires() {
         repository.deleteOlderThan(LocalDateTime.now().minusDays(7));
