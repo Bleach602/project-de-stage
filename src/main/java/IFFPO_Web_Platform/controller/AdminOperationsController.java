@@ -84,13 +84,16 @@ public class AdminOperationsController {
 
     @PostMapping("/parametres/planification")
     @PreAuthorize("hasAuthority('PERM_GERER_CONFIGURATION')")
-    public String enregistrerPlanification(@RequestParam(defaultValue = "false") boolean enabled,
+    public String enregistrerPlanification(Authentication authentication,
+                                           @RequestParam(defaultValue = "false") boolean enabled,
                                            @RequestParam String frequency,
-                                           @RequestParam LocalTime executionTime,
+                                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime executionTime,
                                            @RequestParam(required = false) Integer dayOfWeek,
                                            RedirectAttributes flash) {
         try {
             scheduleService.save(enabled, frequency, executionTime, dayOfWeek);
+            auditService.enregistrer(authentication, "SAUVEGARDE", "Modification de la planification des sauvegardes",
+                    enabled ? "Planification " + frequency + " à " + executionTime : "Planification désactivée", 1L);
             flash.addFlashAttribute("successMessage", "La planification des sauvegardes a été enregistrée.");
         } catch (Exception e) {
             flash.addFlashAttribute("errorMessage", "Impossible d'enregistrer la planification : " + e.getMessage());
