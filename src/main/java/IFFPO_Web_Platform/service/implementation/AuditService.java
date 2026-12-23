@@ -51,7 +51,13 @@ public class AuditService {
                                        LocalDate dateDebut, LocalDate dateFin) {
         LocalDateTime debut = dateDebut == null ? null : dateDebut.atStartOfDay();
         LocalDateTime fin = dateFin == null ? null : dateFin.atTime(LocalTime.MAX);
-        return repository.search(recherche, typeAction, debut, fin);
+        String terme = recherche == null ? "" : recherche.trim();
+        String action = typeAction == null ? "" : typeAction.trim();
+        LocalDateTime borneDebut = debut == null ? LocalDateTime.of(1, 1, 1, 0, 0) : debut;
+        LocalDateTime borneFin = fin == null
+                ? LocalDateTime.of(9999, 12, 31, 23, 59, 59, 999_999_000)
+                : fin;
+        return repository.search(terme, action, borneDebut, borneFin);
     }
 
     @Transactional(readOnly = true)
