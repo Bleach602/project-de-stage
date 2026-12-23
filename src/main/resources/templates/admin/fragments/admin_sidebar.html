@@ -107,30 +107,29 @@
                     <span class="nav-text">Rôles &amp; permissions</span>
                 </a>
             </li>
+            <li class="nav-item" sec:authorize="hasAuthority('PERM_CONSULTER_AUDIT')">
+                <a th:href="@{/dashboard/audit}" th:classappend="${#strings.startsWith(currentUri,'/dashboard/audit')} ? 'active'" class="nav-link">
+                    <i class='bx bx-history nav-icon'></i><span class="nav-text">Journal d'audit</span>
+                </a>
+            </li>
+            <li class="nav-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
+                <a th:href="@{/dashboard/parametres}" th:classappend="${#strings.startsWith(currentUri,'/dashboard/parametres')} ? 'active'" class="nav-link">
+                    <i class='bx bx-server nav-icon'></i><span class="nav-text">Sauvegardes système</span>
+                </a>
+            </li>
         </ul>
     </nav>
 
     <footer class="sidebar-footer">
         <div class="footer-actions" aria-label="Actions rapides">
-            <button class="footer-action" type="button" title="Aide" aria-label="Aide"
-                    onclick="window.open('/aide', '_blank')">
-                <i class='bx bx-help-circle'></i>
-            </button>
             <button class="footer-action" type="button" title="Notifications" aria-label="Notifications"
                     onclick="window.location.href='/dashboard/notifications'">
                 <i class='bx bx-bell'></i>
             </button>
-            <button class="footer-action" type="button" title="Raccourcis" aria-label="Raccourcis"
-                    onclick="toggleShortcuts()">
-                <i class='bx bx-grid-alt'></i>
-            </button>
-            <button class="footer-action" type="button" title="Mode sombre" aria-label="Mode sombre"
-                    onclick="toggleTheme()">
-                <i class='bx bx-moon'></i>
-            </button>
         </div>
 
         <div class="footer-user">
+            <button type="button" class="footer-user-profile" data-open-profile-modal sec:authorize="hasAuthority('PERM_MODIFIER_PROFIL')" aria-label="Modifier mon profil">
             <div class="footer-avatar" aria-hidden="true">
                 <span class="avatar-initials"
                       th:text="${currentUser != null ? #strings.substring(currentUser.prenom, 0, 1) + #strings.substring(currentUser.nom, 0, 1) : 'AD'}">AD</span>
@@ -142,6 +141,7 @@
                 <span class="footer-user-role"
                       th:text="${currentUser != null and currentUser.role != null ? currentUser.role.intitule : 'Administrateur'}">Administrateur</span>
             </div>
+            </button>
 
             <button class="footer-user-toggle"
                     id="userMenuToggle"
@@ -155,6 +155,7 @@
 
         <div class="footer-user-menu" id="userMenu">
             <button type="button" class="user-menu-item" data-open-profile-modal sec:authorize="hasAuthority('PERM_MODIFIER_PROFIL')"><i class='bx bx-user'></i><span>Mon profil</span></button>
+            <a th:href="@{/dashboard/audit}" class="user-menu-item" sec:authorize="hasAuthority('PERM_CONSULTER_AUDIT')"><i class='bx bx-history'></i><span>Journal d'audit</span></a>
             <a th:href="@{/dashboard/parametres}" class="user-menu-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
                 <i class='bx bx-cog'></i><span>Paramètres</span>
             </a>
