@@ -2,11 +2,13 @@ package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.dto.ActualiteDTO;
 import IFFPO_Web_Platform.service.ActualiteService;
+import IFFPO_Web_Platform.service.implementation.AuditService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +23,7 @@ import java.io.IOException;
 public class ActualitesController {
 
     private final ActualiteService actualiteService;
+    private final AuditService auditService;
 
 @GetMapping
 public String afficherActualites(@RequestParam(defaultValue = "0") int pageActualites,
@@ -47,7 +50,7 @@ public String afficherActualites(@RequestParam(defaultValue = "0") int pageActua
 }
 
     @PostMapping("/create")
-    public String createContenu(@Valid @ModelAttribute("createContenuDTO")ActualiteDTO actualiteDTO,
+    public String createContenu(@Valid @ModelAttribute("createContenuDTO")ActualiteDTO actualiteDTO, Authentication authentication,
                                 BindingResult bindingResult, RedirectAttributes redirectAttributes){
 
         if (bindingResult.hasErrors()){
@@ -59,6 +62,7 @@ public String afficherActualites(@RequestParam(defaultValue = "0") int pageActua
 
         try {
             actualiteService.createActualite(actualiteDTO);
+            auditService.enregistrer(authentication, "ACTUALITE", "Création d'une actualité", actualiteDTO.getTitre(), null);
             redirectAttributes.addFlashAttribute("successMessage",
                     "L'actualité a été créée avec succès.");
         } catch (RuntimeException e) {
@@ -73,7 +77,7 @@ public String afficherActualites(@RequestParam(defaultValue = "0") int pageActua
      le formulaire est affiché, Le JS determine l'ID de l'actualité
         et construit L'URL  */
     @PostMapping("/modifier/{id}")
-    public String updateContenu(@PathVariable Long id, @Valid @ModelAttribute("actualiteDTO") ActualiteDTO actualiteDTO,
+    public String updateContenu(@PathVariable Long id, @Valid @ModelAttribute("actualiteDTO") ActualiteDTO actualiteDTO, Authentication authentication,
                                 BindingResult bindingResult,
                                 RedirectAttributes redirectAttributes){
 
@@ -86,6 +90,7 @@ public String afficherActualites(@RequestParam(defaultValue = "0") int pageActua
 
         try {
             actualiteService.updateActualite(id, actualiteDTO);
+            auditService.enregistrer(authentication, "ACTUALITE", "Modification d'une actualité", actualiteDTO.getTitre(), id);
             redirectAttributes.addFlashAttribute("successMessage",
                     "L'actualité a été modifier avec succès.");
         } catch (RuntimeException e) {
@@ -99,10 +104,11 @@ public String afficherActualites(@RequestParam(defaultValue = "0") int pageActua
     }
 
     @PostMapping("/{id}/supprimer")
-    public String deleteActuality(@PathVariable Long id, RedirectAttributes redirectAttributes){
+    public String deleteActuality(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes){
 
         try {
             actualiteService.deleteActualite(id);
+            auditService.enregistrer(authentication, "ACTUALITE", "Suppression d'une actualité", "Actualité #" + id, id);
             redirectAttributes.addFlashAttribute("successMessage", "Ce contenu a été supprimer.");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
