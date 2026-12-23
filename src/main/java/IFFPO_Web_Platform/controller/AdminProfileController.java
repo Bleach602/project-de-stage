@@ -2,6 +2,7 @@ package IFFPO_Web_Platform.controller;
 import IFFPO_Web_Platform.config.CustomUserDetails;
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.service.implementation.AuditService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -14,8 +15,8 @@ import java.util.regex.Pattern;
 @Controller @RequestMapping("/dashboard/profil") @PreAuthorize("hasAuthority('PERM_MODIFIER_PROFIL')")
 public class AdminProfileController {
  private static final Pattern EMAIL=Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
- private final UtilisateurRepository users; private final PasswordEncoder encoder;
- public AdminProfileController(UtilisateurRepository users,PasswordEncoder encoder){this.users=users;this.encoder=encoder;}
+ private final UtilisateurRepository users; private final PasswordEncoder encoder; private final AuditService auditService;
+ public AdminProfileController(UtilisateurRepository users,PasswordEncoder encoder,AuditService auditService){this.users=users;this.encoder=encoder;this.auditService=auditService;}
  @PostMapping public String update(Authentication auth,@RequestParam String nom,@RequestParam String prenom,@RequestParam String email,@RequestParam String telephone,
  @RequestParam(required=false,defaultValue="") String motDePasseActuel,@RequestParam(required=false,defaultValue="") String nouveauMotDePasse,
  @RequestParam(required=false,defaultValue="") String confirmationMotDePasse,RedirectAttributes flash){
@@ -31,6 +32,7 @@ public class AdminProfileController {
    u.setMotDePasse(encoder.encode(nouveauMotDePasse));
   }
   u.setNom(n);u.setPrenom(p);u.setEmail(e);u.setTelephone(t);users.save(u);
+  auditService.enregistrer(auth, "UTILISATEUR", "Modification du profil administrateur", "Profil de " + p + " " + n, u.getId());
   CustomUserDetails updated=new CustomUserDetails(u);
   UsernamePasswordAuthenticationToken token=new UsernamePasswordAuthenticationToken(updated,auth.getCredentials(),updated.getAuthorities());token.setDetails(auth.getDetails());
   SecurityContextHolder.getContext().setAuthentication(token);flash.addFlashAttribute("profileSuccess","Votre profil a été mis à jour.");return "redirect:/admin/dashboard";
