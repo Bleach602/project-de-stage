@@ -16,6 +16,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 
 @Service
@@ -52,6 +53,16 @@ public class B2StorageService implements StorageService {
         client.putObject(PutObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key))
                 .contentType(contentType == null ? "application/octet-stream" : contentType).build(),
                 RequestBody.fromBytes(content));
+        return key;
+    }
+
+    @Override
+    public String store(Path content, String key, String contentType) {
+        if (content == null || !java.nio.file.Files.isRegularFile(content))
+            throw new IllegalArgumentException("Le fichier à stocker est introuvable.");
+        client.putObject(PutObjectRequest.builder().bucket(properties.getBucket()).key(validateKey(key))
+                .contentType(contentType == null ? "application/octet-stream" : contentType).build(),
+                RequestBody.fromFile(content));
         return key;
     }
 
