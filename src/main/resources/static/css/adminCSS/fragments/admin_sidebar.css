@@ -480,3 +480,5 @@
         transition: none !important;
     }
 }
+
+.footer-user-profile{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.footer-user-profile:focus-visible,.user-profile[data-open-profile-modal]:focus-visible{outline:2px solid var(--sb-accent);outline-offset:3px;border-radius:8px}.user-profile[data-open-profile-modal]{cursor:pointer}
