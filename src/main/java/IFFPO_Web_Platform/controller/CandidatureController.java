@@ -13,6 +13,7 @@ import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.service.CandidatureService;
 import IFFPO_Web_Platform.service.DocumentService;
 import IFFPO_Web_Platform.service.PdfGeneratorService;
+import IFFPO_Web_Platform.service.implementation.AuditService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -41,15 +42,17 @@ public class CandidatureController {
     private final FiliereRepository filiereRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final PdfGeneratorService pdfGeneratorService;
+    private final AuditService auditService;
 
     public CandidatureController(CandidatureService candidatureService, SessionRepository sessionRepository,
-                                 SpecialiteRepository specialiteRepository, FiliereRepository filiereRepository, UtilisateurRepository utilisateurRepository, PdfGeneratorService pdfGeneratorService) {
+                                 SpecialiteRepository specialiteRepository, FiliereRepository filiereRepository, UtilisateurRepository utilisateurRepository, PdfGeneratorService pdfGeneratorService, AuditService auditService) {
         this.candidatureService = candidatureService;
         this.sessionRepository = sessionRepository;
         this.specialiteRepository = specialiteRepository;
         this.filiereRepository = filiereRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.pdfGeneratorService = pdfGeneratorService;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -99,10 +102,11 @@ public class CandidatureController {
 
 
     @PostMapping("/{id}/valider")
-    public String valider(@PathVariable Long id, RedirectAttributes redirectAttributes){
+    public String valider(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes){
 
         try {
             String whatsappUrl  =   candidatureService.valider(id);
+            auditService.enregistrer(authentication, "CANDIDATURE", "Validation d'une candidature", "Candidature #" + id, id);
 
             redirectAttributes.addFlashAttribute("succes",
                     "Cette candidature a été validée avec succès.");
@@ -119,12 +123,13 @@ public class CandidatureController {
     }
 
     @PostMapping("/{id}/rejeter")
-    public String rejeter(@PathVariable Long id, @RequestParam String motifRejet,
+    public String rejeter(@PathVariable Long id, @RequestParam String motifRejet, Authentication authentication,
                           RedirectAttributes redirectAttributes){
 
         try {
 
             String whatsappUrl = candidatureService.rejeter(id, motifRejet);
+            auditService.enregistrer(authentication, "CANDIDATURE", "Rejet d'une candidature", "Candidature #" + id, id);
 
             redirectAttributes.addFlashAttribute("succes",
                     "Candidature rejetée.");
