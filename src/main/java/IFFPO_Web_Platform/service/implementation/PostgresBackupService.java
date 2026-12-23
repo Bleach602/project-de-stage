@@ -43,7 +43,7 @@ public class PostgresBackupService {
             ProcessBuilder builder = new ProcessBuilder(
                     "pg_dump", "--format=custom", "--no-owner", "--no-privileges",
                     "--host=" + db.host(), "--port=" + db.port(),
-                    "--username=" + username, "--file=" + dump,
+                    "--username=" + username, "--file=" + dump.toString(),
                     db.database()
             );
             builder.environment().put("PGPASSWORD", password);
