@@ -146,9 +146,10 @@ public class SessionController {
     }
 
     @GetMapping("/close/{id}")
-    public String closeSession(@PathVariable Long id, RedirectAttributes redirectAttributes){
+    public String closeSession(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes){
         try {
             sessionCandidatureService.closeSessionCandidature(id);
+            auditService.enregistrer(authentication, "SESSION", "Fermeture d'une session", "Session #" + id, id);
             redirectAttributes.addFlashAttribute("successMessage", "La session a été fermée avec succès.");
         } catch (Exception e){
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
