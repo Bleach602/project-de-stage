@@ -10,6 +10,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 
 @Service
 public class BackupScheduleService {
@@ -49,7 +50,7 @@ public class BackupScheduleService {
         BackupSchedule schedule = repository.findById(SCHEDULE_ID).orElse(null);
         if (schedule == null || !schedule.isEnabled()) return;
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Africa/Douala"));
         LocalDate today = now.toLocalDate();
         if (now.getHour() != schedule.getExecutionTime().getHour()
                 || now.getMinute() != schedule.getExecutionTime().getMinute()
