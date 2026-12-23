@@ -2,6 +2,8 @@ package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.service.implementation.AuditService;
 import IFFPO_Web_Platform.service.implementation.PostgresBackupService;
+import IFFPO_Web_Platform.service.implementation.BackupScheduleService;
+import java.time.LocalTime;
 import IFFPO_Web_Platform.entity.BackupRecord;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -25,10 +27,12 @@ import java.time.LocalDate;
 public class AdminOperationsController {
     private final AuditService auditService;
     private final PostgresBackupService backupService;
+    private final BackupScheduleService scheduleService;
 
-    public AdminOperationsController(AuditService auditService, PostgresBackupService backupService) {
+    public AdminOperationsController(AuditService auditService, PostgresBackupService backupService, BackupScheduleService scheduleService) {
         this.auditService = auditService;
         this.backupService = backupService;
+        this.scheduleService = scheduleService;
     }
 
     @GetMapping("/audit")
@@ -58,6 +62,7 @@ public class AdminOperationsController {
         model.addAttribute("backupHistory", history);
         model.addAttribute("lastBackupAt", history.isEmpty() ? null : history.get(0).getCreatedAt());
         model.addAttribute("lastBackupName", history.isEmpty() ? null : history.get(0).getFileName());
+        model.addAttribute("backupSchedule", scheduleService.getSchedule());
         return "admin/configuration/index";
     }
 
@@ -71,6 +76,22 @@ public class AdminOperationsController {
         } catch (Exception e) {
             flash.addFlashAttribute("errorMessage",
                     "La sauvegarde a échoué : " + e.getMessage());
+        }
+        return "redirect:/dashboard/parametres";
+    }
+
+    @PostMapping("/parametres/planification")
+    @PreAuthorize("hasAuthority('PERM_GERER_CONFIGURATION')")
+    public String enregistrerPlanification(@RequestParam(defaultValue = "false") boolean enabled,
+                                           @RequestParam String frequency,
+                                           @RequestParam LocalTime executionTime,
+                                           @RequestParam(required = false) Integer dayOfWeek,
+                                           RedirectAttributes flash) {
+        try {
+            scheduleService.save(enabled, frequency, executionTime, dayOfWeek);
+            flash.addFlashAttribute("successMessage", "La planification des sauvegardes a été enregistrée.");
+        } catch (Exception e) {
+            flash.addFlashAttribute("errorMessage", "Impossible d'enregistrer la planification : " + e.getMessage());
         }
         return "redirect:/dashboard/parametres";
     }
