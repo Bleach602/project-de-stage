@@ -1,6 +1,7 @@
 package IFFPO_Web_Platform.storage;
 
 import java.time.Duration;
+import java.nio.file.Path;
 
 /**
  * Contrat unique de stockage des fichiers, indépendant du fournisseur.
@@ -8,6 +9,7 @@ import java.time.Duration;
  */
 public interface StorageService {
     String store(byte[] content, String key, String contentType);
+    String store(Path content, String key, String contentType);
     byte[] read(String key);
     void delete(String key);
     String publicUrl(String key);
