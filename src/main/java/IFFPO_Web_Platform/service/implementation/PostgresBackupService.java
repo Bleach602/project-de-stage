@@ -31,7 +31,6 @@ public class PostgresBackupService {
         this.repository = repository;
     }
 
-    @Transactional
     public BackupRecord createBackup(boolean automatic) {
         Path dump = null;
         Path errorLog = null;
