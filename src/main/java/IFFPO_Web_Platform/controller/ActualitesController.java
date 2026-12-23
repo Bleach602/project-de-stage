@@ -62,7 +62,7 @@ public String afficherActualites(@RequestParam(defaultValue = "0") int pageActua
 
         try {
             actualiteService.createActualite(actualiteDTO);
-            auditService.enregistrer(authentication, "ACTUALITE", "Création d'une actualité", actualiteDTO.getTitre(), null);
+            auditService.enregistrer(authentication, "ACTUALITE", "Publication d'une actualité", actualiteDTO.getTitre(), null);
             redirectAttributes.addFlashAttribute("successMessage",
                     "L'actualité a été créée avec succès.");
         } catch (RuntimeException e) {
