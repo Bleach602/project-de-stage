@@ -12,14 +12,14 @@ import java.util.List;
 public interface AuditEventRepository extends JpaRepository<AuditEvent, Long> {
     @Query("""
         SELECT e FROM AuditEvent e
-        WHERE (:search IS NULL OR :search = ''
+        WHERE (:search = ''
           OR LOWER(e.actorName) LIKE LOWER(CONCAT('%', :search, '%'))
           OR LOWER(e.actorEmail) LIKE LOWER(CONCAT('%', :search, '%'))
           OR LOWER(e.actionLabel) LIKE LOWER(CONCAT('%', :search, '%'))
           OR LOWER(COALESCE(e.targetLabel, '')) LIKE LOWER(CONCAT('%', :search, '%')))
-          AND (:actionType IS NULL OR :actionType = '' OR e.actionType = :actionType)
-          AND (:startAt IS NULL OR e.createdAt >= :startAt)
-          AND (:endAt IS NULL OR e.createdAt <= :endAt)
+          AND (:actionType = '' OR e.actionType = :actionType)
+          AND e.createdAt >= :startAt
+          AND e.createdAt <= :endAt
         ORDER BY e.createdAt DESC
         """)
     List<AuditEvent> search(@Param("search") String search,
