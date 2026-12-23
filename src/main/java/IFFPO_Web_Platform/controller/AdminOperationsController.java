@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.io.IOException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -68,9 +69,10 @@ public class AdminOperationsController {
 
     @PostMapping("/parametres/sauvegardes")
     @PreAuthorize("hasAuthority('PERM_GERER_CONFIGURATION')")
-    public String lancerSauvegarde(RedirectAttributes flash) {
+    public String lancerSauvegarde(Authentication authentication, RedirectAttributes flash) {
         try {
             BackupRecord backup = backupService.createBackup(false);
+            auditService.enregistrer(authentication, "SAUVEGARDE", "Sauvegarde manuelle de la base PostgreSQL", backup.getFileName(), backup.getId());
             flash.addFlashAttribute("successMessage",
                     "Sauvegarde créée et transférée vers B2 : " + backup.getFileName());
         } catch (Exception e) {
