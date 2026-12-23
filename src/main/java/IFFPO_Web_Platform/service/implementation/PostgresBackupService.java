@@ -25,6 +25,7 @@ public class PostgresBackupService {
     @Value("${spring.datasource.url}") private String jdbcUrl;
     @Value("${spring.datasource.username}") private String username;
     @Value("${spring.datasource.password}") private String password;
+    @Value("${storage.provider:B2}") private String storageProvider;
 
     public PostgresBackupService(StorageService storage, BackupRecordRepository repository) {
         this.storage = storage;
@@ -35,6 +36,8 @@ public class PostgresBackupService {
         Path dump = null;
         Path errorLog = null;
         try {
+            if (!"B2".equalsIgnoreCase(storageProvider))
+                throw new IllegalStateException("Les sauvegardes système doivent être envoyées vers B2. Configurez STORAGE_PROVIDER=B2.");
             DatabaseLocation db = parseJdbcUrl(jdbcUrl);
             dump = Files.createTempFile("iffpo-postgres-", ".dump");
             errorLog = Files.createTempFile("iffpo-pg-dump-", ".log");
