@@ -58,16 +58,16 @@ public class PostgresBackupService {
                 throw new IllegalStateException("pg_dump a échoué : " + detail.substring(0, Math.min(detail.length(), 700)));
             }
 
-            byte[] content = Files.readAllBytes(dump);
+            long sizeBytes = Files.size(dump);
             LocalDateTime now = LocalDateTime.now();
             String fileName = "iffpo-postgresql-" + now.format(FILE_DATE) + ".dump";
             String key = "backups/postgresql/" + fileName;
-            storage.store(content, key, "application/octet-stream");
+            storage.store(dump, key, "application/octet-stream");
 
             BackupRecord record = new BackupRecord();
             record.setFileName(fileName);
             record.setStorageKey(key);
-            record.setSizeBytes(content.length);
+            record.setSizeBytes(sizeBytes);
             record.setAutomatic(automatic);
             record.setStatus("SUCCESS");
             record.setCreatedAt(now);
