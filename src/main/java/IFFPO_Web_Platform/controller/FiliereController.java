@@ -4,6 +4,8 @@ import IFFPO_Web_Platform.dto.FiliereDTO;
 import IFFPO_Web_Platform.dto.SpecialiteDTO;
 import IFFPO_Web_Platform.service.FiliereService;
 import IFFPO_Web_Platform.service.SpecialiteService;
+import IFFPO_Web_Platform.service.implementation.AuditService;
+import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,10 +24,12 @@ public class FiliereController {
 
     private final FiliereService filiereService;
     private final SpecialiteService specialiteService;
+    private final AuditService auditService;
 
-    public FiliereController(FiliereService filiereService, SpecialiteService specialiteService) {
+    public FiliereController(FiliereService filiereService, SpecialiteService specialiteService, AuditService auditService) {
         this.filiereService = filiereService;
         this.specialiteService = specialiteService;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -65,7 +69,7 @@ public class FiliereController {
 
     @PostMapping("/creer")
     public String creerFiliere(@Valid @ModelAttribute("filiereDTO") FiliereDTO filiereDTO,
-                               BindingResult bindingResult, Model model,
+                               BindingResult bindingResult, Model model, Authentication authentication,
                                RedirectAttributes redirectAttributes){
 
         if (bindingResult.hasErrors()){
@@ -75,6 +79,7 @@ public class FiliereController {
 
         try {
             filiereService.creerFiliere(filiereDTO);
+            auditService.enregistrer(authentication, "STRUCTURE", "Création d'une filière", filiereDTO.getNom(), null);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Filière créée avec succès !");
         } catch (RuntimeException e){
