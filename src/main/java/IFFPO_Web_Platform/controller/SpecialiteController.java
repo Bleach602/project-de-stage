@@ -4,6 +4,8 @@ import IFFPO_Web_Platform.dto.FiliereDTO;
 import IFFPO_Web_Platform.dto.SpecialiteDTO;
 import IFFPO_Web_Platform.service.FiliereService;
 import IFFPO_Web_Platform.service.SpecialiteService;
+import IFFPO_Web_Platform.service.implementation.AuditService;
+import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,10 +24,12 @@ public class SpecialiteController {
 
     private final SpecialiteService specialiteService;
     private final FiliereService filiereService;
+    private final AuditService auditService;
 
-    public SpecialiteController(SpecialiteService specialiteService, FiliereService filiereService) {
+    public SpecialiteController(SpecialiteService specialiteService, FiliereService filiereService, AuditService auditService) {
         this.specialiteService = specialiteService;
         this.filiereService = filiereService;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -66,7 +70,7 @@ public class SpecialiteController {
     @PostMapping("/creer")
     public String createSpecialite(@PathVariable("filiereId") Long filiereId,
                                    @Valid @ModelAttribute("specialiteDTO") SpecialiteDTO specialiteDTO,
-                                   BindingResult bindingResult, Model model,
+                                   BindingResult bindingResult, Model model, Authentication authentication,
                                    RedirectAttributes redirectAttributes){
 
         if (bindingResult.hasErrors()) {
@@ -79,6 +83,7 @@ public class SpecialiteController {
 
         try {
             specialiteService.creerSpecialite(filiereId, specialiteDTO);
+            auditService.enregistrer(authentication, "STRUCTURE", "Création d'une spécialité", specialiteDTO.getNom(), null);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Spécialité ajoutée avec succès !");
 
