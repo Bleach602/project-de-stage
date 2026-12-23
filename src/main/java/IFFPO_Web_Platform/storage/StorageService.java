@@ -14,4 +14,8 @@ public interface StorageService {
     void delete(String key);
     String publicUrl(String key);
     String presignedUrl(String key, Duration validity);
+
+    default String presignedUrl(String key, Duration validity, String responseContentDisposition) {
+        return presignedUrl(key, validity);
+    }
 }

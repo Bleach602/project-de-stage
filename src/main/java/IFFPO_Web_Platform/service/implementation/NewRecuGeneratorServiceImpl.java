@@ -11,6 +11,7 @@ import IFFPO_Web_Platform.repository.RecuRepository;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.storage.StorageProperties;
+import IFFPO_Web_Platform.storage.LocalStorageAccess;
 import IFFPO_Web_Platform.service.RecuGeneratorService;
 
 import com.lowagie.text.*;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,6 +54,7 @@ public class NewRecuGeneratorServiceImpl
 
     private final StorageService storageService;
     private final StorageProperties storageProperties;
+    private final LocalStorageAccess localStorageAccess;
 
 
     // ============================================================
@@ -1265,6 +1268,15 @@ document.setCandidature(
     }
 
 
+
+    private byte[] readStored(Document document) {
+        String provider = document.getStorageProvider() == null || document.getStorageProvider().isBlank()
+                ? storageProperties.getProvider() : document.getStorageProvider();
+        return "LOCAL".equalsIgnoreCase(provider)
+                ? localStorageAccess.read(document.getStorageKey())
+                : storageService.read(document.getStorageKey());
+    }
+
     // ============================================================
     // NUMERO RECU
     // ============================================================
@@ -1304,18 +1316,21 @@ document.setCandidature(
     // ============================================================
 
     @Override
-    public Recu GetById(
-            Long id
-    ) {
+    @Transactional
+    public Recu GetById(Long id, String email) {
+        Recu recu = recuRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reçu introuvable."));
+        verifierProprietaire(recu, email);
+        return recu;
+    }
 
-        return recuRepository
-                .findById(id)
-                .orElseThrow(
-                        () ->
-                                new RuntimeException(
-                                        "Reçu introuvable."
-                                )
-                );
+    private void verifierProprietaire(Recu recu, String email) {
+        if (recu.getPaiement() == null || recu.getPaiement().getCandidature() == null
+                || recu.getPaiement().getCandidature().getUtilisateur() == null
+                || !recu.getPaiement().getCandidature().getUtilisateur().getEmail().equalsIgnoreCase(email)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Vous ne pouvez pas accéder à ce reçu.");
+        }
     }
 
 
@@ -1384,7 +1399,7 @@ document.setCandidature(
         try {
 
             byte[] contenu =
-                    storageService.read(document.getStorageKey());
+                    readStored(document);
 
 
             recu.setNbreTelechargements(
@@ -1418,14 +1433,37 @@ document.setCandidature(
     }
 
 
+    @Override
+    @Transactional
+    public String urlPresigneeRecuParId(Long id, String email) {
+        Recu recu = recuRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reçu introuvable."));
+        verifierProprietaire(recu, email);
+        Document document = recu.getDocument();
+        if (document == null || document.getStorageKey() == null || document.getStorageKey().isBlank()) {
+            throw new RuntimeException("Le reçu ne possède pas de document téléchargeable.");
+        }
+        String provider = document.getStorageProvider() == null || document.getStorageProvider().isBlank()
+                ? storageProperties.getProvider() : document.getStorageProvider();
+        if (!"B2".equalsIgnoreCase(provider)) return null;
+
+        recu.setNbreTelechargements(recu.getNbreTelechargements() + 1);
+        recuRepository.save(recu);
+        String filename = document.getNomFichier() == null ? "recu.pdf"
+                : document.getNomFichier().replaceAll("[\\r\\n\\\"\\\\]", "_");
+        return storageService.presignedUrl(document.getStorageKey(), Duration.ofMinutes(5),
+                "attachment; filename=\"" + filename + "\"");
+    }
+
     // ============================================================
     // TELECHARGEMENT PAR ID
     // ============================================================
 
 
+    @Override
     @Transactional
     public byte[] telechargerRecuParId(
-            Long id
+            Long id, String email
     ) {
 
         Recu recu =
@@ -1438,6 +1476,8 @@ document.setCandidature(
                                         )
                         );
 
+
+        verifierProprietaire(recu, email);
 
         Document document =
                 recu.getDocument();
@@ -1472,7 +1512,7 @@ document.setCandidature(
 
 
             byte[] contenu =
-                    storageService.read(document.getStorageKey());
+                    readStored(document);
 
 
             recu.setNbreTelechargements(

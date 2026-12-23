@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.storage;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -11,7 +11,7 @@ import java.time.Duration;
 import java.util.UUID;
 
 @Service
-@ConditionalOnProperty(prefix = "storage", name = "provider", havingValue = "LOCAL", matchIfMissing = true)
+@ConditionalOnExpression("'${storage.provider:}'.equalsIgnoreCase('LOCAL')")
 public class LocalStorageService implements StorageService {
     private final Path root;
 

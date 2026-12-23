@@ -15,6 +15,7 @@ import IFFPO_Web_Platform.entity.enums.MobileMoneyOperator;
 import IFFPO_Web_Platform.entity.enums.ModePaiement;
 import IFFPO_Web_Platform.entity.enums.PaymentStatus;
 import IFFPO_Web_Platform.entity.enums.StatutCandidature;
+import IFFPO_Web_Platform.entity.enums.TypeNotification;
 import IFFPO_Web_Platform.repository.*;
 import IFFPO_Web_Platform.service.NotificationService;
 import IFFPO_Web_Platform.service.RecuGeneratorService;
@@ -44,6 +45,7 @@ public class PaiementServiceImpl implements  PaiementService{
     private final RecuGeneratorService recuGeneratorService;
 
     @Override
+    @Transactional
     public Paiement initiatePayment(PaymentRequest request, Authentication authentication) {
         /*
          * 1) Création de l'entité Payment
@@ -150,11 +152,15 @@ public class PaiementServiceImpl implements  PaiementService{
              */
         }
         repository.save(payment);
+        notificationService.creerPourUtilisateur(email, "Paiement initié",
+                "Votre demande de paiement est en cours de traitement.",
+                TypeNotification.INFO, "fa-clock", "/candidat/dashboard");
 
         return payment;
     }
 
     @Override
+    @Transactional
     public Paiement updatePaymentStatus(String reference) {
         System.out.println("========== VERIFICATION DU STATUT ==========");
 
@@ -163,6 +169,8 @@ public class PaiementServiceImpl implements  PaiementService{
                 .findByReference(reference)
                 .orElseThrow(() ->
                         new RuntimeException("Paiement introuvable."));
+
+        PaymentStatus ancienStatut = payment.getStatus();
 
         // Référence CamPay
         String campayReference = payment.getExternalReference();
@@ -209,6 +217,7 @@ public class PaiementServiceImpl implements  PaiementService{
         }
 
         repository.save(payment);
+        notifierChangementStatut(payment, ancienStatut);
 
         System.out.println("Nouveau statut : " + payment.getStatus());
 
@@ -216,6 +225,7 @@ public class PaiementServiceImpl implements  PaiementService{
     }
 
     @Override
+    @Transactional
     public void processWebhook(WebhookRequest request) {
 
         System.out.println("========== WEBHOOK CAM PAY ==========");
@@ -227,20 +237,17 @@ public class PaiementServiceImpl implements  PaiementService{
                 .orElseThrow(() ->
                         new RuntimeException("Paiement introuvable."));
 
+        PaymentStatus ancienStatut = payment.getStatus();
+
         // Conversion du statut CamPay -> Statut interne
         switch (request.getStatus()) {
 
             case "SUCCESSFUL":
                 payment.setStatus(PaymentStatus.SUCCESS);
-
-
-//                if (payment.getRecu() == null) {
-//
-//                    Recu recu = recuGeneratorService.genererRecu(payment);
-//
-//                    payment.setRecu(recu);
-//
-//                }
+                if (payment.getRecu() == null) {
+                    Recu recu = recuGeneratorService.genererRecu(payment);
+                    payment.setRecu(recu);
+                }
                 break;
 
             case "FAILED":
@@ -256,7 +263,7 @@ public class PaiementServiceImpl implements  PaiementService{
         }
 
         repository.save(payment);
-
+        notifierChangementStatut(payment, ancienStatut);
 
         System.out.println("Paiement mis à jour : " + payment.getStatus());
     }
@@ -272,6 +279,25 @@ public class PaiementServiceImpl implements  PaiementService{
         return payment.getStatus();
     }
 
+
+
+    private void notifierChangementStatut(Paiement paiement, PaymentStatus ancienStatut) {
+        if (ancienStatut == paiement.getStatus()) return;
+        String email = paiement.getCandidature().getUtilisateur().getEmail();
+        switch (paiement.getStatus()) {
+            case SUCCESS -> notificationService.creerPourUtilisateur(email, "Paiement validé",
+                    "Votre paiement de " + paiement.getMontant() + " FCFA a été validé. Votre reçu est disponible.",
+                    TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
+            case FAILED -> notificationService.creerPourUtilisateur(email, "Paiement échoué",
+                    "Votre paiement n'a pas pu être validé. Vous pouvez réessayer depuis votre tableau de bord.",
+                    TypeNotification.ERROR, "fa-times-circle", "/candidat/dashboard");
+            case EXPIRED -> notificationService.creerPourUtilisateur(email, "Paiement expiré",
+                    "Votre demande de paiement a expiré.", TypeNotification.WARNING, "fa-hourglass-end", "/candidat/dashboard");
+            case CANCELLED -> notificationService.creerPourUtilisateur(email, "Paiement annulé",
+                    "Votre paiement a été annulé.", TypeNotification.WARNING, "fa-ban", "/candidat/dashboard");
+            default -> { }
+        }
+    }
 
 
     @Override

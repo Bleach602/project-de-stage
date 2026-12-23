@@ -7,6 +7,7 @@ import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
 import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.storage.StorageProperties;
+import IFFPO_Web_Platform.storage.LocalStorageAccess;
 import IFFPO_Web_Platform.service.PdfGeneratorService;
 
 import com.lowagie.text.*;
@@ -24,6 +25,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.Duration;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
@@ -35,6 +37,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
     private final StorageService storageService;
     private final StorageProperties storageProperties;
     private final FicheInscriptionRepository ficheRepository;
+    private final LocalStorageAccess localStorageAccess;
 
     // ============================================================
     // PALETTE GRAPHIQUE
@@ -598,7 +601,18 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
         }
 
         try {
-            byte[] contenu = storageService.read(pdfEntity.getStorageKey());
+            String provider = pdfEntity.getStorageProvider() == null || pdfEntity.getStorageProvider().isBlank()
+                    ? storageProperties.getProvider() : pdfEntity.getStorageProvider();
+            if ("B2".equalsIgnoreCase(provider)) {
+                response.sendRedirect(storageService.presignedUrl(
+                        pdfEntity.getStorageKey(), Duration.ofMinutes(5),
+                        "attachment; filename=\"FICHE_INSCRIPTION.pdf\""));
+                return;
+            }
+
+            byte[] contenu = "LOCAL".equalsIgnoreCase(provider)
+                    ? localStorageAccess.read(pdfEntity.getStorageKey())
+                    : storageService.read(pdfEntity.getStorageKey());
 
             if (contenu == null || contenu.length == 0) {
                 throw new IOException("Le PDF est vide.");

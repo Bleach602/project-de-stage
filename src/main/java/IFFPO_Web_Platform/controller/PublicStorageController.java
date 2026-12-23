@@ -2,6 +2,8 @@ package IFFPO_Web_Platform.controller;
 
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.repository.DocumentRepository;
+import IFFPO_Web_Platform.storage.StorageProperties;
+import IFFPO_Web_Platform.storage.LocalStorageAccess;
 import IFFPO_Web_Platform.storage.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
@@ -11,8 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import java.time.Duration;
 
 @RestController
@@ -21,6 +23,8 @@ import java.time.Duration;
 public class PublicStorageController {
     private final DocumentRepository documentRepository;
     private final StorageService storageService;
+    private final StorageProperties storageProperties;
+    private final LocalStorageAccess localStorageAccess;
 
     @GetMapping("/public/**")
     public ResponseEntity<byte[]> afficherImagePublique(HttpServletRequest request) {
@@ -37,16 +41,31 @@ public class PublicStorageController {
             return ResponseEntity.notFound().build();
         }
 
-        byte[] bytes = storageService.read(key);
         MediaType mediaType = document.getContentType() == null
                 ? MediaType.APPLICATION_OCTET_STREAM
                 : MediaType.parseMediaType(document.getContentType());
         if (!MediaType.IMAGE_PNG.equals(mediaType) && !MediaType.IMAGE_JPEG.equals(mediaType)) {
             return ResponseEntity.notFound().build();
         }
+
+        // Les fichiers publics B2 sont servis directement par le CDN/endpoint B2 :
+        // le serveur Spring ne retransfère pas les octets et ne consomme pas son egress.
+        String provider = document.getStorageProvider() == null
+                ? storageProperties.getProvider() : document.getStorageProvider();
+        if ("B2".equalsIgnoreCase(provider)) {
+            return ResponseEntity.status(302)
+                    .location(URI.create(storageService.publicUrl(key)))
+                    .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                    .build();
+        }
+
+        byte[] bytes = "LOCAL".equalsIgnoreCase(provider)
+                ? localStorageAccess.read(key)
+                : storageService.read(key);
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .header("X-Content-Type-Options", "nosniff")
                 .body(bytes);
     }

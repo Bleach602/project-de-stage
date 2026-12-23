@@ -80,13 +80,16 @@ public class CandidaturesController {
 
             @RequestParam MultipartFile fichier,
 
+            Authentication authentication,
+
             RedirectAttributes redirectAttributes) {
 
         try {
 
             documentService.remplacerDocument(
                     documentId,
-                    fichier);
+                    fichier,
+                    authentication.getName());
 
             redirectAttributes.addFlashAttribute(
                     "successMessage",
@@ -107,9 +110,10 @@ public class CandidaturesController {
 
     @GetMapping("/document/{id}/voir")
     public ResponseEntity<Resource> voirDocument(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        return documentService.voirDocument(id);
+        return documentService.voirDocumentCandidat(id, authentication.getName());
 
     }
 }

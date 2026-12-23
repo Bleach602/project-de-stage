@@ -1,29 +1,28 @@
 package IFFPO_Web_Platform.controller;
 
-import IFFPO_Web_Platform.service.AdminNotificationService;
+import IFFPO_Web_Platform.service.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.ui.Model;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.security.core.Authentication;
 
 @ControllerAdvice
 @RequiredArgsConstructor
 public class GlobalModelAdvice {
+    private final NotificationService notificationService;
 
-    private final AdminNotificationService adminNotificationService;
-
-    @ModelAttribute("notificationsCount")
-    public long notificationsCount(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return 0L;
+    @ModelAttribute
+    public void notificationCounts(Authentication authentication, Model model, HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        if (!uri.startsWith("/dashboard") && !uri.startsWith("/candidat/dashboard")) return;
+        long count = 0L;
+        if (authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal())) {
+            count = notificationService.countNouvelles(authentication.getName());
         }
-
-        boolean peutGererCandidatures = authentication.getAuthorities().stream()
-                .anyMatch(authority ->
-                        "PERM_GESTION_CANDIDATURE".equals(authority.getAuthority()));
-
-        return peutGererCandidatures
-                ? adminNotificationService.countNouvelles()
-                : 0L;
+        model.addAttribute("notificationsCount", count);
+        model.addAttribute("nombreNotifications", count);
     }
 }

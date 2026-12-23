@@ -23,6 +23,10 @@
 
             </span>
 
+            <form th:action="@{/notifications/read-all}" method="post"
+                  th:if="${nombreNotifications > 0}">
+                <button type="submit" class="btn-mark-all-read">Tout marquer comme lu</button>
+            </form>
 
         </div>
 
@@ -81,12 +85,21 @@
 
 
                     <div class="notification-date">
-
                         <i class="far fa-calendar-alt"></i>
-                            Date
-                        <span th:text="${#temporals.format(notification.date,'dd/MM/yyyy')}">
-                        </span>
+                        Date
+                        <span th:text="${#temporals.format(notification.date,'dd/MM/yyyy')}"></span>
+                    </div>
 
+                    <div class="notification-actions">
+                        <a th:if="${notification.lien != null}" th:href="${notification.lien}"
+                           class="notification-open">Consulter</a>
+                        <form th:if="${notification.nouvelle}"
+                              th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post">
+                            <button type="submit">Marquer comme lue</button>
+                        </form>
+                        <form th:action="@{/notifications/{id}/delete(id=${notification.id})}" method="post">
+                            <button type="submit" class="notification-delete">Supprimer</button>
+                        </form>
                     </div>
 
 
