@@ -3,6 +3,8 @@ package IFFPO_Web_Platform.controller;
 import IFFPO_Web_Platform.dto.SessionCandidatureDTO;
 import IFFPO_Web_Platform.service.FiliereService;
 import IFFPO_Web_Platform.service.SessionCandidatureService;
+import IFFPO_Web_Platform.service.implementation.AuditService;
+import org.springframework.security.core.Authentication;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,10 +23,12 @@ public class SessionController {
 
     private final SessionCandidatureService sessionCandidatureService;
     private final FiliereService filiereService;
+    private final AuditService auditService;
 
-    public SessionController(SessionCandidatureService sessionCandidatureService, FiliereService filiereService) {
+    public SessionController(SessionCandidatureService sessionCandidatureService, FiliereService filiereService, AuditService auditService) {
         this.sessionCandidatureService = sessionCandidatureService;
         this.filiereService = filiereService;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -66,6 +70,7 @@ public class SessionController {
 
         try {
             sessionCandidatureService.createSessionCandidature(dto);
+            auditService.enregistrer(authentication, "SESSION", "Création d'une session", dto.getAnneeAcademique(), null);
             redirectAttributes.addFlashAttribute("successMessage", "Une nouvelle session a été ajoutée.");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
@@ -133,8 +138,9 @@ public class SessionController {
     }
 
     @GetMapping("/open/{id}")
-    public String openSession(@PathVariable Long id){
+    public String openSession(@PathVariable Long id, Authentication authentication){
         sessionCandidatureService.openSessionCandidature(id);
+        auditService.enregistrer(authentication, "SESSION", "Ouverture d'une session", "Session #" + id, id);
         return "redirect:/dashboard/sessions";
     }
 
