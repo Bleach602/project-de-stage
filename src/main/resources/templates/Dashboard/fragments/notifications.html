@@ -3,9 +3,12 @@
         <div class="notification-header">
             <h4><i class="fas fa-bell"></i> Notifications</h4>
             <span class="notification-counter" id="candidateNotificationCount"
-                  th:if="${nombreNotifications > 0}" th:text="${nombreNotifications}"></span>
+                  th:text="${nombreNotifications}">0</span>
             <button type="button" class="btn-mark-all-read" id="candidateReadAll"
-                    th:if="${nombreNotifications > 0}">Tout marquer comme lu</button>
+                    th:disabled="${nombreNotifications == 0}">
+                <i class="fas fa-check-double"></i>
+                <span>Tout marquer comme lu</span>
+            </button>
         </div>
         <div class="timeline" id="candidateNotificationList">
             <div class="timeline-item" th:each="notification : ${notifications}"
@@ -34,7 +37,12 @@
             </div>
             <p th:if="${#lists.isEmpty(notifications)}">Aucune notification pour le moment.</p>
         </div>
-        <div id="candidateNotificationsSentinel" th:attr="data-next=${notificationsNextPage}" aria-live="polite"></div>
+        <div id="candidateNotificationsSentinel" class="notifications-pagination"
+             th:attr="data-next=${notificationsNextPage}" aria-live="polite">
+            <span class="notifications-loading" hidden><i class="fas fa-spinner fa-spin"></i> Chargement des notifications…</span>
+            <span class="notifications-end" hidden>Toutes les notifications ont été chargées.</span>
+            <button type="button" class="notifications-retry" hidden>Réessayer</button>
+        </div>
     </div>
     <script th:inline="javascript">
     (() => {
@@ -46,7 +54,13 @@
         const csrf=/*[[${_csrf.token}]]*/'';
         const csrfHeader=/*[[${_csrf.headerName}]]*/'X-CSRF-TOKEN';
         const countEl=document.getElementById('candidateNotificationCount');
-        function updateCount(delta){if(!countEl)return;const n=Math.max(0,Number(countEl.textContent||0)+delta);countEl.textContent=n;countEl.hidden=n===0;}
+        function updateCount(delta){
+            if(!countEl)return;
+            const n=Math.max(0,Number(countEl.textContent||0)+delta);
+            countEl.textContent=n;
+            const readAll=document.getElementById('candidateReadAll');
+            if(readAll)readAll.disabled=n===0;
+        }
         function add(n){
             const item=document.createElement('div');item.className='timeline-item';item.dataset.notificationId=n.id;
             const point=document.createElement('div');point.className='timeline-point '+String(n.type||'info').toLowerCase();
@@ -78,15 +92,36 @@
             try{const r=await fetch('/notifications/read-all',{method:'POST',headers:{[csrfHeader]:csrf,'X-Requested-With':'XMLHttpRequest'}});
                 if(!r.ok)throw Error();list.querySelectorAll('.notification-box.new').forEach(x=>x.classList.remove('new'));
                 list.querySelectorAll('.new-badge,[data-notification-action="read"]').forEach(x=>x.remove());
-                if(countEl){countEl.textContent='0';countEl.hidden=true;}b.remove();
+                if(countEl)countEl.textContent='0';
+                b.disabled=true;
+                const label=b.querySelector('span');if(label)label.textContent='Toutes les notifications sont lues';
             }catch(err){b.disabled=false;}
         });
-        if('IntersectionObserver'in window&&next>=0){const observer=new IntersectionObserver(async entries=>{
-            if(!entries[0].isIntersecting||busy||next<0)return;busy=true;sentinel.textContent='Chargement…';
-            try{const r=await fetch('/notifications/page?page='+next,{headers:{Accept:'application/json'}});if(!r.ok)throw Error();
-                const page=await r.json();page.content.forEach(add);next=page.last?-1:next+1;sentinel.textContent='';if(next<0)observer.disconnect();
-            }catch(err){sentinel.textContent='Impossible de charger la suite des notifications.';}finally{busy=false;}
-        },{rootMargin:'180px'});observer.observe(sentinel);}
+        const loading=sentinel.querySelector('.notifications-loading');
+        const end=sentinel.querySelector('.notifications-end');
+        const retry=sentinel.querySelector('.notifications-retry');
+        let observer=null;
+        async function loadNextPage(){
+            if(busy||next<0)return;
+            busy=true;if(loading)loading.hidden=false;if(retry)retry.hidden=true;
+            try{
+                const r=await fetch('/notifications/page?page='+next,{headers:{Accept:'application/json'}});
+                if(!r.ok)throw Error('Chargement impossible');
+                const page=await r.json();
+                page.content.forEach(add);
+                next=page.last?-1:next+1;
+                if(next<0){if(end)end.hidden=false;if(observer)observer.disconnect();}
+            }catch(err){if(retry)retry.hidden=false;}
+            finally{busy=false;if(loading)loading.hidden=true;}
+        }
+        if('IntersectionObserver'in window&&next>=0){
+            observer=new IntersectionObserver(entries=>{
+                if(entries[0].isIntersecting)loadNextPage();
+            },{rootMargin:'220px'});
+            observer.observe(sentinel);
+        }
+        retry?.addEventListener('click',loadNextPage);
+        if(next<0&&end)end.hidden=false;
     })();
     </script>
 </div>

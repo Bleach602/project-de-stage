@@ -3426,3 +3426,151 @@ tr.doc-row-corriger:hover {
     object-fit: contain;
     border-radius: 8px;
 }
+
+
+/* ============================================================
+   NOTIFICATIONS CANDIDAT — actions et pagination
+   ============================================================ */
+#notificationsTab .notification-card {
+    padding: clamp(1rem, 2.5vw, 1.75rem);
+}
+#notificationsTab .notification-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+#notificationsTab .notification-header h4 {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 1.2rem;
+}
+#notificationsTab .notification-counter {
+    width: auto;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    line-height: 1;
+}
+#notificationsTab .btn-mark-all-read {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 40px;
+    padding: 0.65rem 1rem;
+    border: 1px solid rgba(0, 150, 220, 0.25);
+    border-radius: 10px;
+    background: #eaf7fd;
+    color: #006b9f;
+    font: 600 0.82rem/1.2 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+#notificationsTab .btn-mark-all-read:hover:not(:disabled) {
+    background: #d7f0fc;
+    border-color: #0096dc;
+    transform: translateY(-1px);
+}
+#notificationsTab .btn-mark-all-read:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+#notificationsTab .timeline {
+    margin-left: 0;
+}
+#notificationsTab .timeline-item {
+    gap: 1rem;
+    align-items: flex-start;
+}
+#notificationsTab .notification-box {
+    min-width: 0;
+}
+#notificationsTab .notification-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1rem;
+}
+#notificationsTab .notification-actions a,
+#notificationsTab .notification-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: 600 0.78rem/1.2 'Inter', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+#notificationsTab .notification-actions .notification-open {
+    background: #eaf7fd;
+    border-color: #c5eafa;
+    color: #006b9f;
+}
+#notificationsTab .notification-actions .notification-open:hover {
+    background: #d7f0fc;
+    border-color: #0096dc;
+}
+#notificationsTab .notification-actions button[data-notification-action="read"] {
+    background: #fff8e5;
+    border-color: #f2dfaa;
+    color: #8a6500;
+}
+#notificationsTab .notification-actions button[data-notification-action="read"]:hover {
+    background: #fff0c2;
+}
+#notificationsTab .notification-actions .notification-delete {
+    background: #fff1f1;
+    border-color: #f4cccc;
+    color: #b42318;
+}
+#notificationsTab .notification-actions .notification-delete:hover {
+    background: #ffe0e0;
+    border-color: #e9a5a5;
+}
+#notificationsTab .notification-actions button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+#notificationsTab .notifications-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2rem;
+    margin-top: 1.25rem;
+    color: #64748b;
+    font-size: .82rem;
+}
+#notificationsTab .notifications-loading,
+#notificationsTab .notifications-end {
+    padding: .5rem;
+}
+#notificationsTab .notifications-retry {
+    padding: .45rem .85rem;
+    border: 1px solid #c5eafa;
+    border-radius: 8px;
+    background: #eaf7fd;
+    color: #006b9f;
+    font-weight: 600;
+    cursor: pointer;
+}
+@media (max-width: 600px) {
+    #notificationsTab .timeline-item { gap: .65rem; }
+    #notificationsTab .timeline-point { width: 36px; min-width: 36px; height: 36px; }
+    #notificationsTab .notification-box { padding: .9rem; }
+    #notificationsTab .notification-title { gap: .5rem; align-items: flex-start; }
+    #notificationsTab .notification-actions { gap: .55rem; }
+    #notificationsTab .notification-actions a,
+    #notificationsTab .notification-actions button { flex: 1 1 auto; }
+    #notificationsTab .btn-mark-all-read { width: 100%; }
+}
