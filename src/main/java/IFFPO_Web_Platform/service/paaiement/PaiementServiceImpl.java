@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 
 @Service
@@ -34,6 +35,16 @@ public class PaiementServiceImpl implements  PaiementService{
 
     private static final Logger logger =
             LoggerFactory.getLogger(PaiementService.class);
+
+    @Value("${app.payment.enabled:false}")
+    private boolean paymentEnabled;
+
+    private void verifierPaiementActive() {
+        if (!paymentEnabled) {
+            throw new IllegalStateException(
+                    "Le paiement en ligne est temporairement désactivé. Veuillez vous présenter à l'institut.");
+        }
+    }
     private final PaiementRepository repository;
     private final UtilisateurRepository utilisateurRepository;
     private final CampayClient campayClient;
@@ -47,6 +58,7 @@ public class PaiementServiceImpl implements  PaiementService{
     @Override
     @Transactional
     public Paiement initiatePayment(PaymentRequest request, Authentication authentication) {
+        verifierPaiementActive();
         /*
          * 1) Création de l'entité Payment
          */
@@ -162,6 +174,7 @@ public class PaiementServiceImpl implements  PaiementService{
     @Override
     @Transactional
     public Paiement updatePaymentStatus(String reference) {
+        verifierPaiementActive();
         System.out.println("========== VERIFICATION DU STATUT ==========");
 
         // Recherche par référence interne
@@ -227,6 +240,7 @@ public class PaiementServiceImpl implements  PaiementService{
     @Override
     @Transactional
     public void processWebhook(WebhookRequest request) {
+        verifierPaiementActive();
 
         System.out.println("========== WEBHOOK CAM PAY ==========");
         System.out.println(request);
@@ -270,6 +284,7 @@ public class PaiementServiceImpl implements  PaiementService{
 
     @Override
     public PaymentStatus getPaymentStatus(String reference) {
+        verifierPaiementActive();
         updatePaymentStatus(reference);
         Paiement payment = repository
                 .findByReference(reference)
@@ -313,6 +328,7 @@ public class PaiementServiceImpl implements  PaiementService{
     @Override
     @Transactional
     public Paiement getDernierPaiement(String email) {
+        verifierPaiementActive();
 
         /*
          * Recherche de l'utilisateur.

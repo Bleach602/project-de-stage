@@ -1,13 +1,10 @@
 package IFFPO_Web_Platform.controller.Candidat;
 
-import IFFPO_Web_Platform.client.CampayClient;
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.dto.NotificationDTO;
-import IFFPO_Web_Platform.dto.paiement.PaymentRequest;
 import IFFPO_Web_Platform.entity.Recu;
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.service.*;
-import IFFPO_Web_Platform.service.paaiement.PaiementService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -34,9 +31,7 @@ import java.security.Principal;
 @Controller
 public class DashboardController {
 
-    private final PaiementService paymentService;
     private final RecuGeneratorService recuGeneratorService;
-    private final CampayClient campayClient;
     private final CandidatService candidatService;
     private final AuthService authService;
     private final SessionCandidatureService sessionCandidatureService;
@@ -91,9 +86,6 @@ public class DashboardController {
                         .ifPresent(c -> model.addAttribute("candidature", c));
 
 
-        model.addAttribute("paiement", paymentService.getDernierPaiement(authentication.getName()));
-
-        model.addAttribute("payment", new PaymentRequest());
 
         return "Dashboard/Candidat";
         }

@@ -111,8 +111,8 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setDateValidation(LocalDate.now());
         candidatureRepository.save(candidature);
         notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
-                "Candidature validée", "Votre candidature en " + candidature.getSpecialite().getNom()
-                        + " a été validée. Vous pouvez maintenant effectuer le paiement.",
+                "Candidature validée",
+                "Votre candidature a été validée. Nous vous invitons à vous présenter à l'institut afin de procéder au règlement de vos frais d'inscription et de finaliser votre inscription administrative.",
                 TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
 
         // Retourner l'URL WhatsApp
@@ -438,16 +438,8 @@ public class CandidatureServiceImpl implements CandidatureService {
         if (candidature.getStatutCandidature() == StatutCandidature.VALIDER) {
             return String.format(
                     "Bonjour %s %s,\n\n" +
-                            "Email : %s\n\n" +
-                            "Sujet :  VALIDATION DE VOTRE CANDIDATURE\n\n" +
-                            "Message :\n" +
-                            "Excellente nouvelle ! Votre candidature pour la Spécialité « %s » " +
-                            "a été validée par l'administration.\n\n" +
-                            " Prochaine étape : connectez-vous à votre tableau de bord " +
-                            "pour effectuer le paiement des frais d'inscription.\n\n" +
-                            "Merci de votre confiance.",
-
-                    prenom, nom, email, specialite
+                            "Votre candidature a été validée. Nous vous invitons à vous présenter à l'institut afin de procéder au règlement de vos frais d'inscription et de finaliser votre inscription administrative.",
+                    prenom, nom
             );
         }
 

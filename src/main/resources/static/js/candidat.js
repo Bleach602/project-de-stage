@@ -201,9 +201,6 @@
         candidater:
             document.getElementById("candidaterTab"),
 
-        paiement:
-            document.getElementById("paiementTab"),
-
         documents:
             document.getElementById("documentsTab"),
 
@@ -230,9 +227,6 @@
 
         candidater:
             "Candidater",
-
-        paiement:
-            "Paiement",
 
         documents:
             "Mes documents",
