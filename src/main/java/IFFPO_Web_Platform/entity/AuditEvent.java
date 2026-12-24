@@ -26,7 +26,7 @@ public class AuditEvent {
     @Column(name = "action_label", nullable = false, length = 180)
     private String actionLabel;
 
-    @Column(name = "target_label", length = 255)
+    @Column(name = "target_label", length = 500)
     private String targetLabel;
 
     @Column(name = "target_id", length = 80)

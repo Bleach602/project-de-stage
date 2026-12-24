@@ -78,8 +78,9 @@ public class FiliereController {
         }
 
         try {
-            filiereService.creerFiliere(filiereDTO);
-            auditService.enregistrer(authentication, "STRUCTURE", "Création d'une filière", filiereDTO.getNom(), null);
+            FiliereDTO filiereCreee = filiereService.creerFiliere(filiereDTO);
+            auditService.enregistrer(authentication, "STRUCTURE", "Création d'une filière",
+                    filiereCreee.getNom(), filiereCreee.getId());
             redirectAttributes.addFlashAttribute("successMessage",
                     "Filière créée avec succès !");
         } catch (RuntimeException e){
