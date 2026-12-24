@@ -285,9 +285,19 @@ public class PaiementServiceImpl implements  PaiementService{
         if (ancienStatut == paiement.getStatus()) return;
         String email = paiement.getCandidature().getUtilisateur().getEmail();
         switch (paiement.getStatus()) {
-            case SUCCESS -> notificationService.creerPourUtilisateur(email, "Paiement validé",
-                    "Votre paiement de " + paiement.getMontant() + " FCFA a été validé. Votre reçu est disponible.",
-                    TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
+            case SUCCESS -> {
+                notificationService.creerPourUtilisateur(email, "Paiement validé",
+                        "Votre paiement de " + paiement.getMontant() + " FCFA a été validé. Votre reçu est disponible.",
+                        TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
+                Utilisateur candidat = paiement.getCandidature().getUtilisateur();
+                notificationService.notifierPermission("PERM_GESTION_CANDIDATURE",
+                        "Paiement reçu",
+                        "Le paiement de " + paiement.getMontant() + " FCFA de "
+                                + candidat.getPrenom() + " " + candidat.getNom()
+                                + " pour sa candidature a été confirmé.",
+                        TypeNotification.SUCCESS, "bx-check-circle",
+                        "/dashboard/candidatures/" + paiement.getCandidature().getId());
+            }
             case FAILED -> notificationService.creerPourUtilisateur(email, "Paiement échoué",
                     "Votre paiement n'a pas pu être validé. Vous pouvez réessayer depuis votre tableau de bord.",
                     TypeNotification.ERROR, "fa-times-circle", "/candidat/dashboard");
