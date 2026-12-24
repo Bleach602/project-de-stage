@@ -2,6 +2,7 @@ package IFFPO_Web_Platform.service;
 
 import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -16,26 +17,44 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class PdfGenerationEvents {
 
-    private static final int MAX_CONNECTIONS = 50;
+    private final int maxConnections;
+    private final long timeoutMs;
+    private final long reconnectDelayMs;
     private final ConcurrentHashMap<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
+    public PdfGenerationEvents(
+            @Value("${app.pdf.sse.max-connections:100}") int maxConnections,
+            @Value("${app.pdf.sse.timeout-ms:300000}") long timeoutMs,
+            @Value("${app.pdf.sse.reconnect-delay-ms:10000}") long reconnectDelayMs) {
+        if (maxConnections < 1 || timeoutMs < 1 || reconnectDelayMs < 1000) {
+            throw new IllegalStateException("Configuration SSE PDF invalide.");
+        }
+        this.maxConnections = maxConnections;
+        this.timeoutMs = timeoutMs;
+        this.reconnectDelayMs = reconnectDelayMs;
+    }
+
     public SseEmitter subscribe(Long ficheId, StatutGenerationPdf currentStatus) {
-        if (!emitters.containsKey(ficheId) && emitters.size() >= MAX_CONNECTIONS) {
-            throw new IllegalStateException("Capacité maximale de suivi atteinte.");
-        }
-
-        SseEmitter emitter = new SseEmitter(5 * 60 * 1000L);
-        SseEmitter previous = emitters.put(ficheId, emitter);
-        if (previous != null) {
-            previous.complete();
-        }
-
+        SseEmitter emitter = new SseEmitter(timeoutMs);
         emitter.onCompletion(() -> remove(ficheId, emitter));
         emitter.onTimeout(() -> {
             remove(ficheId, emitter);
             emitter.complete();
         });
         emitter.onError(error -> remove(ficheId, emitter));
+
+        SseEmitter previous;
+        synchronized (this) {
+            previous = emitters.get(ficheId);
+            if (previous == null && emitters.size() >= maxConnections) {
+                throw new IllegalStateException("Capacité maximale de suivi atteinte.");
+            }
+            emitters.put(ficheId, emitter);
+        }
+
+        if (previous != null) {
+            previous.complete();
+        }
 
         sendTo(emitter, currentStatus);
         if (isTerminal(currentStatus)) {
@@ -61,7 +80,10 @@ public class PdfGenerationEvents {
 
     private void sendTo(SseEmitter emitter, StatutGenerationPdf status) {
         try {
-            emitter.send(SseEmitter.event().name("generation").data(status.name()));
+            emitter.send(SseEmitter.event()
+                    .reconnectTime(reconnectDelayMs)
+                    .name("generation")
+                    .data(status.name()));
         } catch (IOException | IllegalStateException exception) {
             log.debug("Connexion SSE de génération fermée : {}", exception.getMessage());
             emitter.complete();
@@ -69,6 +91,8 @@ public class PdfGenerationEvents {
     }
 
     private void remove(Long ficheId, SseEmitter emitter) {
-        emitters.remove(ficheId, emitter);
+        synchronized (this) {
+            emitters.remove(ficheId, emitter);
+        }
     }
 }

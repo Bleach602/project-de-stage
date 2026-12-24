@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -12,20 +13,26 @@ import java.util.concurrent.ThreadPoolExecutor;
 @EnableAsync
 public class PdfAsyncConfig {
 
-    /**
-     * Une génération simultanée et jusqu'à neuf demandes en attente.
-     * La file bornée protège l'instance contre une accumulation de tâches.
-     */
     @Bean(name = "pdfGenerationExecutor")
-    public Executor pdfGenerationExecutor() {
+    public Executor pdfGenerationExecutor(
+            @Value("${app.pdf.async.core-pool-size:1}") int corePoolSize,
+            @Value("${app.pdf.async.max-pool-size:1}") int maxPoolSize,
+            @Value("${app.pdf.async.queue-capacity:9}") int queueCapacity,
+            @Value("${app.pdf.async.await-termination-seconds:30}") int awaitTerminationSeconds) {
+
+        if (corePoolSize < 1 || maxPoolSize < corePoolSize || queueCapacity < 0
+                || awaitTerminationSeconds < 0) {
+            throw new IllegalStateException("Configuration du traitement PDF invalide.");
+        }
+
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(1);
-        executor.setMaxPoolSize(1);
-        executor.setQueueCapacity(9);
+        executor.setCorePoolSize(corePoolSize);
+        executor.setMaxPoolSize(maxPoolSize);
+        executor.setQueueCapacity(queueCapacity);
         executor.setThreadNamePrefix("pdf-fiche-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
         executor.setWaitForTasksToCompleteOnShutdown(true);
-        executor.setAwaitTerminationSeconds(30);
+        executor.setAwaitTerminationSeconds(awaitTerminationSeconds);
         return executor;
     }
 }

@@ -26,6 +26,7 @@
         if (!state) return;
         panel.hidden = false;
         title.textContent = state[0];
+        title.dataset.status = status;
         message.textContent = state[1];
         panel.classList.toggle("is-error", status === "ECHEC");
         panel.classList.toggle("is-success", status === "TERMINEE");
