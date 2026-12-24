@@ -1,9 +1,7 @@
 # Robots.txt - vitrine publique Perle d'Or
+# Les espaces privés restent protégés par authentification et X-Robots-Tag.
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /dashboard/
-Disallow: /candidat/
 Disallow: /api/
 Disallow: /logout
 Disallow: /error
