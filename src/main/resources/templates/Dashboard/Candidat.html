@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
     <title>IFP-PERLE D'OR | Tableau de bord candidat</title>
     <meta name="description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021. Secrétariat, Informatique, Santé, Agropastoral, BTP, Hôtellerie. Inscriptions ouvertes.">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
 
     <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -59,7 +61,7 @@
 
                     <!-- Notifications (icône) -->
                     <div class="top-bar-notifications">
-                        <a th:href="@{/candidat/notifications}">
+                        <a href="#" data-tab="notifications" aria-label="Ouvrir les notifications">
                         <i class="fas fa-bell"></i>
                         <span class="notif-dot" th:if="${nombreNotifications > 0}">
                     <span th:text="${nombreNotifications}">3</span>
