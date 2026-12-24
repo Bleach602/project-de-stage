@@ -5,8 +5,6 @@ Disallow: /admin/
 Disallow: /dashboard/
 Disallow: /candidat/
 Disallow: /api/
-Disallow: /login
-Disallow: /register
 Disallow: /logout
 Disallow: /error
 
