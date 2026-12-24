@@ -32,7 +32,7 @@
 
 
         <!-- Notifications -->
-        <div class="notification-badge">
+        <div class="notification-badge" th:if="${notificationAccess}">
             <button class="icon-btn" id="notifBtn" aria-label="Notifications">
                 <i class='bx bx-bell'></i>
                 <span class="notif-ring"></span>
@@ -113,9 +113,9 @@
 
             <!-- Pied -->
             <div class="notif-footer">
-                <a th:href="@{/dashboard/candidatures}" class="notif-footer-link">
+                <a th:href="@{/dashboard/notifications}" class="notif-footer-link">
                     <i class='bx bx-list-ul'></i>
-                    Voir toutes les candidatures
+                    Gérer les notifications
                 </a>
             </div>
 

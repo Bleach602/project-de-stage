@@ -22,6 +22,16 @@ public class NotificationController {
         return notificationService.getNotifications(authentication.getName());
     }
 
+    @GetMapping("/page")
+    @ResponseBody
+    public org.springframework.data.domain.Page<NotificationDTO> page(@RequestParam(defaultValue="0") int page, Authentication auth) {
+        return notificationService.getNotifications(auth.getName(), page, 30);
+    }
+    @PostMapping("/delete-all")
+    public String supprimerToutes(Authentication auth, HttpServletRequest request) {
+        notificationService.supprimerToutes(auth.getName());
+        return redirectBack(request);
+    }
     @GetMapping("/count")
     @ResponseBody
     public long compter(Authentication authentication) {

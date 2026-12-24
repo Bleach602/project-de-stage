@@ -16,12 +16,14 @@ public class GlobalModelAdvice {
     @ModelAttribute
     public void notificationCounts(Authentication authentication, Model model, HttpServletRequest request) {
         String uri = request.getRequestURI();
-        if (!uri.startsWith("/dashboard") && !uri.startsWith("/candidat/dashboard")) return;
+        if (!uri.startsWith("/dashboard") && !uri.startsWith("/candidat")) return;
         long count = 0L;
         if (authentication != null && authentication.isAuthenticated()
                 && !"anonymousUser".equals(authentication.getPrincipal())) {
             count = notificationService.countNouvelles(authentication.getName());
         }
+        boolean access = authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().startsWith("PERM_"));
+        model.addAttribute("notificationAccess", access);
         model.addAttribute("notificationsCount", count);
         model.addAttribute("nombreNotifications", count);
     }

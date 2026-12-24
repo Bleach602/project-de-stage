@@ -29,6 +29,8 @@ public class Notification {
     @Column(nullable = false, length = 20)
     private TypeNotification type;
 
+    @Column(length = 100)
+    private String permissionRequise;
     @Column(length = 80)
     private String icon;
 
@@ -62,6 +64,8 @@ public class Notification {
     public void setMessage(String message) { this.message = message; }
     public TypeNotification getType() { return type; }
     public void setType(TypeNotification type) { this.type = type; }
+    public String getPermissionRequise() { return permissionRequise; }
+    public void setPermissionRequise(String permissionRequise) { this.permissionRequise = permissionRequise; }
     public String getIcon() { return icon; }
     public void setIcon(String icon) { this.icon = icon; }
     public String getLien() { return lien; }

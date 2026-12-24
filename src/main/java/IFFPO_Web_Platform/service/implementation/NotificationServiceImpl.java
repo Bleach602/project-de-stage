@@ -24,21 +24,17 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<NotificationDTO> getNotifications(String email) {
-        LocalDateTime now = LocalDateTime.now();
-        return notificationRepository
-                .findByUtilisateur_EmailAndDateExpirationAfterOrderByDateCreationDesc(
-                        email, now, PageRequest.of(0, 50))
-                .map(this::toDto)
-                .getContent();
-    }
-
+    public List<NotificationDTO> getNotifications(String email) { return getNotifications(email, 0, 50).getContent(); }
     @Override
     @Transactional(readOnly = true)
-    public long countNouvelles(String email) {
-        return notificationRepository.countByUtilisateur_EmailAndLueFalseAndDateExpirationAfter(
-                email, LocalDateTime.now());
+    public org.springframework.data.domain.Page<NotificationDTO> getNotifications(String email, int page, int size) {
+        return notificationRepository.visibles(email, LocalDateTime.now(), PageRequest.of(Math.max(0,page), Math.max(1,Math.min(size,50)))).map(this::toDto);
     }
+    @Override
+    @Transactional(readOnly = true)
+    public long countNouvelles(String email) { return notificationRepository.compterVisibles(email, LocalDateTime.now()); }
+    @Override
+    public void supprimerToutes(String email) { notificationRepository.supprimerToutes(email, LocalDateTime.now()); }
 
     @Override
     public void marquerLue(Long id, String email) {
@@ -75,13 +71,13 @@ public class NotificationServiceImpl implements NotificationService {
                 permission, PageRequest.of(0, 1000));
         if (destinataires.isEmpty()) return;
         List<Notification> notifications = destinataires.stream()
-                .map(user -> build(user, titre, message, type, icon, lien))
+                .map(user -> { Notification n = build(user, titre, message, type, icon, lien); n.setPermissionRequise(permission); return n; })
                 .toList();
         notificationRepository.saveAll(notifications);
     }
 
     private Notification ownedNotification(Long id, String email) {
-        return notificationRepository.findByIdAndUtilisateur_Email(id, email)
+        return notificationRepository.visible(id, email, LocalDateTime.now())
                 .orElseThrow(() -> new IllegalArgumentException("Notification introuvable."));
     }
 

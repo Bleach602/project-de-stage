@@ -6,7 +6,9 @@ import java.util.List;
 
 public interface NotificationService {
     List<NotificationDTO> getNotifications(String email);
+    org.springframework.data.domain.Page<NotificationDTO> getNotifications(String email, int page, int size);
     long countNouvelles(String email);
+    void supprimerToutes(String email);
     void marquerLue(Long id, String email);
     void marquerToutesLues(String email);
     void supprimer(Long id, String email);

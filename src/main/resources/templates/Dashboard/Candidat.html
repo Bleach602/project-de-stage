@@ -59,7 +59,7 @@
 
                     <!-- Notifications (icône) -->
                     <div class="top-bar-notifications">
-                        <a href="#" data-tab="notifications">
+                        <a th:href="@{/candidat/notifications}">
                         <i class="fas fa-bell"></i>
                         <span class="notif-dot" th:if="${nombreNotifications > 0}">
                     <span th:text="${nombreNotifications}">3</span>

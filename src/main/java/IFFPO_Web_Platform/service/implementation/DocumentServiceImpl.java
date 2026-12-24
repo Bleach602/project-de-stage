@@ -100,6 +100,7 @@ public class DocumentServiceImpl implements DocumentService {
                 candidature.setMessageCorrection(null);
             }
             candidatureRepository.save(candidature);
+            notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(), "Correction enregistrée", "Votre document " + type.name() + " a bien été corrigé et renvoyé.", TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
             notificationService.notifierPermission("PERM_GESTION_CANDIDATURE", "Correction reçue",
                     candidature.getUtilisateur().getPrenom() + " " + candidature.getUtilisateur().getNom()
                             + " a renvoyé les documents corrigés pour sa candidature.",
