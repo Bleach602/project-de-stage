@@ -3,3 +3,31 @@
 
 /* Lisibilité renforcée du journal d'audit */
 .ops-page-audit .ops-table td,.ops-page-audit .ops-table td strong{font-size:13px}.ops-page-audit .ops-table td small{font-size:11px}.ops-page-audit .ops-table th{font-size:11px}.ops-page-audit .ops-filter-bar label>span{font-size:12px}.ops-page-audit .ops-filter-bar input,.ops-page-audit .ops-filter-bar select{font-size:13px}.ops-page-audit .ops-summary-card div>span{font-size:12px}.ops-page-audit .ops-panel-heading p,.ops-page-audit .ops-subtitle{font-size:13px}.ops-pagination{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 2px 2px}.ops-page-info{color:#718096;font-size:13px}.ops-page-info strong{color:#26394d}.ops-page-link{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #dfe6ed;border-radius:8px;background:#fff;color:#267da3;text-decoration:none;font-size:13px;font-weight:700;transition:background .15s,border-color .15s}.ops-page-link:hover{background:#eff8fc;border-color:#b9ddec}.ops-page-link:focus-visible{outline:3px solid rgba(0,150,220,.25);outline-offset:2px}@media(max-width:520px){.ops-pagination{justify-content:center}.ops-page-info{order:-1;width:100%;text-align:center}}
+
+
+/* Journal d'audit : pagination et typographie plus lisible */
+.ops-page-audit .ops-title-group h1{font-size:27px}
+.ops-page-audit .ops-eyebrow{font-size:12px}
+.ops-page-audit .ops-subtitle{font-size:14px}
+.ops-page-audit .ops-summary-card div>span{font-size:13px}
+.ops-page-audit .ops-summary-card strong{font-size:22px}
+.ops-page-audit .ops-panel-heading h2{font-size:18px}
+.ops-page-audit .ops-panel-heading p{font-size:14px}
+.ops-page-audit .ops-filter-bar label>span{font-size:13px}
+.ops-page-audit .ops-filter-bar input,.ops-page-audit .ops-filter-bar select{font-size:14px;min-height:43px}
+.ops-page-audit .ops-btn{font-size:13px}
+.ops-page-audit .ops-table th{font-size:12px;padding:14px}
+.ops-page-audit .ops-table td{font-size:14px;padding:16px 14px;line-height:1.45}
+.ops-page-audit .ops-table td strong{font-size:14px}
+.ops-page-audit .ops-table td small{font-size:12px}
+.ops-page-audit .ops-action-tag,.ops-page-audit .ops-status{font-size:12px}
+.ops-pagination{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 2px 2px}
+.ops-page-info{margin:0;color:#718096;font-size:14px}
+.ops-page-info strong{color:#26394d}
+.ops-page-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ops-page-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;min-width:40px;padding:8px 12px;border:1px solid #dfe6ed;border-radius:8px;background:#fff;color:#267da3;text-decoration:none;font-size:13px;font-weight:700;transition:background .15s,border-color .15s}
+.ops-page-link:hover{background:#eff8fc;border-color:#b9ddec}
+.ops-page-link.is-current{background:#0096dc;border-color:#0096dc;color:#fff;cursor:default}
+.ops-page-link:focus-visible{outline:3px solid rgba(0,150,220,.25);outline-offset:2px}
+@media(max-width:760px){.ops-pagination{justify-content:center}.ops-page-info{width:100%;text-align:center}.ops-page-controls{justify-content:center}}
+@media(max-width:420px){.ops-page-link{min-width:36px;padding:7px 9px}.ops-page-link span{font-size:12px}}
