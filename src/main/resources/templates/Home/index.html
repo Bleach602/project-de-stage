@@ -28,18 +28,18 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="IFP-PERLE D'OR - Institut de Formation Professionnelle à Foumban">
     <meta name="twitter:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. ">
-    <meta name="twitter:image" content="https://ifp-perle.com/img/og-image.jpg">
+    <meta name="twitter:image" th:content="${seoSiteUrl + '/img/og-image.jpg'}">
 
     <!-- STRUCTURED DATA -->
-    <script type="application/ld+json">
+    <script type="application/ld+json" th:inline="javascript">
         {
             "@context": "https://schema.org",
             "@type": "EducationalOrganization",
             "name": "IFP-PERLE D'OR",
             "alternateName": "Institut de Formation Professionnelle Les Perles d'Or",
             "description": "Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. ",
-            "url": "https://ifp-perle.com",
-            "logo": "https://ifp-perle.com/img/logo.jpg",
+            "url": /*[[${seoSiteUrl}]]*/ "https://example.invalid",
+            "logo": /*[[${seoSiteUrl + '/img/logo.jpg'}]]*/ "https://example.invalid/img/logo.jpg",
             "foundingDate": "2021",
             "address": {
                 "@type": "PostalAddress",
@@ -77,7 +77,7 @@
                         "duration": "P18M"
                     }
                 ]
-            },
+            }
         }
     </script>
 
