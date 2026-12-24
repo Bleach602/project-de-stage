@@ -16,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.data.domain.Page;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,13 +43,17 @@ public class AdminOperationsController {
                         @RequestParam(required = false) String typeAction,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin,
+                        @RequestParam(defaultValue = "0") int page,
                         Model model) {
         model.addAttribute("pageTitle", "Journal d'audit");
         model.addAttribute("recherche", recherche);
         model.addAttribute("typeAction", typeAction);
         model.addAttribute("dateDebut", dateDebut);
         model.addAttribute("dateFin", dateFin);
-        model.addAttribute("auditEvents", auditService.rechercher(recherche, typeAction, dateDebut, dateFin));
+        Page<IFFPO_Web_Platform.entity.AuditEvent> auditPage = auditService.rechercher(recherche, typeAction, dateDebut, dateFin, page, 30);
+        model.addAttribute("auditEvents", auditPage);
+        model.addAttribute("currentPage", auditPage.getNumber());
+        model.addAttribute("totalPages", auditPage.getTotalPages());
         model.addAttribute("totalAuditEvents", auditService.compter());
         model.addAttribute("auditActorsCount", auditService.compterActeurs());
         model.addAttribute("lastAuditEvent", auditService.derniereActivite());

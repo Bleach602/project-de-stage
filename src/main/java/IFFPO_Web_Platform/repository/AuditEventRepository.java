@@ -2,12 +2,13 @@ package IFFPO_Web_Platform.repository;
 
 import IFFPO_Web_Platform.entity.AuditEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 public interface AuditEventRepository extends JpaRepository<AuditEvent, Long> {
     @Query("""
@@ -20,12 +21,15 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, Long> {
           AND (:actionType = '' OR e.actionType = :actionType)
           AND e.createdAt >= :startAt
           AND e.createdAt <= :endAt
+          AND e.createdAt >= :retentionCutoff
         ORDER BY e.createdAt DESC
         """)
-    List<AuditEvent> search(@Param("search") String search,
+    Page<AuditEvent> search(@Param("search") String search,
                             @Param("actionType") String actionType,
                             @Param("startAt") LocalDateTime startAt,
-                            @Param("endAt") LocalDateTime endAt);
+                            @Param("endAt") LocalDateTime endAt,
+                            @Param("retentionCutoff") LocalDateTime retentionCutoff,
+                            Pageable pageable);
 
     long countDistinctByActorEmailIsNotNull();
 

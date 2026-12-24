@@ -3,6 +3,8 @@ package IFFPO_Web_Platform.service.implementation;
 import IFFPO_Web_Platform.config.CustomUserDetails;
 import IFFPO_Web_Platform.entity.AuditEvent;
 import IFFPO_Web_Platform.repository.AuditEventRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
@@ -47,8 +49,8 @@ public class AuditService {
     }
 
     @Transactional(readOnly = true)
-    public List<AuditEvent> rechercher(String recherche, String typeAction,
-                                       LocalDate dateDebut, LocalDate dateFin) {
+    public Page<AuditEvent> rechercher(String recherche, String typeAction,
+                                       LocalDate dateDebut, LocalDate dateFin, int page, int size) {
         LocalDateTime debut = dateDebut == null ? null : dateDebut.atStartOfDay();
         LocalDateTime fin = dateFin == null ? null : dateFin.atTime(LocalTime.MAX);
         String terme = recherche == null ? "" : recherche.trim();
@@ -57,7 +59,11 @@ public class AuditService {
         LocalDateTime borneFin = fin == null
                 ? LocalDateTime.of(9999, 12, 31, 23, 59, 59, 999_999_000)
                 : fin;
-        return repository.search(terme, action, borneDebut, borneFin);
+        int pageIndex = Math.max(0, page);
+        int pageSize = Math.max(1, Math.min(size, 50));
+        return repository.search(terme, action, borneDebut, borneFin,
+                LocalDateTime.now().minusDays(7),
+                PageRequest.of(pageIndex, pageSize, Sort.by(Sort.Direction.DESC, "createdAt")));
     }
 
     @Transactional(readOnly = true)
