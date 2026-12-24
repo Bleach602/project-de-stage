@@ -54,12 +54,24 @@
         const csrf=/*[[${_csrf.token}]]*/'';
         const csrfHeader=/*[[${_csrf.headerName}]]*/'X-CSRF-TOKEN';
         const countEl=document.getElementById('candidateNotificationCount');
-        function updateCount(delta){
-            if(!countEl)return;
-            const n=Math.max(0,Number(countEl.textContent||0)+delta);
-            countEl.textContent=n;
+        function syncUnreadCount(value){
+            const n=Math.max(0,Number(value)||0);
+            if(countEl)countEl.textContent=n;
+            document.querySelectorAll('.sidebar .notification-count').forEach(el=>{
+                el.textContent=n;
+                el.hidden=n===0;
+            });
+            document.querySelectorAll('.top-bar-notifications .notif-dot').forEach(el=>{
+                const label=el.querySelector('span');
+                if(label)label.textContent=n;
+                el.hidden=n===0;
+            });
             const readAll=document.getElementById('candidateReadAll');
             if(readAll)readAll.disabled=n===0;
+        }
+        function updateCount(delta){
+            const current=countEl?Number(countEl.textContent||0):0;
+            syncUnreadCount(current+delta);
         }
         function add(n){
             const item=document.createElement('div');item.className='timeline-item';item.dataset.notificationId=n.id;
@@ -92,7 +104,7 @@
             try{const r=await fetch('/notifications/read-all',{method:'POST',headers:{[csrfHeader]:csrf,'X-Requested-With':'XMLHttpRequest'}});
                 if(!r.ok)throw Error();list.querySelectorAll('.notification-box.new').forEach(x=>x.classList.remove('new'));
                 list.querySelectorAll('.new-badge,[data-notification-action="read"]').forEach(x=>x.remove());
-                if(countEl)countEl.textContent='0';
+                syncUnreadCount(0);
                 b.disabled=true;
                 const label=b.querySelector('span');if(label)label.textContent='Toutes les notifications sont lues';
             }catch(err){b.disabled=false;}

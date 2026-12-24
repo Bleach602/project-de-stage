@@ -17,6 +17,9 @@ public interface CandidatureService {
     Page<Candidature> listerAvecFiltres(Long sessionId, StatutCandidature statut,
                                         Long filiereId, Long specialiteId, Pageable pageable);
 
+    Page<Candidature> listerAvecFiltres(Long sessionId, StatutCandidature statut,
+                                        Long filiereId, Long specialiteId, String recherche, Pageable pageable);
+
     /** Statistiques par statut, indépendantes de la page et du filtre de statut courant. */
     Map<StatutCandidature, Long> statistiquesAvecFiltres(
             Long sessionId, Long filiereId, Long specialiteId);

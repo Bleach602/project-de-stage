@@ -68,6 +68,7 @@
          FILTRES
          ========================================================= -->
     <form class="filters-bar" method="get" th:action="@{/dashboard/candidatures}">
+        <input type="search" name="recherche" th:value="${recherche}" placeholder="Référence, nom, prénom ou e-mail…" aria-label="Rechercher une candidature">
         <select name="sessionId">
             <option value="">Toutes les sessions</option>
             <option th:each="s : ${toutesLesSessions}" th:value="${s.id}"
@@ -160,7 +161,7 @@
          ========================================================= -->
     <div class="pagination" th:if="${candidatures.totalPages > 1}">
         <a th:each="i : ${#numbers.sequence(0, candidatures.totalPages - 1)}"
-           th:href="@{/dashboard/candidatures(sessionId=${sessionId}, statut=${statut}, filiereId=${filiereId}, specialiteId=${specialiteId}, page=${i})}"
+           th:href="@{/dashboard/candidatures(sessionId=${sessionId}, statut=${statut}, filiereId=${filiereId}, specialiteId=${specialiteId}, recherche=${recherche}, page=${i})}"
            th:text="${i + 1}" class="page-link"
            th:classappend="${i == candidatures.number} ? 'page-active'">
         </a>

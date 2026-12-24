@@ -12,6 +12,11 @@ public class CandidatureSpecification {
 
     public static Specification<Candidature> avecFiltres(Long sessionId, StatutCandidature statut,
                                                          Long filiereId, Long specialiteId){
+        return avecFiltres(sessionId, statut, filiereId, specialiteId, null);
+    }
+
+    public static Specification<Candidature> avecFiltres(Long sessionId, StatutCandidature statut,
+                                                         Long filiereId, Long specialiteId, String recherche){
 
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -30,6 +35,16 @@ public class CandidatureSpecification {
                 predicates.add(cb.equal(root.get("specialite").get("filiere").get("id"), filiereId));
             }
 
+            if (recherche != null && !recherche.isBlank()) {
+                String terme = "%" + recherche.trim().toLowerCase() + "%";
+                var utilisateur = root.join("utilisateur");
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("reference")), terme),
+                        cb.like(cb.lower(utilisateur.get("email")), terme),
+                        cb.like(cb.lower(utilisateur.get("nom")), terme),
+                        cb.like(cb.lower(utilisateur.get("prenom")), terme)
+                ));
+            }
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

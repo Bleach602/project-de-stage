@@ -60,12 +60,13 @@ public class CandidatureController {
                         @RequestParam(required = false) StatutCandidature statut,
                         @RequestParam(required = false) Long filiereId,
                         @RequestParam(required = false) Long specialiteId,
+                        @RequestParam(required = false) String recherche,
                         @RequestParam(defaultValue = "0") int page,
                         Model model){
 
         Pageable pageable = PageRequest.of(page, TAILLE_PAGE);
         Page<Candidature> resultat = candidatureService.listerAvecFiltres(sessionId, statut,
-                filiereId, specialiteId ,pageable);
+                filiereId, specialiteId, recherche, pageable);
 
         model.addAttribute("candidatures", resultat);
 
@@ -85,6 +86,7 @@ public class CandidatureController {
         model.addAttribute("statut", statut);
         model.addAttribute("filiereId", filiereId);
         model.addAttribute("specialiteId", specialiteId);
+        model.addAttribute("recherche", recherche);
         model.addAttribute("toutesLesSessions", sessionRepository.findAll());
         model.addAttribute("tousLesStatuts", StatutCandidature.values());
         model.addAttribute("toutesLesFilieres", filiereRepository.findAll());
@@ -106,7 +108,11 @@ public class CandidatureController {
 
         try {
             String whatsappUrl  =   candidatureService.valider(id);
-            auditService.enregistrer(authentication, "CANDIDATURE", "Validation d'une candidature", "Candidature #" + id, id);
+            Candidature cible = candidatureService.trouverParId(id);
+            String cibleLabel = cible.getReference() + " — " + cible.getUtilisateur().getNom()
+                    + " " + cible.getUtilisateur().getPrenom() + " — " + cible.getUtilisateur().getEmail()
+                    + " — " + cible.getSpecialite().getNom();
+            auditService.enregistrer(authentication, "CANDIDATURE", "Validation d'une candidature", cibleLabel, id);
 
             redirectAttributes.addFlashAttribute("succes",
                     "Cette candidature a été validée avec succès.");
@@ -129,7 +135,11 @@ public class CandidatureController {
         try {
 
             String whatsappUrl = candidatureService.rejeter(id, motifRejet);
-            auditService.enregistrer(authentication, "CANDIDATURE", "Rejet d'une candidature", "Candidature #" + id, id);
+            Candidature cible = candidatureService.trouverParId(id);
+            String cibleLabel = cible.getReference() + " — " + cible.getUtilisateur().getNom()
+                    + " " + cible.getUtilisateur().getPrenom() + " — " + cible.getUtilisateur().getEmail()
+                    + " — " + cible.getSpecialite().getNom();
+            auditService.enregistrer(authentication, "CANDIDATURE", "Rejet d'une candidature", cibleLabel, id);
 
             redirectAttributes.addFlashAttribute("succes",
                     "Candidature rejetée.");

@@ -60,10 +60,16 @@ public class CandidatureServiceImpl implements CandidatureService {
     @Override
     public Page<Candidature> listerAvecFiltres(Long sessionId, StatutCandidature statut,
                                                Long filiereId, Long specialiteId, Pageable pageable) {
+        return listerAvecFiltres(sessionId, statut, filiereId, specialiteId, null, pageable);
+    }
 
+    @Override
+    public Page<Candidature> listerAvecFiltres(Long sessionId, StatutCandidature statut,
+                                               Long filiereId, Long specialiteId, String recherche,
+                                               Pageable pageable) {
         return candidatureRepository.findAll(
                 CandidatureSpecification.avecFiltres(sessionId, statut,
-                        filiereId, specialiteId), pageable);
+                        filiereId, specialiteId, recherche), pageable);
     }
 
     @Override
