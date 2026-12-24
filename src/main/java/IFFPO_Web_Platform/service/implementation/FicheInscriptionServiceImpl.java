@@ -14,6 +14,7 @@ import IFFPO_Web_Platform.service.FileStorageService;
 import IFFPO_Web_Platform.service.PdfGenerationWorker;
 import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
 import org.springframework.core.task.TaskRejectedException;
+import lombok.extern.slf4j.Slf4j;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
@@ -24,6 +25,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class FicheInscriptionServiceImpl implements FicheInscriptionService {
@@ -119,10 +121,8 @@ public class FicheInscriptionServiceImpl implements FicheInscriptionService {
         } catch (TaskRejectedException exception) {
             ficheSauvegardee.setStatutGenerationPdf(StatutGenerationPdf.ECHEC);
             ficheRepository.save(ficheSauvegardee);
-            throw new IllegalStateException(
-                    "Le service de génération est momentanément occupé. Vous pourrez relancer la génération depuis votre espace.",
-                    exception
-            );
+            // La fiche est déjà enregistrée ; seule la génération doit être relancée.
+            log.warn("File PDF saturée pour la fiche {} ; génération à relancer.", ficheSauvegardee.getId(), exception);
         }
 
         return ficheSauvegardee;
