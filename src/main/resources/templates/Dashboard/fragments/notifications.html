@@ -68,8 +68,9 @@
             const action=b.dataset.notificationAction,id=b.dataset.id;b.disabled=true;
             try{const r=await fetch('/notifications/'+id+'/'+(action==='read'?'read':'delete'),{method:'POST',headers:{[csrfHeader]:csrf,'X-Requested-With':'XMLHttpRequest'}});
                 if(!r.ok)throw Error();const item=b.closest('.timeline-item');
+                const wasUnread=!!item?.querySelector('.notification-box.new');
                 if(action==='delete')item?.remove();else{item?.querySelector('.notification-box')?.classList.remove('new');item?.querySelector('.new-badge')?.remove();item?.querySelector('[data-notification-action="read"]')?.remove();}
-                updateCount(-1);
+                if(wasUnread)updateCount(-1);
             }catch(err){b.disabled=false;}
         });
         document.getElementById('candidateReadAll')?.addEventListener('click',async e=>{
