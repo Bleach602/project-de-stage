@@ -10,18 +10,15 @@
          ============================================================ -->
     <title>IFP-PERLES D'OR - Institut de Formation Professionnelle à Foumban</title>
 
-    <meta name="description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021. Secrétariat, Informatique, Santé, Agropastoral, BTP, Hôtellerie. Inscriptions ouvertes.">
-    <meta name="keywords" content="formation professionnelle Foumban, IFP Perle d'Or, MINEFOP, formation Cameroun, institut Magba, formation BTP, formation hôtellerie, formation informatique">
+    <meta name="description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. Secrétariat, Informatique, Santé, Agropastoral, BTP, Hôtellerie. Inscriptions ouvertes.">
     <meta name="robots" content="index, follow">
-    <meta name="googlebot" content="index, follow">
-    <meta name="revisit-after" content="7 days">
 
     <!-- OPEN GRAPH -->
     <meta property="og:title" content="IFP-PERLE D'OR - Institut de Formation Professionnelle à Foumban">
-    <meta property="og:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021.">
+    <meta property="og:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. ">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://ifp-perle.com">
-    <meta property="og:image" content="https://ifp-perle.com/img/og-image.jpg">
+    <meta property="og:url" th:content="${seoSiteUrl + '/'}">
+    <meta property="og:image" th:content="${seoSiteUrl + '/img/og-image.jpg'}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="IFP-PERLE D'OR">
@@ -30,7 +27,7 @@
     <!-- TWITTER CARDS -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="IFP-PERLE D'OR - Institut de Formation Professionnelle à Foumban">
-    <meta name="twitter:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021.">
+    <meta name="twitter:description" content="Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. ">
     <meta name="twitter:image" content="https://ifp-perle.com/img/og-image.jpg">
 
     <!-- STRUCTURED DATA -->
@@ -40,7 +37,7 @@
             "@type": "EducationalOrganization",
             "name": "IFP-PERLE D'OR",
             "alternateName": "Institut de Formation Professionnelle Les Perles d'Or",
-            "description": "Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. 100% de réussite aux examens nationaux depuis 2021.",
+            "description": "Institut de Formation Professionnelle agréé MINEFOP à Magba, Foumban. ",
             "url": "https://ifp-perle.com",
             "logo": "https://ifp-perle.com/img/logo.jpg",
             "foundingDate": "2021",
@@ -81,16 +78,10 @@
                     }
                 ]
             },
-            "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": "4.8",
-                "reviewCount": "156",
-                "bestRating": "5"
-            }
         }
     </script>
 
-    <link rel="canonical" href="https://ifp-perle.com/">
+    <link rel="canonical" th:href="${seoSiteUrl + '/'}">
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
