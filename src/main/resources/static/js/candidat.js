@@ -186,7 +186,7 @@
 
     const navLinks =
         document.querySelectorAll(
-            '.sidebar nav ul li a[data-tab]'
+            'a[data-tab]'
         );
 
 
