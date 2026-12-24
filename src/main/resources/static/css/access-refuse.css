@@ -1,79 +1,135 @@
-/* ==========================================
-   Variables de thèmes & Couleurs
-   ========================================== */
+/* =============================================================
+   Page d'erreur 403 — IFP-PO
+   ============================================================= */
 :root {
-    --bg-body: #f4f7fe;
-    --color-primary: #1b254b;  /* Bleu nuit principal */
-    --color-accent: #d97706;   /* Doré / Ambre pour les boutons */
-    --color-accent-hover: #b45309;
-    --color-danger: #ef4444;   /* Rouge alerte */
-    --text-muted: #a3b1cc;
+    --refuse-bg: #f4f7fa;
+    --refuse-card: #ffffff;
+    --refuse-text: #263445;
+    --refuse-muted: #778394;
+    --refuse-border: #e8edf2;
+    --refuse-accent: #0096dc;
+    --refuse-accent-dark: #007db8;
+    --refuse-danger: #c0392b;
+    --refuse-danger-soft: #fdecec;
+    --refuse-gold: #d4af37;
+    --refuse-font: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* ==========================================
-   Page & Alignement Global
-   ========================================== */
 body {
-    background-color: var(--bg-body);
-    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
     margin: 0;
+    min-height: 100vh;
+    background: var(--refuse-bg);
+    color: var(--refuse-text);
+    font-family: var(--refuse-font);
+    -webkit-font-smoothing: antialiased;
+}
+
+.refuse-page {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+    box-sizing: border-box;
 }
 
-/* ==========================================
-   Carte Access Refusé (.card)
-   ========================================== */
-.card {
-    background: #ffffff;
+.refuse-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 48px 40px 36px;
+    background: var(--refuse-card);
+    border: 1px solid var(--refuse-border);
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-    transition: transform 0.2s ease;
+    box-shadow: 0 12px 40px rgba(15, 35, 55, 0.08);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
 }
 
-/* Petit cercle léger autour de l'icône de cadenas pour un rendu moderne */
-.card i.bx-lock-alt {
+/* Filet doré en haut — signature institut */
+.refuse-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--refuse-gold), var(--refuse-accent));
+}
+
+.refuse-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 80px;
-    height: 80px;
-    background-color: #fef2f2;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 24px;
     border-radius: 50%;
-    margin-bottom: 12px;
+    background: var(--refuse-danger-soft);
+    color: var(--refuse-danger);
+    font-size: 36px;
+    line-height: 1;
 }
 
-.card h2 {
-    font-weight: 700;
-    letter-spacing: -0.5px;
+.refuse-title {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--refuse-text);
+    letter-spacing: -0.01em;
 }
 
-/* ==========================================
-   Boutons (.btn & .btn-primary)
-   ========================================== */
-.btn {
+.refuse-message {
+    margin: 0 0 32px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--refuse-muted);
+}
+
+.refuse-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px; /* Espace entre l'icône flèche et le texte */
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.95rem;
-    text-decoration: none;
-    transition: all 0.2s ease;
-}
-
-.btn-primary {
-    background-color: var(--color-accent);
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 10px;
+    background: var(--refuse-accent);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.16s ease, transform 0.16s ease;
 }
 
-.btn-primary:hover {
-    background-color: var(--color-accent-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.35);
+.refuse-btn:hover {
+    background: var(--refuse-accent-dark);
+    transform: translateY(-1px);
+}
+
+.refuse-btn:focus-visible {
+    outline: 2px solid var(--refuse-accent);
+    outline-offset: 2px;
+}
+
+.refuse-btn i {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.refuse-meta {
+    margin: 28px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a3afbd;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .refuse-card { padding: 36px 24px 28px; }
+    .refuse-title { font-size: 20px; }
+    .refuse-icon { width: 60px; height: 60px; font-size: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .refuse-btn { transition: none; }
 }

@@ -35,8 +35,15 @@
             </li>
 
             <li class="nav-item" th:if="${notificationAccess}">
-                <a th:href="@{/dashboard/notifications}" class="nav-link"><i class='bx bx-bell nav-icon'></i><span class="nav-text">Notifications</span><span th:if="${notificationsCount > 0}" th:text="${notificationsCount}"></span></a>
+                <a th:href="@{/dashboard/notifications}" class="nav-link">
+                    <i class='bx bx-bell nav-icon'></i>
+                    <span class="nav-text">Notifications</span>
+                    <span class="nav-badge"
+                          th:if="${notificationsCount > 0}"
+                          th:text="${notificationsCount}"></span>
+                </a>
             </li>
+
             <li class="nav-group"><span class="nav-group-label">Formation</span></li>
             <li class="nav-item" sec:authorize="hasAuthority('PERM_GESTION_FILIERE')">
                 <a th:href="@{/dashboard/filieres}"
@@ -111,13 +118,19 @@
                 </a>
             </li>
             <li class="nav-item" sec:authorize="hasAuthority('PERM_CONSULTER_AUDIT')">
-                <a th:href="@{/dashboard/audit}" th:classappend="${#strings.startsWith(currentUri,'/dashboard/audit')} ? 'active'" class="nav-link">
-                    <i class='bx bx-history nav-icon'></i><span class="nav-text">Journal d'audit</span>
+                <a th:href="@{/dashboard/audit}"
+                   th:classappend="${#strings.startsWith(currentUri,'/dashboard/audit')} ? 'active'"
+                   class="nav-link">
+                    <i class='bx bx-history nav-icon'></i>
+                    <span class="nav-text">Journal d'audit</span>
                 </a>
             </li>
             <li class="nav-item" sec:authorize="hasAuthority('PERM_GERER_CONFIGURATION')">
-                <a th:href="@{/dashboard/parametres}" th:classappend="${#strings.startsWith(currentUri,'/dashboard/parametres')} ? 'active'" class="nav-link">
-                    <i class='bx bx-server nav-icon'></i><span class="nav-text">Sauvegardes système</span>
+                <a th:href="@{/dashboard/parametres}"
+                   th:classappend="${#strings.startsWith(currentUri,'/dashboard/parametres')} ? 'active'"
+                   class="nav-link">
+                    <i class='bx bx-server nav-icon'></i>
+                    <span class="nav-text">Sauvegardes système</span>
                 </a>
             </li>
         </ul>
@@ -133,17 +146,17 @@
 
         <div class="footer-user">
             <button type="button" class="footer-user-profile" data-open-profile-modal sec:authorize="hasAuthority('PERM_MODIFIER_PROFIL')" aria-label="Modifier mon profil">
-            <div class="footer-avatar" aria-hidden="true">
-                <span class="avatar-initials"
-                      th:text="${currentUser != null ? #strings.substring(currentUser.prenom, 0, 1) + #strings.substring(currentUser.nom, 0, 1) : 'AD'}">AD</span>
-            </div>
+                <div class="footer-avatar" aria-hidden="true">
+                    <span class="avatar-initials"
+                          th:text="${currentUser != null ? #strings.substring(currentUser.prenom, 0, 1) + #strings.substring(currentUser.nom, 0, 1) : 'AD'}">AD</span>
+                </div>
 
-            <div class="footer-user-info">
-                <span class="footer-user-name"
-                      th:text="${currentUser != null ? currentUser.prenom + ' ' + currentUser.nom : 'Administrateur'}">Administrateur</span>
-                <span class="footer-user-role"
-                      th:text="${currentUser != null and currentUser.role != null ? currentUser.role.intitule : 'Administrateur'}">Administrateur</span>
-            </div>
+                <div class="footer-user-info">
+                    <span class="footer-user-name"
+                          th:text="${currentUser != null ? currentUser.prenom + ' ' + currentUser.nom : 'Administrateur'}">Administrateur</span>
+                    <span class="footer-user-role"
+                          th:text="${currentUser != null and currentUser.role != null ? currentUser.role.intitule : 'Administrateur'}">Administrateur</span>
+                </div>
             </button>
 
             <button class="footer-user-toggle"
