@@ -54,11 +54,11 @@ public class SecuriryConfig {
         httpSecurity
                 .headers(headers -> headers.addHeaderWriter((request, response) -> {
                     String path = request.getRequestURI();
-                    if (path.startsWith("/candidat/")
-                            || path.startsWith("/dashboard/")
-                            || path.startsWith("/admin/")
-                            || path.startsWith("/api/")
-                            || path.startsWith("/fichiers/prive/")
+                    if ((path.equals("/candidat") || path.startsWith("/candidat/"))
+                            || (path.equals("/dashboard") || path.startsWith("/dashboard/"))
+                            || (path.equals("/admin") || path.startsWith("/admin/"))
+                            || (path.equals("/api") || path.startsWith("/api/"))
+                            || (path.equals("/fichiers/prive") || path.startsWith("/fichiers/prive/"))
                             || path.equals("/login")
                             || path.equals("/inscription")
                             || path.equals("/logout")
