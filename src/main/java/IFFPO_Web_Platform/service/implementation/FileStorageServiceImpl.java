@@ -29,6 +29,8 @@ public class FileStorageServiceImpl implements FileStorageService {
     private final DocumentRepository documentRepository;
     private final StorageService storageService;
     private final StorageProperties storageProperties;
+    private final ImageOptimizationService imageOptimizationService;
+    private static final long MAX_FILE_SIZE_BYTES = 3L * 1024 * 1024;
 
     @Override
     public Document savePhoto(MultipartFile file) {
@@ -73,11 +75,12 @@ public class FileStorageServiceImpl implements FileStorageService {
     private Document saveDocumentInternal(MultipartFile file, TypeDocument typeDocument, String dossier, Consumer<String> onStored) {
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("Le fichier est obligatoire.");
         if (typeDocument == null) throw new IllegalArgumentException("Le type du document est obligatoire.");
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw new IllegalArgumentException("Chaque fichier ne doit pas dépasser 3 Mo.");
+        }
         Path temporary = null;
         try {
             String folder = folderFor(typeDocument, dossier);
-            String extension = extension(file.getOriginalFilename());
-            String key = folder + "/" + UUID.randomUUID() + extension;
             temporary = Files.createTempFile("iffpo-upload-", ".tmp");
             try (InputStream input = file.getInputStream()) {
                 Files.copy(input, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -86,7 +89,21 @@ public class FileStorageServiceImpl implements FileStorageService {
             try (InputStream input = Files.newInputStream(temporary)) {
                 contentType = new Tika().detect(input, file.getOriginalFilename());
             }
-            storageService.store(temporary, key, contentType);
+            String extension = extension(file.getOriginalFilename());
+            Path storedFile = temporary;
+            ImageOptimizationService.OptimizedImage optimized = null;
+            if (typeDocument == TypeDocument.ACTUALITE || typeDocument == TypeDocument.PHOTO_FORMATEUR) {
+                optimized = imageOptimizationService.optimize(temporary);
+                storedFile = optimized.path();
+                contentType = optimized.contentType();
+                extension = optimized.extension();
+            }
+            String key = folder + "/" + UUID.randomUUID() + extension;
+            try {
+                storageService.store(storedFile, key, contentType);
+            } finally {
+                if (optimized != null) optimized.close();
+            }
             onStored.accept(key);
             Document document = new Document();
             document.setTypeDocument(typeDocument);
@@ -97,7 +114,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             document.setPublic(typeDocument == TypeDocument.ACTUALITE || typeDocument == TypeDocument.PHOTO_FORMATEUR);
             return documentRepository.save(document);
         } catch (IOException e) {
-            throw new IllegalStateException("Impossible de lire le fichier envoyé.", e);
+            throw new IllegalStateException("Impossible de lire ou d’optimiser le fichier envoyé.", e);
         } finally {
             if (temporary != null) {
                 try { Files.deleteIfExists(temporary); }

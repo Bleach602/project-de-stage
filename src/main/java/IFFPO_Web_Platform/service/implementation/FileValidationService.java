@@ -14,8 +14,8 @@ import java.util.Set;
 @Service
 public class FileValidationService {
 
-    @Value("${app.upload.max-image-size:5MB}")
-    private DataSize maxImageSize;
+    @Value("${app.upload.max-file-size:3MB}")
+    private DataSize maxFileSize;
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg");
     private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
             "image/png",
