@@ -8,4 +8,3 @@ Disallow: /api/
 Disallow: /logout
 Disallow: /error
 
-Sitemap: https://ifp-perle.com/sitemap.xml
