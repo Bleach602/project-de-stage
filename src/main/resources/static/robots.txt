@@ -1,8 +1,5 @@
 # Robots.txt - vitrine publique Perle d'Or
-# Les espaces privés restent protégés par authentification et X-Robots-Tag.
+# Les routes privées renvoient X-Robots-Tag: noindex, nofollow.
+# Elles restent protégées par Spring Security ; robots.txt ne contrôle pas les accès.
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /logout
-Disallow: /error
-
