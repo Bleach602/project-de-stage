@@ -1,118 +1,91 @@
-<div id="notificationsTab"
-     class="tab-content"
-     th:fragment="notifications">
-
-
+<div id="notificationsTab" class="tab-content" th:fragment="notifications">
     <div class="card notification-card">
-
-
         <div class="notification-header">
-
-            <h4>
-                <i class="fas fa-bell"></i>
-
-                Notifications
-            </h4>
-
-
-            <span class="notification-counter"
-
-                  th:if="${nombreNotifications > 0}"
-
-                  th:text="${nombreNotifications}">
-
-            </span>
-
-            <form th:action="@{/notifications/read-all}" method="post"
-                  th:if="${nombreNotifications > 0}">
-                <button type="submit" class="btn-mark-all-read">Tout marquer comme lu</button>
-            </form>
-
+            <h4><i class="fas fa-bell"></i> Notifications</h4>
+            <span class="notification-counter" id="candidateNotificationCount"
+                  th:if="${nombreNotifications > 0}" th:text="${nombreNotifications}"></span>
+            <button type="button" class="btn-mark-all-read" id="candidateReadAll"
+                    th:if="${nombreNotifications > 0}">Tout marquer comme lu</button>
         </div>
-
-
-
-        <div class="timeline">
-
-
-            <div class="timeline-item"
-
-                 th:each="notification : ${notifications}">
-
-
-                <div class="timeline-point"
-
-                     th:classappend="${notification.type.name().toLowerCase()}">
-
-
-                    <i class="fas"
-
-                       th:classappend="' '+${notification.icon}">
-
-                    </i>
-
-
+        <div class="timeline" id="candidateNotificationList">
+            <div class="timeline-item" th:each="notification : ${notifications}"
+                 th:attr="data-notification-id=${notification.id}">
+                <div class="timeline-point" th:classappend="${notification.type.name().toLowerCase()}">
+                    <i class="fas" th:classappend="' '+${notification.icon}"></i>
                 </div>
-
-
-
-                <div class="notification-box"
-
-                     th:classappend="${notification.nouvelle} ? 'new' : ''">
-
-
+                <div class="notification-box" th:classappend="${notification.nouvelle} ? 'new' : ''">
                     <div class="notification-title">
-
-
                         <span th:text="${notification.titre}"></span>
-
-
-                        <span class="new-badge"
-
-                              th:if="${notification.nouvelle}">
-
-                            Nouveau
-
-                        </span>
-
-
+                        <span class="new-badge" th:if="${notification.nouvelle}">Nouveau</span>
                     </div>
-
-
-
                     <p th:text="${notification.message}"></p>
-
-
-
-                    <div class="notification-date">
-                        <i class="far fa-calendar-alt"></i>
-                        Date
-                        <span th:text="${#temporals.format(notification.date,'dd/MM/yyyy')}"></span>
+                    <div class="notification-date"><i class="far fa-calendar-alt"></i>
+                        <span th:text="${#temporals.format(notification.date,'dd/MM/yyyy HH:mm')}"></span>
                     </div>
-
                     <div class="notification-actions">
-                        <a th:if="${notification.lien != null}" th:href="${notification.lien}"
-                           class="notification-open">Consulter</a>
-                        <form th:if="${notification.nouvelle}"
-                              th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post">
-                            <button type="submit">Marquer comme lue</button>
-                        </form>
-                        <form th:action="@{/notifications/{id}/delete(id=${notification.id})}" method="post">
-                            <button type="submit" class="notification-delete">Supprimer</button>
-                        </form>
+                        <a th:if="${notification.lien != null and #strings.startsWith(notification.lien,'/') and !#strings.startsWith(notification.lien,'//')}"
+                           th:href="${notification.lien}" class="notification-open">Consulter</a>
+                        <button type="button" data-notification-action="read"
+                                th:if="${notification.nouvelle}" th:attr="data-id=${notification.id}">Marquer comme lue</button>
+                        <button type="button" class="notification-delete" data-notification-action="delete"
+                                th:attr="data-id=${notification.id}">Supprimer</button>
                     </div>
-
-
                 </div>
-
-
             </div>
-
-
+            <p th:if="${#lists.isEmpty(notifications)}">Aucune notification pour le moment.</p>
         </div>
-
-
+        <div id="candidateNotificationsSentinel" th:attr="data-next=${notificationsNextPage}" aria-live="polite"></div>
     </div>
-
-
+    <script th:inline="javascript">
+    (() => {
+        const list=document.getElementById('candidateNotificationList');
+        const sentinel=document.getElementById('candidateNotificationsSentinel');
+        if(!list||!sentinel||list.dataset.initialized==='true')return;
+        list.dataset.initialized='true';
+        let next=Number(sentinel.dataset.next),busy=false;
+        const csrf=/*[[${_csrf.token}]]*/'';
+        const csrfHeader=/*[[${_csrf.headerName}]]*/'X-CSRF-TOKEN';
+        const countEl=document.getElementById('candidateNotificationCount');
+        function updateCount(delta){if(!countEl)return;const n=Math.max(0,Number(countEl.textContent||0)+delta);countEl.textContent=n;countEl.hidden=n===0;}
+        function add(n){
+            const item=document.createElement('div');item.className='timeline-item';item.dataset.notificationId=n.id;
+            const point=document.createElement('div');point.className='timeline-point '+String(n.type||'info').toLowerCase();
+            const icon=document.createElement('i');icon.className='fas '+(n.icon||'fa-bell');point.append(icon);
+            const box=document.createElement('div');box.className='notification-box'+(n.nouvelle?' new':'');
+            const title=document.createElement('div');title.className='notification-title';
+            const titleText=document.createElement('span');titleText.textContent=n.titre||'';title.append(titleText);
+            if(n.nouvelle){const badge=document.createElement('span');badge.className='new-badge';badge.textContent='Nouveau';title.append(badge);}
+            const message=document.createElement('p');message.textContent=n.message||'';
+            const date=document.createElement('div');date.className='notification-date';date.textContent=n.date?new Date(n.date).toLocaleString('fr-FR'):'';
+            const actions=document.createElement('div');actions.className='notification-actions';
+            if(n.lien&&n.lien.startsWith('/')&&!n.lien.startsWith('//')){const a=document.createElement('a');a.href=n.lien;a.className='notification-open';a.textContent='Consulter';actions.append(a);}
+            if(n.nouvelle){const b=document.createElement('button');b.type='button';b.dataset.notificationAction='read';b.dataset.id=n.id;b.textContent='Marquer comme lue';actions.append(b);}
+            const del=document.createElement('button');del.type='button';del.className='notification-delete';del.dataset.notificationAction='delete';del.dataset.id=n.id;del.textContent='Supprimer';actions.append(del);
+            box.append(title,message,date,actions);item.append(point,box);list.append(item);
+        }
+        list.addEventListener('click',async e=>{
+            const b=e.target.closest('button[data-notification-action]');if(!b)return;
+            const action=b.dataset.notificationAction,id=b.dataset.id;b.disabled=true;
+            try{const r=await fetch('/notifications/'+id+'/'+(action==='read'?'read':'delete'),{method:'POST',headers:{[csrfHeader]:csrf,'X-Requested-With':'XMLHttpRequest'}});
+                if(!r.ok)throw Error();const item=b.closest('.timeline-item');
+                if(action==='delete')item?.remove();else{item?.querySelector('.notification-box')?.classList.remove('new');item?.querySelector('.new-badge')?.remove();item?.querySelector('[data-notification-action="read"]')?.remove();}
+                updateCount(-1);
+            }catch(err){b.disabled=false;}
+        });
+        document.getElementById('candidateReadAll')?.addEventListener('click',async e=>{
+            const b=e.currentTarget;b.disabled=true;
+            try{const r=await fetch('/notifications/read-all',{method:'POST',headers:{[csrfHeader]:csrf,'X-Requested-With':'XMLHttpRequest'}});
+                if(!r.ok)throw Error();list.querySelectorAll('.notification-box.new').forEach(x=>x.classList.remove('new'));
+                list.querySelectorAll('.new-badge,[data-notification-action="read"]').forEach(x=>x.remove());
+                if(countEl){countEl.textContent='0';countEl.hidden=true;}b.remove();
+            }catch(err){b.disabled=false;}
+        });
+        if('IntersectionObserver'in window&&next>=0){const observer=new IntersectionObserver(async entries=>{
+            if(!entries[0].isIntersecting||busy||next<0)return;busy=true;sentinel.textContent='Chargement…';
+            try{const r=await fetch('/notifications/page?page='+next,{headers:{Accept:'application/json'}});if(!r.ok)throw Error();
+                const page=await r.json();page.content.forEach(add);next=page.last?-1:next+1;sentinel.textContent='';if(next<0)observer.disconnect();
+            }catch(err){sentinel.textContent='Impossible de charger la suite des notifications.';}finally{busy=false;}
+        },{rootMargin:'180px'});observer.observe(sentinel);}
+    })();
+    </script>
 </div>

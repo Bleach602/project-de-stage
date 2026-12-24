@@ -11,18 +11,25 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 @ControllerAdvice
 @RequiredArgsConstructor
 public class GlobalModelAdvice {
+    private static final String PERMISSION_NOTIFICATIONS_CANDIDATURE = "PERM_GESTION_CANDIDATURE";
     private final NotificationService notificationService;
 
     @ModelAttribute
     public void notificationCounts(Authentication authentication, Model model, HttpServletRequest request) {
         String uri = request.getRequestURI();
-        if (!uri.startsWith("/dashboard") && !uri.startsWith("/candidat")) return;
-        long count = 0L;
-        if (authentication != null && authentication.isAuthenticated()
-                && !"anonymousUser".equals(authentication.getPrincipal())) {
-            count = notificationService.countNouvelles(authentication.getName());
-        }
-        boolean access = authentication != null && authentication.getAuthorities().stream().anyMatch(a -> a.getAuthority().startsWith("PERM_"));
+        boolean espaceCandidat = uri.startsWith("/candidat");
+        boolean espaceAdministration = uri.startsWith("/dashboard") || uri.startsWith("/admin/dashboard");
+        if (!espaceCandidat && !espaceAdministration) return;
+
+        boolean authenticated = authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal());
+        boolean access = authenticated && espaceAdministration
+                && authentication.getAuthorities().stream()
+                .anyMatch(a -> PERMISSION_NOTIFICATIONS_CANDIDATURE.equals(a.getAuthority()));
+
+        long count = authenticated && (espaceCandidat || access)
+                ? notificationService.countNouvelles(authentication.getName()) : 0L;
+
         model.addAttribute("notificationAccess", access);
         model.addAttribute("notificationsCount", count);
         model.addAttribute("nombreNotifications", count);

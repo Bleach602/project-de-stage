@@ -81,10 +81,10 @@ public class DashboardController {
                 "candidatureValidee",
                 candidatureService.candidatureValidee(authentication.getName()));
 
-        List<NotificationDTO> notifications =
-                notificationService.getNotifications(authentication.getName());
-
-        model.addAttribute("notifications", notifications);
+        org.springframework.data.domain.Page<NotificationDTO> notificationPage =
+                notificationService.getNotifications(authentication.getName(), 0, 30);
+        model.addAttribute("notifications", notificationPage.getContent());
+        model.addAttribute("notificationsNextPage", notificationPage.hasNext() ? 1 : -1);
 
 
         candidatureService.findDerniereCandidature(email)
