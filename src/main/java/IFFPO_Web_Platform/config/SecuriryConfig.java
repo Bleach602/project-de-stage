@@ -52,6 +52,20 @@ public class SecuriryConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
 
         httpSecurity
+                .headers(headers -> headers.addHeaderWriter((request, response) -> {
+                    String path = request.getRequestURI();
+                    if (path.startsWith("/candidat/")
+                            || path.startsWith("/dashboard/")
+                            || path.startsWith("/admin/")
+                            || path.startsWith("/api/")
+                            || path.startsWith("/fichiers/prive/")
+                            || path.equals("/login")
+                            || path.equals("/inscription")
+                            || path.equals("/logout")
+                            || path.equals("/error")) {
+                        response.setHeader("X-Robots-Tag", "noindex, nofollow");
+                    }
+                }))
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/contact/whatsapp"))
 
                 .exceptionHandling(exception -> exception
