@@ -10,8 +10,8 @@ Portail de Promotion Institutionnelle
 Gestion Intelligente des Candidatures
 
     Inscription en Ligne Simplifiée : Formulaire dynamique multi-étapes pour la saisie des informations et le choix des spécialités.
-    Génération Automatisée de Fiches : Création instantanée de la fiche d'inscription administrative au format PDF lors de la confirmation.
-    Stockage Sécurisé Cloud : Archivage et sauvegarde automatique des documents et pièces justificatives des candidats sur le Cloud.
+    Génération Automatisée de Fiches : Génération asynchrone de la fiche d'inscription administrative au format PDF avec OpenPDF, en arrière-plan après confirmation.
+    Stockage Sécurisé Cloud : Archivage des documents sur Backblaze B2 (API compatible S3), avec stockage local configurable pour le développement.
     Suivi de Dossier : Consultation en temps réel du statut de la candidature.
 
 Administration & Traitement (Back-Office)
@@ -24,8 +24,9 @@ Tech Stack (Technologies Utilisées)
     Backend : Java, Spring Boot (Spring MVC, Spring Data JPA, Spring Security)
     Frontend : HTML5, CSS3, JavaScript, Thymeleaf
     Base de données : PostgreSQL
-    Documents : Génération PDF (OpenPDF), stockage interchangeable (local ou Backblaze B2 via API S3)
+    Documents : OpenPDF pour la génération asynchrone ; stockage configurable local ou Backblaze B2 via API S3 (AWS SDK).
     Build & Outillage : Maven, Git/GitHub
+    Déploiement cible : Railway
 
 
 ## Configuration du stockage
@@ -37,4 +38,4 @@ La plateforme utilise un fournisseur de stockage unique, sélectionné par confi
 
 Pour changer l'emplacement du stockage local, définir `STORAGE_LOCAL_PATH`. Il n'est pas nécessaire de modifier les chemins enregistrés en base lors d'un déplacement du répertoire racine.
 
-Les documents privés restent servis par les contrôleurs protégés. Seules les photos d'actualités et de formateurs sont exposées par la route publique des fichiers.
+Les nouveaux documents utilisent le fournisseur configuré ; les références locales existantes restent distinctes. Les documents privés sont accessibles via les parcours protégés de l'application (avec redirection signée B2 pour le téléchargement PDF). Seules les photos d'actualités et de formateurs sont exposées par la route publique des fichiers.
