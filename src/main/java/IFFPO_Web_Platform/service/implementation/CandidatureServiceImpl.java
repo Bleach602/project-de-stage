@@ -111,8 +111,8 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setDateValidation(LocalDate.now());
         candidatureRepository.save(candidature);
         notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
-                "Candidature validée",
-                "Votre candidature a été validée. Nous vous invitons à vous présenter à l'institut afin de procéder au règlement de vos frais d'inscription et de finaliser votre inscription administrative.",
+                "Félicitations ! Candidature validée",
+                messageValidation(candidature),
                 TypeNotification.SUCCESS, "fa-check-circle", "/candidat/dashboard");
 
         // Retourner l'URL WhatsApp
@@ -136,7 +136,8 @@ public class CandidatureServiceImpl implements CandidatureService {
         candidature.setMotifRejet(motifRejet);
         candidatureRepository.save(candidature);
         notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
-                "Candidature rejetée", "Motif : " + motifRejet,
+                "Décision concernant votre candidature",
+                messageRejet(candidature),
                 TypeNotification.ERROR, "fa-times-circle", "/candidat/dashboard");
 
         // Retourner l'URL WhatsApp
@@ -179,8 +180,8 @@ public class CandidatureServiceImpl implements CandidatureService {
 
         candidatureRepository.save(candidature);
         notificationService.creerPourUtilisateur(candidature.getUtilisateur().getEmail(),
-                "Correction demandée", "Votre dossier doit être corrigé : "
-                        + candidature.getDocumentsACorriger() + ". Motif : " + messageCorrection,
+                "Action requise : correction de votre dossier",
+                messageCorrection(candidature),
                 TypeNotification.WARNING, "fa-exclamation-triangle", "/candidat/dashboard");
 
         return genererUrlWhatsApp(id);
@@ -427,75 +428,87 @@ public class CandidatureServiceImpl implements CandidatureService {
     }
 
     /**
-     * Construit le message WhatsApp en fonction du statut
+     * Messages partagés entre les notifications internes et WhatsApp.
+     * Les informations essentielles restent identiques sur les deux canaux.
+     */
+    private String messageValidation(Candidature candidature) {
+        return String.format(
+                "Félicitations ! Votre candidature en « %s » a été validée par l'administration. "
+                        + "Nous vous prions de bien vouloir vous présenter à l'institut afin de régler vos frais d'inscription "
+                        + "et de finaliser votre inscription administrative.",
+                candidature.getSpecialite().getNom()
+        );
+    }
+
+    private String messageRejet(Candidature candidature) {
+        return String.format(
+                "Après examen de votre candidature en « %s », nous sommes au regret de vous informer "
+                        + "qu'elle n'a pas été retenue. Motif : %s. "
+                        + "Nous vous remercions de l'intérêt porté à notre institut.",
+                candidature.getSpecialite().getNom(),
+                candidature.getMotifRejet()
+        );
+    }
+
+    private String libelleDocument(TypeDocument document) {
+        return switch (document) {
+            case CNI -> "Carte nationale d'identité (CNI)";
+            case ACTE_NAISSANCE -> "Acte de naissance";
+            case DIPLOME -> "Diplôme";
+            case RELEVE_NOTES -> "Relevé de notes";
+            case CERTIFICAT_MEDICAL -> "Certificat médical";
+            case PHOTO_IDENTITE -> "Photo d'identité";
+            case FICHE_INSCRIPTION -> "Fiche d'inscription";
+            case RECU_PAIEMENT -> "Reçu de paiement";
+            case PHOTO_FORMATEUR -> "Photo du formateur";
+            case ACTUALITE -> "Document d'actualité";
+            case AUTRE -> "Autre document";
+        };
+    }
+
+    private String documentsACorriger(Candidature candidature) {
+        if (candidature.getDocumentsACorriger() == null
+                || candidature.getDocumentsACorriger().isEmpty()) {
+            return "les documents signalés dans votre espace candidat";
+        }
+        return candidature.getDocumentsACorriger().stream()
+                .map(this::libelleDocument)
+                .sorted()
+                .collect(java.util.stream.Collectors.joining(", "));
+    }
+
+    private String messageCorrection(Candidature candidature) {
+        return String.format(
+                "Après vérification de votre candidature en « %s », certains éléments de votre dossier doivent être corrigés. "
+                        + "Documents concernés : %s. Motif : %s. "
+                        + "Veuillez vous connecter à votre espace candidat, rubrique « Mes documents », "
+                        + "pour transmettre les pièces corrigées. Cette démarche est nécessaire à la poursuite de l'étude de votre dossier.",
+                candidature.getSpecialite().getNom(),
+                documentsACorriger(candidature),
+                candidature.getMessageCorrection()
+        );
+    }
+
+    /**
+     * Prépare un message WhatsApp adapté à la décision administrative.
      */
     private String construireMessage(Candidature candidature) {
         String prenom = candidature.getUtilisateur().getPrenom();
         String nom = candidature.getUtilisateur().getNom();
-        String email = candidature.getUtilisateur().getEmail();
-        String specialite = candidature.getSpecialite().getNom();
 
         if (candidature.getStatutCandidature() == StatutCandidature.VALIDER) {
-            return String.format(
-                    "Bonjour %s %s,\n\n" +
-                            "Votre candidature a été validée. Nous vous invitons à vous présenter à l'institut afin de procéder au règlement de vos frais d'inscription et de finaliser votre inscription administrative.",
-                    prenom, nom
-            );
+            return String.format("Bonjour %s %s,\n\n%s",
+                    prenom, nom, messageValidation(candidature));
         }
 
-        else if (candidature.getStatutCandidature() == StatutCandidature.EN_COURS_DE_CORRECTION) {
-
-            String documents = "vos documents";
-
-            if (candidature.getDocumentsACorriger() != null
-                    && !candidature.getDocumentsACorriger().isEmpty()) {
-
-                documents = candidature.getDocumentsACorriger()
-                        .toString()
-                        .replace("[", "")
-                        .replace("]", "");
-            }
-
-            int tentative = candidature.getNombreTentativesCorrection() + 1;
-
-            return String.format(
-                    "Bonjour %s %s,\n\n" +
-                            "Email : %s\n\n" +
-                            "Sujet : CORRECTION DEMANDÉE SUR VOTRE CANDIDATURE\n\n" +
-                            "Message : Votre dossier pour la Spécialité « %s » nécessite une correction.\n" +
-                            "Documents concernés : %s\n" +
-                            "Motif : %s\n" +
-                            "Tentative : %d/2\n\n" +
-                            "Connectez-vous à votre tableau de bord, rubrique Mes documents, " +
-                            "pour déposer les fichiers corrigés.\n\n" +
-                            "Merci.",
-
-                    prenom, nom, email, specialite,
-                    documents,
-                    candidature.getMessageCorrection(),
-                    tentative
-            );
+        if (candidature.getStatutCandidature() == StatutCandidature.EN_COURS_DE_CORRECTION) {
+            return String.format("Bonjour %s %s,\n\n%s",
+                    prenom, nom, messageCorrection(candidature));
         }
 
-        else {
-            return String.format(
-
-                    "Bonjour %s %s,\n\n" +
-                            "Email : %s\n\n" +
-                            "Sujet :  REJET DE VOTRE CANDIDATURE\n\n" +
-                            "Message :\n" +
-                            "Après étude attentive de votre dossier pour la Spécialité « %s », " +
-                            "nous sommes au regret de vous informer que votre candidature n'a pas été retenue.\n\n" +
-                            " Motif : %s\n\n" +
-                            "Vous pouvez néanmoins déposer une nouvelle candidature si une autre " +
-                            "session est ouverte.\n\n" +
-                            "Merci de votre compréhension.",
-
-                    prenom, nom, email, specialite, candidature.getMotifRejet()
-            );
-        }
+        return String.format("Bonjour %s %s,\n\n%s",
+                prenom, nom, messageRejet(candidature));
     }
-
 }
 
 
