@@ -13,8 +13,8 @@ import java.util.concurrent.Semaphore;
 @Service
 public class ImageOptimizationService {
     private static final int MAX_DIMENSION = 1920;
-    private static final long MAX_PIXELS = 20_000_000L;
-    private static final Semaphore SLOTS = new Semaphore(2, true);
+    private static final long MAX_PIXELS = 16_000_000L;
+    private static final Semaphore SLOTS = new Semaphore(1, true);
 
     public OptimizedImage optimize(Path source) throws IOException {
         boolean acquired = false;

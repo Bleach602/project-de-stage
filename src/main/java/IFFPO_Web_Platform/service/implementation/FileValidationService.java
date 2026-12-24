@@ -28,9 +28,9 @@ public class FileValidationService {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Le fichier image est obligatoire.");
         }
-        if (file.getSize() > maxImageSize.toBytes()) {
+        if (file.getSize() > maxFileSize.toBytes()) {
             throw new IllegalArgumentException("Le fichier dépasse la taille maximale autorisée de "
-                    + maxImageSize.toMegabytes() + " Mo.");
+                    + maxFileSize.toMegabytes() + " Mo.");
         }
 
         String filename = file.getOriginalFilename();

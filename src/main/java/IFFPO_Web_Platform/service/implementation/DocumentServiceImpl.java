@@ -24,6 +24,10 @@ import org.springframework.web.multipart.MultipartFile;
 import org.apache.tika.Tika;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.net.URI;
 import java.time.Duration;
 import java.util.Collections;
@@ -45,6 +49,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final StorageProperties storageProperties;
     private final LocalStorageAccess localStorageAccess;
     private final NotificationService notificationService;
+    private final ImageOptimizationService imageOptimizationService;
 
     public Resource telecharger(Long documentId) {
         Document document = findDocument(documentId);
@@ -78,9 +83,9 @@ public class DocumentServiceImpl implements DocumentService {
 
         String oldKey = document.getStorageKey();
         String oldProvider = document.getStorageProvider();
-        String newKey = buildKey(type, nouveauFichier.getOriginalFilename());
-        String contentType = contentType(nouveauFichier);
-        storageService.store(nouveauFichier.getBytes(), newKey, contentType);
+        StoredUpload upload = storeUpload(nouveauFichier, type);
+        String newKey = upload.key();
+        String contentType = upload.contentType();
 
         document.setNomFichier(nouveauFichier.getOriginalFilename());
         document.setStorageKey(newKey);
@@ -182,9 +187,9 @@ public class DocumentServiceImpl implements DocumentService {
     private void replaceStoredFile(Document document, MultipartFile file) throws IOException {
         String oldKey = document.getStorageKey();
         String oldProvider = document.getStorageProvider();
-        String newKey = buildKey(document.getTypeDocument(), file.getOriginalFilename());
-        String mime = contentType(file);
-        storageService.store(file.getBytes(), newKey, mime);
+        StoredUpload upload = storeUpload(file, document.getTypeDocument());
+        String newKey = upload.key();
+        String mime = upload.contentType();
         document.setNomFichier(file.getOriginalFilename());
         document.setStorageKey(newKey);
         document.setStorageProvider(storageProperties.getProvider());
@@ -264,9 +269,47 @@ public class DocumentServiceImpl implements DocumentService {
         return folder + "/" + UUID.randomUUID() + ext;
     }
 
-    private String contentType(MultipartFile file) throws IOException {
-        return new Tika().detect(file.getBytes(), file.getOriginalFilename());
+    private StoredUpload storeUpload(MultipartFile file, TypeDocument type) throws IOException {
+        if (file.getSize() > 3L * 1024 * 1024) {
+            throw new IllegalArgumentException("Chaque fichier ne doit pas dépasser 3 Mo.");
+        }
+        Path temporary = Files.createTempFile("iffpo-replacement-", ".tmp");
+        try {
+            try (InputStream input = file.getInputStream()) {
+                Files.copy(input, temporary, StandardCopyOption.REPLACE_EXISTING);
+            }
+            String mime;
+            try (InputStream input = Files.newInputStream(temporary)) {
+                mime = new Tika().detect(input, file.getOriginalFilename());
+            }
+            Path storedFile = temporary;
+            String extension = extensionOf(file.getOriginalFilename());
+            ImageOptimizationService.OptimizedImage optimized = null;
+            if (type == TypeDocument.ACTUALITE || type == TypeDocument.PHOTO_FORMATEUR) {
+                optimized = imageOptimizationService.optimize(temporary);
+                storedFile = optimized.path();
+                mime = optimized.contentType();
+                extension = optimized.extension();
+            }
+            String key = buildKey(type, "upload" + extension);
+            try {
+                storageService.store(storedFile, key, mime);
+            } finally {
+                if (optimized != null) optimized.close();
+            }
+            return new StoredUpload(key, mime);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
+
+    private String extensionOf(String filename) {
+        if (filename == null || filename.lastIndexOf('.') < 0) return "";
+        String extension = filename.substring(filename.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+        return extension.matches("\\.[a-z0-9]{1,10}") ? extension : "";
+    }
+
+    private record StoredUpload(String key, String contentType) {}
 
     private String safeFilename(String filename) {
         return filename == null ? "document" : filename.replaceAll("[\\r\\n\\\"\\\\]", "_");
