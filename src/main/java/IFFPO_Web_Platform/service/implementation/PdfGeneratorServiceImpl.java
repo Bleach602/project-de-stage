@@ -610,19 +610,25 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
                 return;
             }
 
-            byte[] contenu = "LOCAL".equalsIgnoreCase(provider)
-                    ? localStorageAccess.read(pdfEntity.getStorageKey())
-                    : storageService.read(pdfEntity.getStorageKey());
-
-            if (contenu == null || contenu.length == 0) {
-                throw new IOException("Le PDF est vide.");
+            if ("LOCAL".equalsIgnoreCase(provider)) {
+                long size = localStorageAccess.size(pdfEntity.getStorageKey());
+                if (size == 0) throw new IOException("Le PDF est vide.");
+                response.setContentType("application/pdf");
+                response.setHeader("Content-Disposition", "attachment; filename=\"" + pdfEntity.getNomFichier() + "\"");
+                response.setContentLengthLong(size);
+                try (var input = localStorageAccess.openRead(pdfEntity.getStorageKey())) {
+                    input.transferTo(response.getOutputStream());
+                }
+                response.getOutputStream().flush();
+            } else {
+                byte[] contenu = storageService.read(pdfEntity.getStorageKey());
+                if (contenu == null || contenu.length == 0) throw new IOException("Le PDF est vide.");
+                response.setContentType("application/pdf");
+                response.setHeader("Content-Disposition", "attachment; filename=\"" + pdfEntity.getNomFichier() + "\"");
+                response.setContentLength(contenu.length);
+                response.getOutputStream().write(contenu);
+                response.getOutputStream().flush();
             }
-
-            response.setContentType("application/pdf");
-            response.setHeader("Content-Disposition", "attachment; filename=\"" + pdfEntity.getNomFichier() + "\"");
-            response.setContentLength(contenu.length);
-            response.getOutputStream().write(contenu);
-            response.getOutputStream().flush();
 
             log.info("PDF téléchargé : {}", pdfEntity.getNomFichier());
 

@@ -3,6 +3,7 @@ package IFFPO_Web_Platform.storage;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -19,6 +20,14 @@ public class LocalStorageAccess {
         this.root = (configured == null || configured.isBlank())
                 ? Path.of(System.getProperty("user.home"), ".iffpo", "storage").toAbsolutePath().normalize()
                 : Path.of(configured).toAbsolutePath().normalize();
+    }
+
+    public InputStream openRead(String key) throws IOException {
+        return Files.newInputStream(resolve(key));
+    }
+
+    public long size(String key) throws IOException {
+        return Files.size(resolve(key));
     }
 
     public byte[] read(String key) {

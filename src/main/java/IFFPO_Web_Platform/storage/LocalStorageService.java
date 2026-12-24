@@ -4,6 +4,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -67,6 +68,14 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
+    public InputStream openRead(String key) throws IOException {
+        return Files.newInputStream(resolve(key));
+    }
+
+    public long size(String key) throws IOException {
+        return Files.size(resolve(key));
+    }
+
     public byte[] read(String key) {
         try { return Files.readAllBytes(resolve(key)); }
         catch (IOException e) { throw new IllegalStateException("Fichier introuvable ou illisible.", e); }

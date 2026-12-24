@@ -10,11 +10,14 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.Duration;
 
 @RestController
@@ -27,7 +30,7 @@ public class PublicStorageController {
     private final LocalStorageAccess localStorageAccess;
 
     @GetMapping("/public/**")
-    public ResponseEntity<byte[]> afficherImagePublique(HttpServletRequest request) {
+    public ResponseEntity<?> afficherImagePublique(HttpServletRequest request) {
         String prefix = request.getContextPath() + "/fichiers/public/";
         String uri = request.getRequestURI();
         if (!uri.startsWith(prefix)) return ResponseEntity.notFound().build();
@@ -59,9 +62,19 @@ public class PublicStorageController {
                     .build();
         }
 
-        byte[] bytes = "LOCAL".equalsIgnoreCase(provider)
-                ? localStorageAccess.read(key)
-                : storageService.read(key);
+        if ("LOCAL".equalsIgnoreCase(provider)) {
+            try {
+                long size = localStorageAccess.size(key);
+                StreamingResponseBody body = output -> {
+                    try (InputStream input = localStorageAccess.openRead(key)) { input.transferTo(output); }
+                };
+                return ResponseEntity.ok().contentType(mediaType).contentLength(size)
+                        .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
+                        .header("X-Content-Type-Options", "nosniff").body(body);
+            } catch (IOException e) { return ResponseEntity.notFound().build(); }
+        }
+        byte[] bytes = storageService.read(key);
         return ResponseEntity.ok()
                 .contentType(mediaType)
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())

@@ -13,6 +13,9 @@ import org.apache.tika.Tika;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,13 +73,20 @@ public class FileStorageServiceImpl implements FileStorageService {
     private Document saveDocumentInternal(MultipartFile file, TypeDocument typeDocument, String dossier, Consumer<String> onStored) {
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("Le fichier est obligatoire.");
         if (typeDocument == null) throw new IllegalArgumentException("Le type du document est obligatoire.");
+        Path temporary = null;
         try {
             String folder = folderFor(typeDocument, dossier);
             String extension = extension(file.getOriginalFilename());
             String key = folder + "/" + UUID.randomUUID() + extension;
-            byte[] content = file.getBytes();
-            String contentType = new Tika().detect(content, file.getOriginalFilename());
-            storageService.store(content, key, contentType);
+            temporary = Files.createTempFile("iffpo-upload-", ".tmp");
+            try (InputStream input = file.getInputStream()) {
+                Files.copy(input, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            String contentType;
+            try (InputStream input = Files.newInputStream(temporary)) {
+                contentType = new Tika().detect(input, file.getOriginalFilename());
+            }
+            storageService.store(temporary, key, contentType);
             onStored.accept(key);
             Document document = new Document();
             document.setTypeDocument(typeDocument);
@@ -88,6 +98,11 @@ public class FileStorageServiceImpl implements FileStorageService {
             return documentRepository.save(document);
         } catch (IOException e) {
             throw new IllegalStateException("Impossible de lire le fichier envoyé.", e);
+        } finally {
+            if (temporary != null) {
+                try { Files.deleteIfExists(temporary); }
+                catch (IOException e) { log.warn("Impossible de supprimer le fichier temporaire {}", temporary, e); }
+            }
         }
     }
 
