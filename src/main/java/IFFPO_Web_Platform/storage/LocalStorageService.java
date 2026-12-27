@@ -67,7 +67,7 @@ public class LocalStorageService implements StorageService {
         }
     }
 
-    @Override
+
     public InputStream openRead(String key) throws IOException {
         return Files.newInputStream(resolve(key));
     }

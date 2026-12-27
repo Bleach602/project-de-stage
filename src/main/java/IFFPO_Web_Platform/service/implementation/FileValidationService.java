@@ -19,7 +19,9 @@ public class FileValidationService {
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("png", "jpg", "jpeg");
     private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
             "image/png",
-            "image/jpeg"
+            "image/jpeg",
+            "image/jpg"
+
     );
 
     private final Tika tika = new Tika();
