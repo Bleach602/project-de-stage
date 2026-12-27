@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.repository;
+package IFFPO_Web_Platform.utilisateur.repository;
 
 import IFFPO_Web_Platform.entity.Permissions;
 import org.springframework.data.jpa.repository.JpaRepository;

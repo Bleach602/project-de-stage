@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.utilisateur.dto;
 
 
 import jakarta.validation.constraints.Email;

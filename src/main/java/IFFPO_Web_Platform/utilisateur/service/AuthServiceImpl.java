@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.utilisateur.service;
 
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.entity.Role;

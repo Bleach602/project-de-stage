@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.utilisateur.controller;
 
 import IFFPO_Web_Platform.dto.UserCreateDTO;
 import IFFPO_Web_Platform.dto.UserUpdateDTO;

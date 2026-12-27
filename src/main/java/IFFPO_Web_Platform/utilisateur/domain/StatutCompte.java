@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity.enums;
+package IFFPO_Web_Platform.utilisateur.domain;
 
 public enum StatutCompte {
 

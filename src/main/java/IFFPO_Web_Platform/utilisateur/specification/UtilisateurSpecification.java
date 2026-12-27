@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.specification;
+package IFFPO_Web_Platform.utilisateur.specification;
 
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.entity.enums.StatutCompte;
