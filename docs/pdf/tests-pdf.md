@@ -22,7 +22,7 @@ Installer k6 sur le poste de test. Sur un environnement isolé, avec un compte j
 ```bash
 export BASE_URL='http://localhost:8080'
 export SESSION_COOKIE='JSESSIONID=...'
-k6 run -e BASE_URL -e SESSION_COOKIE -e VUS=5 -e DURATION=30s tests/charge/pdf-status.js
+k6 run -e BASE_URL -e SESSION_COOKIE -e VUS=5 -e DURATION=30s tests/charge/pdf/pdf-status.js
 ```
 Ne pas commiter les cookies. Monter progressivement 5, 10 puis 20 VUs seulement si le palier précédent est stable. Ce script ne teste que la lecture de l'état PDF ; il n'envoie ni documents ni SSE. Les seuils p95 < 1 s et erreur < 1 % sont des objectifs initiaux, pas des garanties. Observer CPU, RAM, connexions DB, latence et logs ; arrêter en cas de saturation. Ne jamais lancer de charge sur la production sans autorisation explicite.
 

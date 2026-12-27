@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity.enums;
+package IFFPO_Web_Platform.pdf.domain;
 
 /**
  * État de génération de la fiche PDF officielle.

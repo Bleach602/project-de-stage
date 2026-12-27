@@ -1,6 +1,6 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.pdf.events;
 
-import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
+import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 

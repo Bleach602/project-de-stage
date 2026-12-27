@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.pdf.generation;
 
 
 import IFFPO_Web_Platform.entity.FicheInscription;

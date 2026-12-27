@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.pdf.generation.impl;
 
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.entity.FicheInscription;
@@ -8,7 +8,7 @@ import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
 import IFFPO_Web_Platform.storage.StorageService;
 import IFFPO_Web_Platform.storage.StorageProperties;
 import IFFPO_Web_Platform.storage.LocalStorageAccess;
-import IFFPO_Web_Platform.service.PdfGeneratorService;
+import IFFPO_Web_Platform.pdf.generation.PdfGeneratorService;
 
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;

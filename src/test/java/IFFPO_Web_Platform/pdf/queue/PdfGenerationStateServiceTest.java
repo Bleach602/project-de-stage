@@ -1,7 +1,7 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.pdf.queue;
 
 import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
+import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
 import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

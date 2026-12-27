@@ -1,9 +1,9 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.pdf.queue;
 
 import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
+import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
 import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
-import IFFPO_Web_Platform.service.PdfGeneratorService;
+import IFFPO_Web_Platform.pdf.generation.PdfGeneratorService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
