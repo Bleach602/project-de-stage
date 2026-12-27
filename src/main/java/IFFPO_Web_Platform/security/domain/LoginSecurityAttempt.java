@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity;
+package IFFPO_Web_Platform.security.domain;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

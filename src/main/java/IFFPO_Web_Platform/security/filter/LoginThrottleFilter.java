@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.config;
+package IFFPO_Web_Platform.security.filter;
 
 import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
 import jakarta.servlet.FilterChain;

@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.config;
+package IFFPO_Web_Platform.security.config;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

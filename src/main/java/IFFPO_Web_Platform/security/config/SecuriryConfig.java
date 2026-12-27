@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.config;
+package IFFPO_Web_Platform.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

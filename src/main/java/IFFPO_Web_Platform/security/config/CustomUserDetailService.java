@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.config;
+package IFFPO_Web_Platform.security.config;
 
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.repository.UtilisateurRepository;
