@@ -40,6 +40,6 @@ public class AuditController {
         model.addAttribute("totalAuditEvents", auditService.compter());
         model.addAttribute("auditActorsCount", auditService.compterActeurs());
         model.addAttribute("lastAuditEvent", auditService.derniereActivite());
-        return "audit/admin/index";
+        return "admin/audit/index";
     }
 }

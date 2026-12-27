@@ -46,7 +46,7 @@ public class HomeController {
         model.addAttribute("formateurs", formateurs);
         List<ActualiteDTO> actualites = actualiteService.trouverActualites(0, 3, null).getContent();
         model.addAttribute("actualites", actualites);
-        return "vitrine/public/index";
+        return "Home/index";
     }
 
     @GetMapping("/offres")
@@ -57,7 +57,7 @@ public class HomeController {
             model.addAttribute("filiereFiltreeId", filiereId);
         }
         model.addAttribute("filieres", filieres);
-        return "vitrine/public/offres";
+        return "Home/offres";
     }
 
     @GetMapping("/archive")
@@ -68,7 +68,7 @@ public class HomeController {
         Page<ActualiteDTO> archives = actualiteService.trouverArchives(page, size, motCle);
         model.addAttribute("archives", archives);
         model.addAttribute("motCle", motCle);
-        return "actualite/public/archive";
+        return "Home/archive";
     }
 
     @PostMapping("/api/contact/whatsapp")
@@ -80,6 +80,6 @@ public class HomeController {
 
     @GetMapping("/orientation")
     public String orientation() {
-        return "vitrine/public/orientation";
+        return "Home/orientation";
     }
 }

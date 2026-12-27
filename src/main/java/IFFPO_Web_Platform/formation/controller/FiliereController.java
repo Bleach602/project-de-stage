@@ -73,8 +73,11 @@ public class FiliereController {
                                RedirectAttributes redirectAttributes){
 
         if (bindingResult.hasErrors()){
-            model.addAttribute("filieres", filiereService.toutesFilieres());
-            return "admin/filiere/liste";
+            String message = bindingResult.getFieldError() != null
+                    ? bindingResult.getFieldError().getDefaultMessage()
+                    : "Les informations de la filière sont invalides.";
+            redirectAttributes.addFlashAttribute("errorMessage", message);
+            return "redirect:/dashboard/filieres";
         }
 
         try {
@@ -100,7 +103,7 @@ public class FiliereController {
             return "redirect:/dashboard/filieres";
         }
 
-        return "admin/filiere/updateFiliere";
+        return "redirect:/dashboard/filieres?filiereId=" + id;
     }
 
     @PostMapping("/modifier")
@@ -109,7 +112,8 @@ public class FiliereController {
                                   RedirectAttributes redirectAttributes) {
 
         if (result.hasErrors()){
-            return "admin/filiere/updateFiliere";
+            redirectAttributes.addFlashAttribute("errorMessage", "Les informations de la filière sont invalides.");
+            return "redirect:/dashboard/filieres?filiereId=" + filiereDTO.getId();
         }
 
         try {

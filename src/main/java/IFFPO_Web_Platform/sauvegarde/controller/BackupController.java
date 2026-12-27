@@ -40,7 +40,7 @@ public class BackupController {
         model.addAttribute("lastBackupAt", history.isEmpty() ? null : history.get(0).getCreatedAt());
         model.addAttribute("lastBackupName", history.isEmpty() ? null : history.get(0).getFileName());
         model.addAttribute("backupSchedule", scheduleService.getSchedule());
-        return "sauvegarde/admin/index";
+        return "admin/configuration/index";
     }
 
     @PostMapping("/parametres/sauvegardes")

@@ -47,7 +47,7 @@ public class SpecialiteController {
                 model.addAttribute("specialiteDTO", new SpecialiteDTO());
             }
 
-            return "admin/specialite/liste";
+            return "redirect:/dashboard/filieres?filiereId=" + filiereId;
         } catch (RuntimeException e) {
             return "redirect:/dashboard/filieres";
         }
@@ -60,7 +60,7 @@ public class SpecialiteController {
             FiliereDTO filiereDTO = filiereService.trouverParId(filiereId);
             model.addAttribute("filiere", filiereDTO);
             model.addAttribute("specialiteDTO", new SpecialiteDTO());
-            return "admin/specialite/create";
+            return "redirect:/dashboard/filieres?filiereId=" + filiereId;
 
         } catch (RuntimeException e) {
             return "redirect:/dashboard/filieres?filiereId=" + filiereId;
