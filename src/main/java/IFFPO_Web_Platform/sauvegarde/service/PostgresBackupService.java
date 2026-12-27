@@ -1,8 +1,8 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.sauvegarde.service;
 
-import IFFPO_Web_Platform.entity.BackupRecord;
-import IFFPO_Web_Platform.repository.BackupRecordRepository;
-import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.sauvegarde.domain.BackupRecord;
+import IFFPO_Web_Platform.sauvegarde.repository.BackupRecordRepository;
+import IFFPO_Web_Platform.stockage.provider.StorageService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

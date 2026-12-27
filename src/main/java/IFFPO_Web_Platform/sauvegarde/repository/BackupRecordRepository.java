@@ -1,6 +1,6 @@
-package IFFPO_Web_Platform.repository;
+package IFFPO_Web_Platform.sauvegarde.repository;
 
-import IFFPO_Web_Platform.entity.BackupRecord;
+import IFFPO_Web_Platform.sauvegarde.domain.BackupRecord;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;

@@ -1,12 +1,11 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.sauvegarde.service;
 
-import IFFPO_Web_Platform.entity.BackupSchedule;
-import IFFPO_Web_Platform.repository.BackupScheduleRepository;
+import IFFPO_Web_Platform.sauvegarde.domain.BackupSchedule;
+import IFFPO_Web_Platform.sauvegarde.repository.BackupScheduleRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
