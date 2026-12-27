@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform;
+package IFFPO_Web_Platform.common.config;
 
 
 import jakarta.annotation.PostConstruct;

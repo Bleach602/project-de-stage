@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.util;
+package IFFPO_Web_Platform.common.util;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

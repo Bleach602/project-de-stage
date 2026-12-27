@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.Exception;
+package IFFPO_Web_Platform.common.exception;
 
 public class PaymentNotFoundException extends RuntimeException{
 
