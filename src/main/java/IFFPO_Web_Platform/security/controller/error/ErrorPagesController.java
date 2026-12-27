@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.security.controller.error;
 
 
 import org.springframework.stereotype.Controller;
