@@ -1,12 +1,12 @@
-package IFFPO_Web_Platform.init;
+package IFFPO_Web_Platform.utilisateur.bootstrap;
 
-import IFFPO_Web_Platform.entity.Permissions;
-import IFFPO_Web_Platform.entity.Role;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.entity.enums.StatutCompte;
-import IFFPO_Web_Platform.repository.PermissionRepository;
-import IFFPO_Web_Platform.repository.RoleRepository;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.utilisateur.domain.Permissions;
+import IFFPO_Web_Platform.utilisateur.domain.Role;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.domain.StatutCompte;
+import IFFPO_Web_Platform.utilisateur.repository.PermissionRepository;
+import IFFPO_Web_Platform.utilisateur.repository.RoleRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
