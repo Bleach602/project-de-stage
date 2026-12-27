@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.config;
+package IFFPO_Web_Platform.common.web.advice;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import IFFPO_Web_Platform.config.CustomUserDetails;
-import IFFPO_Web_Platform.entity.Utilisateur;
+import IFFPO_Web_Platform.security.config.CustomUserDetails;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 
 @ControllerAdvice
 @RequiredArgsConstructor

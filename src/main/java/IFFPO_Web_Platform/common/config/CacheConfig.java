@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.config;
+package IFFPO_Web_Platform.common.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.cache.CacheManager;

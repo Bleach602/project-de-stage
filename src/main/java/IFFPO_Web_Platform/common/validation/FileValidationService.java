@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.common.validation;
 
 import org.apache.tika.Tika;
 import org.springframework.stereotype.Service;

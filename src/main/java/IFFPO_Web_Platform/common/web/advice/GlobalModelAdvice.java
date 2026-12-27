@@ -1,6 +1,6 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.common.web.advice;
 
-import IFFPO_Web_Platform.service.NotificationService;
+import IFFPO_Web_Platform.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
