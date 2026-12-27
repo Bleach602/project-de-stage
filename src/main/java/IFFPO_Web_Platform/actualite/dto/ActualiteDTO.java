@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.actualite.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;

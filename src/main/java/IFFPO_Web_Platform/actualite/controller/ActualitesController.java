@@ -1,7 +1,7 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.actualite.controller;
 
-import IFFPO_Web_Platform.dto.ActualiteDTO;
-import IFFPO_Web_Platform.service.ActualiteService;
+import IFFPO_Web_Platform.actualite.dto.ActualiteDTO;
+import IFFPO_Web_Platform.actualite.service.ActualiteService;
 import IFFPO_Web_Platform.service.implementation.AuditService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

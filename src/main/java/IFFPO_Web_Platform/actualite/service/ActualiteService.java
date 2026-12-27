@@ -1,6 +1,6 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.actualite.service;
 
-import IFFPO_Web_Platform.dto.ActualiteDTO;
+import IFFPO_Web_Platform.actualite.dto.ActualiteDTO;
 import org.springframework.data.domain.Page;
 
 import java.io.IOException;

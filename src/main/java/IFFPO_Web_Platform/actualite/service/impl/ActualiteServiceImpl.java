@@ -1,14 +1,14 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.actualite.service.impl;
 
-import IFFPO_Web_Platform.dto.ActualiteDTO;
-import IFFPO_Web_Platform.entity.Actualites;
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
-import IFFPO_Web_Platform.repository.ActualiteRepository;
-import IFFPO_Web_Platform.service.ActualiteService;
-import IFFPO_Web_Platform.service.DocumentService;
-import IFFPO_Web_Platform.service.FileStorageService;
-import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.actualite.dto.ActualiteDTO;
+import IFFPO_Web_Platform.actualite.domain.Actualites;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
+import IFFPO_Web_Platform.actualite.repository.ActualiteRepository;
+import IFFPO_Web_Platform.actualite.service.ActualiteService;
+import IFFPO_Web_Platform.document.service.DocumentService;
+import IFFPO_Web_Platform.stockage.service.FileStorageService;
+import IFFPO_Web_Platform.stockage.provider.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
 import IFFPO_Web_Platform.config.CacheConfig;

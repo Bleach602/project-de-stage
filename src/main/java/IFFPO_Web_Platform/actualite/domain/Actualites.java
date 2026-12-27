@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity;
+package IFFPO_Web_Platform.actualite.domain;
 
 
 import jakarta.persistence.*;

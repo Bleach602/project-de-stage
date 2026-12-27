@@ -1,6 +1,6 @@
-package IFFPO_Web_Platform.repository;
+package IFFPO_Web_Platform.actualite.repository;
 
-import IFFPO_Web_Platform.entity.Actualites;
+import IFFPO_Web_Platform.actualite.domain.Actualites;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
