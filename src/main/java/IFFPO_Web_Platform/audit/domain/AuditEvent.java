@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity;
+package IFFPO_Web_Platform.audit.domain;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -10,31 +10,15 @@ import java.time.LocalDateTime;
         @Index(name = "idx_audit_actor_email", columnList = "actor_email")
 })
 public class AuditEvent {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @Column(name = "actor_name", nullable = false, length = 180)
-    private String actorName;
-
-    @Column(name = "actor_email", nullable = false, length = 180)
-    private String actorEmail;
-
-    @Column(name = "action_type", nullable = false, length = 40)
-    private String actionType;
-
-    @Column(name = "action_label", nullable = false, length = 180)
-    private String actionLabel;
-
-    @Column(name = "target_label", length = 500)
-    private String targetLabel;
-
-    @Column(name = "target_id", length = 80)
-    private String targetId;
-
-    @Column(name = "created_at", nullable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
-
+    @Column(name = "actor_name", nullable = false, length = 180) private String actorName;
+    @Column(name = "actor_email", nullable = false, length = 180) private String actorEmail;
+    @Column(name = "action_type", nullable = false, length = 40) private String actionType;
+    @Column(name = "action_label", nullable = false, length = 180) private String actionLabel;
+    @Column(name = "target_label", length = 500) private String targetLabel;
+    @Column(name = "target_id", length = 80) private String targetId;
+    @Column(name = "created_at", nullable = false) private LocalDateTime createdAt = LocalDateTime.now();
     public Long getId() { return id; }
     public String getActorName() { return actorName; }
     public void setActorName(String actorName) { this.actorName = actorName; }
