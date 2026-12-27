@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.vitrine.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class SitemapController {
-
     @GetMapping(value = "/sitemap.xml", produces = MediaType.APPLICATION_XML_VALUE)
     @ResponseBody
     public String generateSitemap(HttpServletRequest request) {

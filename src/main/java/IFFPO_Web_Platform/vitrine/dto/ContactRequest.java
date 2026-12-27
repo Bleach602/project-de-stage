@@ -1,14 +1,11 @@
-package IFFPO_Web_Platform.dto.Vitrine;
+package IFFPO_Web_Platform.vitrine.dto;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-
-//pour les données de la vitrine section nous contactez
 public class ContactRequest {
-
     private String nom;
     private String prenom;
     private String email;
