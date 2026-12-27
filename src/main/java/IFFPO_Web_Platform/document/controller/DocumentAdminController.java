@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.document.controller;
 
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.repository.DocumentRepository;

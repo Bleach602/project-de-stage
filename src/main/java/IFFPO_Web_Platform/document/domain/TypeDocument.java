@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity.enums;
+package IFFPO_Web_Platform.document.domain;
 
 public enum TypeDocument {
     RECU_PAIEMENT,
