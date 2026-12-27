@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.formation.controller;
 
 import IFFPO_Web_Platform.dto.FiliereDTO;
 import IFFPO_Web_Platform.dto.SpecialiteDTO;

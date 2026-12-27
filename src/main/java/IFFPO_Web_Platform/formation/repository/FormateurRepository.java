@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.repository;
+package IFFPO_Web_Platform.formation.repository;
 
 import IFFPO_Web_Platform.entity.Formateur;
 import org.springframework.data.domain.Page;

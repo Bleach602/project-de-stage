@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.formation.service;
 
 import IFFPO_Web_Platform.config.CacheConfig;
 import IFFPO_Web_Platform.dto.FiliereDTO;

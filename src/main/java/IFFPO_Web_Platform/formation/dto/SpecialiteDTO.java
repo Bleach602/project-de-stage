@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.formation.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

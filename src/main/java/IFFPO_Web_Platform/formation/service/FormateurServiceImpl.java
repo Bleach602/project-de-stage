@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.formation.service;
 
 import IFFPO_Web_Platform.dto.FormateurDTO;
 import IFFPO_Web_Platform.entity.Document;

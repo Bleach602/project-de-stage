@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.formation.dto;
 
 import IFFPO_Web_Platform.entity.enums.StatutFiliere;
 import jakarta.validation.constraints.Min;
