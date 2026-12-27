@@ -1,14 +1,14 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.statistique.service.impl;
 
-import IFFPO_Web_Platform.dto.PointStatistiqueDTO;
-import IFFPO_Web_Platform.dto.StatistiqueDTO;
-import IFFPO_Web_Platform.dto.StatistiqueGraphiquesDTO;
+import IFFPO_Web_Platform.statistique.dto.PointStatistiqueDTO;
+import IFFPO_Web_Platform.statistique.dto.StatistiqueDTO;
+import IFFPO_Web_Platform.statistique.dto.StatistiqueGraphiquesDTO;
 import IFFPO_Web_Platform.entity.SessionCandidature;
 import IFFPO_Web_Platform.entity.enums.StatutCandidature;
 import IFFPO_Web_Platform.entity.enums.StatutFiliere;
 import IFFPO_Web_Platform.entity.enums.StatutSession;
 import IFFPO_Web_Platform.repository.*;
-import IFFPO_Web_Platform.service.StatistiqueService;
+import IFFPO_Web_Platform.statistique.service.StatistiqueService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

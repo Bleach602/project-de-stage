@@ -1,7 +1,7 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.statistique.controller;
 
-import IFFPO_Web_Platform.dto.StatistiqueGraphiquesDTO;
-import IFFPO_Web_Platform.service.StatistiqueService;
+import IFFPO_Web_Platform.statistique.dto.StatistiqueGraphiquesDTO;
+import IFFPO_Web_Platform.statistique.service.StatistiqueService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;

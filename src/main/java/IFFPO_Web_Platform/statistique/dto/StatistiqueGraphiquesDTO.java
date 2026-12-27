@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.statistique.dto;
 
 import lombok.Getter;
 import lombok.Setter;
