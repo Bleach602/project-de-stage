@@ -1,17 +1,13 @@
 services:
-  # ============================================================
-  # BASE DE DONNÉES POSTGRESQL
-  # ============================================================
   postgres:
     image: postgres:16-alpine
-    container_name: ifppo-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:?Définir DB_NAME dans .env}
+      POSTGRES_USER: ${DB_USERNAME:?Définir DB_USERNAME dans .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Définir DB_PASSWORD dans .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${DB_FORWARD_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -23,14 +19,10 @@ services:
       retries: 5
       start_period: 20s
 
-  # ============================================================
-  # APPLICATION SPRING BOOT
-  # ============================================================
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ifppo-app
     restart: unless-stopped
     depends_on:
       postgres:
@@ -38,30 +30,27 @@ services:
     env_file:
       - .env
     environment:
-      SPRING_PROFILES_ACTIVE: docker
-      # On force les valeurs depuis le .env (déjà chargé par env_file)
+      SPRING_PROFILES_ACTIVE: dev
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       SERVER_PORT: 8080
-      JAVA_OPTS: "-Xms256m -Xmx512m -XX:+UseG1GC -XX:+UseContainerSupport -Djava.net.preferIPv4Stack=true"
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-B2}
+      STORAGE_LOCAL_PATH: /home/spring/.iffpo/storage
+      APP_UPLOAD_DIR: /app/uploads
+      JAVA_TOOL_OPTIONS: "-XX:InitialRAMPercentage=20 -XX:MaxRAMPercentage=70 -XX:+UseG1GC -Djava.net.preferIPv4Stack=true"
     ports:
       - "8080:8080"
     volumes:
-      - ./storage:/root/.iffpo/storage
+      # Conservé uniquement pour le mode LOCAL et les éventuels fichiers temporaires.
+      - ./storage:/home/spring/.iffpo/storage
+      - ./uploads:/app/uploads
     networks:
       - ifppo-network
 
-# ============================================================
-# VOLUMES
-# ============================================================
 volumes:
   postgres_data:
-    driver: local
 
-# ============================================================
-# RÉSEAUX
-# ============================================================
 networks:
   ifppo-network:
     driver: bridge

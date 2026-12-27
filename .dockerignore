@@ -1,7 +1,12 @@
-# Fichiers de build
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
 
-
-# Fichiers IDE
+# Dépôts et outils de développement
+.git
+.gitignore
+.gitattributes
 .idea/
 *.iml
 .vscode/
@@ -9,36 +14,24 @@
 .classpath
 .project
 
-# Fichiers de configuration
-*.log
-*.tmp
-*.swp
-*.swo
+# Résultats et caches de build
+target/
+.mvn/
+mvnw
+mvnw.cmd
 
-# Dossiers temporaires
+# Données et fichiers locaux
+storage/
+uploads/
+backups/
+logs/
 tmp/
 temp/
-logs/
-
-# Git
-.git/
-.gitignore
-.gitattributes
-
-# Docker
-Dockerfile
-docker-compose.yml
-.dockerignore
-
-# Données
-uploads/
+*.log
+*.tmp
 *.db
 *.sqlite
 
 # Système
 .DS_Store
 Thumbs.db
-mvnw
-mvnw.cmd
-HELP.md
-.mvn/
