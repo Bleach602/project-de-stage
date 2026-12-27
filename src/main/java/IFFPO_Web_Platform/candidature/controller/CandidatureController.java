@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.candidature.controller;
 
 import IFFPO_Web_Platform.entity.Candidature;
 import IFFPO_Web_Platform.entity.FicheInscription;

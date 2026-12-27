@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.repository;
+package IFFPO_Web_Platform.candidature.repository;
 
 import IFFPO_Web_Platform.entity.Candidature;
 import IFFPO_Web_Platform.entity.Specialite;

@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.candidature.service;
 
 import IFFPO_Web_Platform.entity.Utilisateur;
 import IFFPO_Web_Platform.repository.CandidatRepository;

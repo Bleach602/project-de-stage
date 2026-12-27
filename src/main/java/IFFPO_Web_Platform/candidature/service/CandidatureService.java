@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.candidature.service;
 
 import IFFPO_Web_Platform.entity.Candidature;
 import IFFPO_Web_Platform.entity.enums.StatutCandidature;

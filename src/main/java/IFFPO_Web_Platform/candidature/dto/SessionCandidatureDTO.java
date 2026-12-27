@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.candidature.dto;
 
 import IFFPO_Web_Platform.entity.enums.StatutSession;
 import jakarta.validation.constraints.NotBlank;

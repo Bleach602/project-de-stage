@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.candidature.service;
 
 import IFFPO_Web_Platform.dto.SessionCandidatureDTO;
 import IFFPO_Web_Platform.entity.SessionCandidature;

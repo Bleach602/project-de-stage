@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity;
+package IFFPO_Web_Platform.candidature.domain;
 
 import IFFPO_Web_Platform.entity.enums.StatutCandidature;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;

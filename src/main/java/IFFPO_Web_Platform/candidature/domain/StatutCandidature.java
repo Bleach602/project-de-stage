@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity.enums;
+package IFFPO_Web_Platform.candidature.domain;
 
 public enum StatutCandidature {
     EN_ATTENTE,

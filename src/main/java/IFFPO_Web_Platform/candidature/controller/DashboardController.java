@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.controller.Candidat;
+package IFFPO_Web_Platform.candidature.controller;
 
 import IFFPO_Web_Platform.dto.InscriptionDTO;
 import IFFPO_Web_Platform.dto.NotificationDTO;
