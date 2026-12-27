@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.stockage.service.impl;
 
 import org.springframework.stereotype.Service;
 import javax.imageio.*;

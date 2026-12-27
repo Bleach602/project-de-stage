@@ -1,11 +1,11 @@
-package IFFPO_Web_Platform.service.implementation;
+package IFFPO_Web_Platform.stockage.service.impl;
 
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;
 import IFFPO_Web_Platform.repository.DocumentRepository;
-import IFFPO_Web_Platform.service.FileStorageService;
-import IFFPO_Web_Platform.storage.StorageService;
-import IFFPO_Web_Platform.storage.StorageProperties;
+import IFFPO_Web_Platform.stockage.service.FileStorageService;
+import IFFPO_Web_Platform.stockage.provider.StorageService;
+import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.stockage.service;
 
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.entity.enums.TypeDocument;

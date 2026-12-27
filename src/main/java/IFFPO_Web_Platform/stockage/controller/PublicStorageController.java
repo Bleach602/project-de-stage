@@ -1,10 +1,10 @@
-package IFFPO_Web_Platform.controller;
+package IFFPO_Web_Platform.stockage.controller;
 
 import IFFPO_Web_Platform.entity.Document;
 import IFFPO_Web_Platform.repository.DocumentRepository;
-import IFFPO_Web_Platform.storage.StorageProperties;
-import IFFPO_Web_Platform.storage.LocalStorageAccess;
-import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
+import IFFPO_Web_Platform.stockage.provider.LocalStorageAccess;
+import IFFPO_Web_Platform.stockage.provider.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;

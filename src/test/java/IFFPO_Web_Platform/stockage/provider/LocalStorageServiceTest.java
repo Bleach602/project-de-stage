@@ -1,7 +1,7 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.stockage.provider;
 
-import IFFPO_Web_Platform.storage.LocalStorageService;
-import IFFPO_Web_Platform.storage.StorageProperties;
+import IFFPO_Web_Platform.stockage.provider.LocalStorageService;
+import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

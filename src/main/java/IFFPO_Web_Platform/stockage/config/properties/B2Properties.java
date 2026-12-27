@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.storage;
+package IFFPO_Web_Platform.stockage.config.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

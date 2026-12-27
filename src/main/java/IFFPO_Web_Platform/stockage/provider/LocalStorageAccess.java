@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.storage;
+package IFFPO_Web_Platform.stockage.provider;
 
 import org.springframework.stereotype.Component;
 
