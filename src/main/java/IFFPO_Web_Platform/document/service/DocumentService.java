@@ -10,10 +10,16 @@ import java.io.IOException;
 import java.util.List;
 
 public interface DocumentService {
+
     List<DocumentDTO> getDocuments(String email);
+
     void remplacerDocument(Long documentId, MultipartFile nouveauFichier, String email) throws IOException;
+
     ResponseEntity<Resource> voirDocument(Long id);
+
     ResponseEntity<Resource> voirDocumentCandidat(Long id, String email);
+
     @Transactional Document remplacerPhotoFormateur_and_Actualite(Long documentId, MultipartFile nouveauFichier) throws IOException;
+
     @Transactional Document remplacerPhoto_Actualite(Long documentId, MultipartFile nouveauFichier) throws IOException;
 }

@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.utilisateur.dto;
 
-import IFFPO_Web_Platform.entity.enums.StatutCompte;
+import IFFPO_Web_Platform.utilisateur.domain.StatutCompte;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

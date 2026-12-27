@@ -3,7 +3,8 @@ package IFFPO_Web_Platform.common.util;
 
 
 
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
+
+import IFFPO_Web_Platform.document.domain.TypeDocument;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.stockage.provider;
 
+import IFFPO_Web_Platform.stockage.config.properties.B2Properties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;

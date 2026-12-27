@@ -1,8 +1,9 @@
 package IFFPO_Web_Platform.pdf.queue;
 
-import IFFPO_Web_Platform.entity.FicheInscription;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
 import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
-import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.inscription.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.pdf.generation.PdfGeneratorService;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 

@@ -20,15 +20,21 @@ public class AuditService {
     public AuditService(AuditEventRepository repository) { this.repository = repository; }
 
     @Transactional
-    public void enregistrer(Authentication authentication, String actionType, String actionLabel, String targetLabel, Object targetId) {
+    public void enregistrer(Authentication authentication, String actionType,
+                            String actionLabel, String targetLabel, Object targetId) {
+
         if (authentication == null || !authentication.isAuthenticated()) return;
+
         String actorName = authentication.getName();
+
         String actorEmail = authentication.getName();
+
         if (authentication.getPrincipal() instanceof CustomUserDetails principal) {
             var user = principal.getUtilisateur();
             actorName = (user.getPrenom() + " " + user.getNom()).trim();
             actorEmail = user.getEmail();
         }
+
         AuditEvent event = new AuditEvent();
         event.setActorName(actorName); event.setActorEmail(actorEmail);
         event.setActionType(actionType); event.setActionLabel(actionLabel);
@@ -38,13 +44,21 @@ public class AuditService {
     }
 
     @Transactional(readOnly = true)
-    public Page<AuditEvent> rechercher(String recherche, String typeAction, LocalDate dateDebut, LocalDate dateFin, int page, int size) {
+    public Page<AuditEvent> rechercher(String recherche, String typeAction,
+                                       LocalDate dateDebut, LocalDate dateFin, int page, int size) {
+
         LocalDateTime debut = dateDebut == null ? null : dateDebut.atStartOfDay();
+
         LocalDateTime fin = dateFin == null ? null : dateFin.atTime(LocalTime.MAX);
+
         String terme = recherche == null ? "" : recherche.trim();
+
         String action = typeAction == null ? "" : typeAction.trim();
+
         LocalDateTime borneDebut = debut == null ? LocalDateTime.of(1,1,1,0,0) : debut;
+
         LocalDateTime borneFin = fin == null ? LocalDateTime.of(9999,12,31,23,59,59,999_999_000) : fin;
+
         return repository.search(terme, action, borneDebut, borneFin, LocalDateTime.now().minusDays(7),
                 PageRequest.of(Math.max(0,page), Math.max(1,Math.min(size,50)), Sort.by(Sort.Direction.DESC,"createdAt")));
     }

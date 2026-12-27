@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.document.dto;
 
 
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
 import lombok.Getter;
 import lombok.Setter;
 

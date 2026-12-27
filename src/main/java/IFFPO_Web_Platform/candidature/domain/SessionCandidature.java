@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.candidature.domain;
 
+import IFFPO_Web_Platform.formation.domain.Filiere;
 import IFFPO_Web_Platform.formation.domain.StatutFiliere;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -14,6 +15,8 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -21,6 +24,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+
+@Getter
+@Setter
 @Entity
 @Table(name = "session")
 public class SessionCandidature {
@@ -76,59 +82,4 @@ public class SessionCandidature {
         filieres.add(filiere);
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getAnneeAcademique() {
-        return anneeAcademique;
-    }
-
-    public void setAnneeAcademique(String anneeAcademique) {
-        this.anneeAcademique = anneeAcademique;
-    }
-
-    public LocalDate getDateOuverture() {
-        return dateOuverture;
-    }
-
-    public void setDateOuverture(LocalDate dateOuverture) {
-        this.dateOuverture = dateOuverture;
-    }
-
-    public LocalDate getDateFermeture() {
-        return dateFermeture;
-    }
-
-    public void setDateFermeture(LocalDate dateFermeture) {
-        this.dateFermeture = dateFermeture;
-    }
-
-    public StatutSession getStatutSession() {
-        return statutSession;
-    }
-
-    public void setStatutSession(StatutSession statutSession) {
-        this.statutSession = statutSession;
-    }
-
-    public List<Candidature> getCandidatures() {
-        return candidatures;
-    }
-
-    public void setCandidatures(List<Candidature> candidatures) {
-        this.candidatures = candidatures;
-    }
-
-    public Set<Filiere> getFilieres() {
-        return filieres;
-    }
-
-    public void setFilieres(Set<Filiere> filieres) {
-        this.filieres = filieres;
-    }
 }

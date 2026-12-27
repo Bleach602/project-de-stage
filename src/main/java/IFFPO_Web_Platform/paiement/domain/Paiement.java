@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.paiement.domain;
 
+import IFFPO_Web_Platform.candidature.domain.Candidature;
 import IFFPO_Web_Platform.paiement.domain.ModePaiement;
 import IFFPO_Web_Platform.paiement.domain.PaymentStatus;
 import IFFPO_Web_Platform.paiement.domain.StatutPaiement;

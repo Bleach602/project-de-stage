@@ -25,11 +25,16 @@ public interface AuditEventRepository extends JpaRepository<AuditEvent, Long> {
     Page<AuditEvent> search(@Param("search") String search, @Param("actionType") String actionType,
             @Param("startAt") LocalDateTime startAt, @Param("endAt") LocalDateTime endAt,
             @Param("retentionCutoff") LocalDateTime retentionCutoff, Pageable pageable);
+
     long countDistinctByActorEmailIsNotNull();
+
     @Modifying
     @Query("DELETE FROM AuditEvent e WHERE e.createdAt < :cutoff")
+
     int deleteOlderThan(@Param("cutoff") LocalDateTime cutoff);
     @Query("SELECT COUNT(DISTINCT e.actorEmail) FROM AuditEvent e")
+
+
     long countDistinctActors();
     @Query("SELECT MAX(e.createdAt) FROM AuditEvent e")
     LocalDateTime findLatestEventAt();

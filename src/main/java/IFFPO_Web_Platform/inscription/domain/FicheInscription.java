@@ -1,9 +1,12 @@
 package IFFPO_Web_Platform.inscription.domain;
 
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.formation.domain.Specialite;
 import IFFPO_Web_Platform.inscription.domain.enums.OuiNon;
 import IFFPO_Web_Platform.inscription.domain.enums.Sexe;
 import IFFPO_Web_Platform.inscription.domain.enums.StatutResponsable;
 import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

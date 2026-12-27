@@ -41,7 +41,7 @@ public class FicheInscriptionController {
 
     @PostMapping("/fiche/save")
     public String enregistrer(
-            @Valid @ModelAttribute("fiche") IFFPO_Web_Platform.dto.FicheInscriptionDTO dto,
+            @Valid @ModelAttribute("fiche") IFFPO_Web_Platform.inscription.dto.FicheInscriptionDTO dto,
             BindingResult bindingResult,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {

@@ -2,7 +2,7 @@ package IFFPO_Web_Platform.paiement.gateway.campay;
 
 
 
-import IFFPO_Web_Platform.entity.enums.MobileMoneyOperator;
+import IFFPO_Web_Platform.paiement.domain.MobileMoneyOperator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

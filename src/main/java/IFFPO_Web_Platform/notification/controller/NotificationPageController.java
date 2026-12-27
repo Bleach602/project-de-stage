@@ -10,12 +10,20 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller @RequiredArgsConstructor
 public class NotificationPageController {
+
+
     private final NotificationService service;
+
     @GetMapping("/dashboard/notifications")
+
     @PreAuthorize("hasAuthority('PERM_GESTION_CANDIDATURE')")
+
     public String admin(Authentication auth, Model model) {
+
         model.addAttribute("page", service.getNotifications(auth.getName(), 0, 30));
+
         model.addAttribute("pageTitle", "Notifications");
+
         return "notifications/admin";
     }
 }

@@ -3,6 +3,7 @@ package IFFPO_Web_Platform.pdf.queue;
 import IFFPO_Web_Platform.inscription.domain.FicheInscription;
 import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
 import IFFPO_Web_Platform.inscription.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.pdf.events.PdfGenerationEvents;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

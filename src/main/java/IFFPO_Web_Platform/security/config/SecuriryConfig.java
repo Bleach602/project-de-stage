@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.security.config;
 
+import IFFPO_Web_Platform.security.filter.LoginThrottleFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;

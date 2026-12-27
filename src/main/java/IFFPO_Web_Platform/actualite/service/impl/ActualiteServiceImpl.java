@@ -2,6 +2,7 @@ package IFFPO_Web_Platform.actualite.service.impl;
 
 import IFFPO_Web_Platform.actualite.dto.ActualiteDTO;
 import IFFPO_Web_Platform.actualite.domain.Actualites;
+import IFFPO_Web_Platform.common.validation.FileValidationService;
 import IFFPO_Web_Platform.document.domain.Document;
 import IFFPO_Web_Platform.document.domain.TypeDocument;
 import IFFPO_Web_Platform.actualite.repository.ActualiteRepository;

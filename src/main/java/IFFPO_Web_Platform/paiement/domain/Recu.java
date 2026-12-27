@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.paiement.domain;
 
+import IFFPO_Web_Platform.document.domain.Document;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

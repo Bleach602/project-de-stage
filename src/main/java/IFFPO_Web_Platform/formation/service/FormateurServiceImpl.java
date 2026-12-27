@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.formation.service;
 
+import IFFPO_Web_Platform.common.validation.FileValidationService;
 import IFFPO_Web_Platform.formation.dto.FormateurDTO;
 import IFFPO_Web_Platform.document.domain.Document;
 import IFFPO_Web_Platform.formation.domain.Formateur;

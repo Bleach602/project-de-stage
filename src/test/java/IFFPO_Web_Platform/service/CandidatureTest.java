@@ -1,11 +1,12 @@
 package IFFPO_Web_Platform.service;
 
 
-import IFFPO_Web_Platform.entity.Candidature;
-import IFFPO_Web_Platform.entity.enums.StatutCandidature;
-import IFFPO_Web_Platform.repository.CandidatureRepository;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import IFFPO_Web_Platform.service.implementation.CandidatureServiceImpl;
+
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.candidature.domain.StatutCandidature;
+import IFFPO_Web_Platform.candidature.repository.CandidatureRepository;
+import IFFPO_Web_Platform.candidature.service.CandidatureServiceImpl;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -1,7 +1,10 @@
 package IFFPO_Web_Platform.candidature.domain;
 
-import IFFPO_Web_Platform.entity.enums.StatutCandidature;
+import IFFPO_Web_Platform.document.domain.Document;
 import IFFPO_Web_Platform.document.domain.TypeDocument;
+import IFFPO_Web_Platform.formation.domain.Specialite;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

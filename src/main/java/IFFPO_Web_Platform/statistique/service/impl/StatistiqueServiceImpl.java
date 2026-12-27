@@ -11,7 +11,7 @@ import IFFPO_Web_Platform.candidature.repository.CandidatureRepository;
 import IFFPO_Web_Platform.candidature.repository.SessionRepository;
 import IFFPO_Web_Platform.formation.repository.FiliereRepository;
 import IFFPO_Web_Platform.formation.repository.SpecialiteRepository;
-import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.statistique.service.StatistiqueService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.utilisateur.service;
 
 
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;

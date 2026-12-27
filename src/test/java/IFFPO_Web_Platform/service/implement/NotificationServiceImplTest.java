@@ -1,11 +1,21 @@
 package IFFPO_Web_Platform.service.implement;
 
-import IFFPO_Web_Platform.dto.NotificationDTO;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.candidature.domain.StatutCandidature;
+import IFFPO_Web_Platform.candidature.repository.CandidatureRepository;
 import IFFPO_Web_Platform.entity.*;
-import IFFPO_Web_Platform.entity.enums.PaymentStatus;
-import IFFPO_Web_Platform.entity.enums.StatutCandidature;
+import IFFPO_Web_Platform.formation.domain.Specialite;
+import IFFPO_Web_Platform.inscription.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.notification.dto.NotificationDTO;
+import IFFPO_Web_Platform.notification.service.NotificationServiceImpl;
+import IFFPO_Web_Platform.paiement.domain.Paiement;
+import IFFPO_Web_Platform.paiement.domain.PaymentStatus;
+import IFFPO_Web_Platform.paiement.domain.Recu;
+import IFFPO_Web_Platform.paiement.repository.PaiementRepository;
+import IFFPO_Web_Platform.paiement.repository.RecuRepository;
 import IFFPO_Web_Platform.repository.*;
-import IFFPO_Web_Platform.service.implementation.NotificationServiceImpl;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.api.Test;
@@ -31,16 +41,16 @@ public class NotificationServiceImplTest {
 
     //on injecte nos faux repository
     @Mock
-   private  UtilisateurRepository utilisateurRepository;
+   private UtilisateurRepository utilisateurRepository;
 
     @Mock
      private FicheInscriptionRepository ficheInscriptionRepository;
 
     @Mock
-    private  CandidatureRepository candidatureRepository;
+    private CandidatureRepository candidatureRepository;
 
     @Mock
-   private  PaiementRepository paiementRepository;
+   private PaiementRepository paiementRepository;
 
     @Mock
     private RecuRepository recuRepository;

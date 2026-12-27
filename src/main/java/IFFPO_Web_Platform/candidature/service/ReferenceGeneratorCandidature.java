@@ -1,9 +1,9 @@
 package IFFPO_Web_Platform.candidature.service;
 
-import IFFPO_Web_Platform.entity.Candidature;
-import IFFPO_Web_Platform.entity.Specialite;
-import IFFPO_Web_Platform.repository.CandidatureRepository;
-import IFFPO_Web_Platform.repository.SpecialiteRepository;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.candidature.repository.CandidatureRepository;
+import IFFPO_Web_Platform.formation.domain.Specialite;
+import IFFPO_Web_Platform.formation.repository.SpecialiteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

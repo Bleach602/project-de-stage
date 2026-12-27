@@ -1,5 +1,13 @@
 package IFFPO_Web_Platform.document.domain;
 
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.actualite.domain.Actualites;
+import IFFPO_Web_Platform.formation.domain.Formateur;
+
+
+
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

@@ -1,7 +1,7 @@
-package IFFPO_Web_Platform.specification;
+package IFFPO_Web_Platform.candidature.specification;
 
-import IFFPO_Web_Platform.entity.Candidature;
-import IFFPO_Web_Platform.entity.enums.StatutCandidature;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.candidature.domain.StatutCandidature;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

@@ -18,6 +18,7 @@ import IFFPO_Web_Platform.notification.service.NotificationService;
 import IFFPO_Web_Platform.stockage.service.FileStorageService;
 import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
+import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -98,7 +99,7 @@ public class CandidatureServiceImpl implements CandidatureService {
     @Override
     public long compterAvecFiltres(Long sessionId, Long filiereId, Long specialiteId) {
         return candidatureRepository.count(
-                CandidatureSpecification.avecFiltres(sessionId, null, filiereId, specialiteId));
+                (PredicateSpecification<Candidature>) CandidatureSpecification.avecFiltres(sessionId, null, filiereId, specialiteId));
     }
 
     @Override

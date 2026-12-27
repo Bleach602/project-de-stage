@@ -1,6 +1,9 @@
 package IFFPO_Web_Platform.common.exception;
 
 
+import IFFPO_Web_Platform.paiement.exception.CampayException;
+import IFFPO_Web_Platform.paiement.exception.PaymentException;
+import IFFPO_Web_Platform.paiement.exception.PaymentNotFoundException;
 import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import jakarta.persistence.EntityNotFoundException;

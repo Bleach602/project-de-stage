@@ -1,6 +1,7 @@
 package IFFPO_Web_Platform.inscription.service;
 
 
+import IFFPO_Web_Platform.common.validation.FileValidationService;
 import IFFPO_Web_Platform.inscription.dto.FicheInscriptionDTO;
 import IFFPO_Web_Platform.document.domain.Document;
 import IFFPO_Web_Platform.inscription.domain.FicheInscription;

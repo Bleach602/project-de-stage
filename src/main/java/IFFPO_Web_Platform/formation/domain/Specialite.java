@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.formation.domain;
 
+import IFFPO_Web_Platform.candidature.domain.Candidature;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;

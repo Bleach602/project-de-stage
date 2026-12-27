@@ -1,6 +1,5 @@
 package IFFPO_Web_Platform.pdf.generation.impl;
 
-import IFFPO_Web_Platform.document.domain.Document;
 import IFFPO_Web_Platform.inscription.domain.FicheInscription;
 import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import IFFPO_Web_Platform.document.domain.TypeDocument;
@@ -23,7 +22,6 @@ import org.springframework.stereotype.Service;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.Duration;
 import java.time.format.DateTimeFormatter;
@@ -123,7 +121,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
 
             String storageKey = "documents/fiches-inscription/" + java.util.UUID.randomUUID() + ".pdf";
             storageService.store(pdfBytes, storageKey, "application/pdf");
-            IFFPO_Web_Platform.entity.Document documentEntity = new IFFPO_Web_Platform.entity.Document();
+            IFFPO_Web_Platform.document.domain.Document documentEntity = new IFFPO_Web_Platform.document.domain.Document();
             documentEntity.setTypeDocument(TypeDocument.FICHE_INSCRIPTION);
             documentEntity.setNomFichier(nomFichier);
             documentEntity.setStorageKey(storageKey);
@@ -595,7 +593,7 @@ public class PdfGeneratorServiceImpl implements PdfGeneratorService {
         FicheInscription fiche = ficheRepository.findByUtilisateur(utilisateur)
                 .orElseThrow(() -> new RuntimeException("Aucune fiche trouvée."));
 
-        IFFPO_Web_Platform.entity.Document pdfEntity = fiche.getFichePdf();
+        IFFPO_Web_Platform.document.domain.Document pdfEntity = fiche.getFichePdf();
         if (pdfEntity == null || pdfEntity.getStorageKey() == null) {
             throw new RuntimeException("Le PDF n'a pas encore été généré.");
         }

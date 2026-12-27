@@ -6,7 +6,14 @@ import org.springframework.scheduling.annotation.Scheduled; import org.springfra
 import java.time.LocalDateTime;
 @Component @RequiredArgsConstructor @Slf4j
 public class NotificationExpirationJob {
+
+
  private final NotificationRepository repository;
+
  @Scheduled(cron="0 0 * * * *", zone="Africa/Douala") @Transactional
- public void supprimerNotificationsExpirees() { int n=repository.supprimerExpirees(LocalDateTime.now()); if(n>0)log.info("{} notification(s) expirée(s) supprimée(s).",n); }
+
+ public void supprimerNotificationsExpirees() {
+  int n=repository.supprimerExpirees(LocalDateTime.now());
+
+  if(n>0)log.info("{} notification(s) expirée(s) supprimée(s).",n); }
 }

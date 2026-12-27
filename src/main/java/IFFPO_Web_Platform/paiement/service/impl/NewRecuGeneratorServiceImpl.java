@@ -1007,8 +1007,8 @@ public class NewRecuGeneratorServiceImpl
             // DOCUMENT
             // ====================================================
 
-            IFFPO_Web_Platform.entity.Document document =
-                    new IFFPO_Web_Platform.entity.Document();
+            IFFPO_Web_Platform.document.domain.Document document =
+                    new IFFPO_Web_Platform.document.domain.Document();
 
 
             document.setNomFichier(

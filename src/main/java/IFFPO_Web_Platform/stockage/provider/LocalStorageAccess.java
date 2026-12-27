@@ -1,5 +1,6 @@
 package IFFPO_Web_Platform.stockage.provider;
 
+import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
