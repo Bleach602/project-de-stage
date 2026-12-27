@@ -61,6 +61,7 @@ public class DataInitializer implements CommandLineRunner {
         initPermissions();
         initRoleCandidat();
         initRoleAdmin();
+        initCompteAdmin();
         initRoleGestionnaireSysteme();
         initRoleFonctionnel("ROLE_RESPONSABLE_ADMISSIONS",
                 "PERM_GESTION_CANDIDATURE", "PERM_GESTION_SESSIONS",
@@ -204,5 +205,22 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         utilisateurRepository.save(compte);
+    }
+
+
+
+    private void initCompteAdmin(){
+        if (utilisateurRepository.findByEmail("ad@gmail.com").isEmpty()){
+            Utilisateur admin = new Utilisateur();
+            admin.setNom("Admin");
+            admin.setPrenom("IFFPO");
+            admin.setEmail("ad@gmail.com");
+            admin.setTelephone("OOOOO");
+            admin.setMotDePasse(passwordEncoder.encode("ad123"));
+            admin.setStatutCompte(StatutCompte.ACTIF);
+            admin.setRole(roleRepository.findByIntitule("ROLE_ADMIN").get());
+
+            utilisateurRepository.save(admin);
+        }
     }
 }
