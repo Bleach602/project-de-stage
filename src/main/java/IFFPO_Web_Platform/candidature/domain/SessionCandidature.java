@@ -1,9 +1,19 @@
 package IFFPO_Web_Platform.candidature.domain;
 
-
 import IFFPO_Web_Platform.entity.enums.StatutFiliere;
-import IFFPO_Web_Platform.entity.enums.StatutSession;
-import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,6 +24,7 @@ import java.util.Set;
 @Entity
 @Table(name = "session")
 public class SessionCandidature {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,37 +42,40 @@ public class SessionCandidature {
     @Column(nullable = false)
     private StatutSession statutSession;
 
-    @OneToMany(mappedBy = "sessionCandidature", cascade = CascadeType.ALL,
-    orphanRemoval = false)
+    @OneToMany(
+            mappedBy = "sessionCandidature",
+            cascade = CascadeType.ALL,
+            orphanRemoval = false
+    )
     private List<Candidature> candidatures = new ArrayList<>();
 
     @ManyToMany
-    @JoinTable(name = "session_filiere",
-    joinColumns = @JoinColumn(name = "session_id"),
-    inverseJoinColumns = @JoinColumn(name = "filiere_id"))
+    @JoinTable(
+            name = "session_filiere",
+            joinColumns = @JoinColumn(name = "session_id"),
+            inverseJoinColumns = @JoinColumn(name = "filiere_id")
+    )
     private Set<Filiere> filieres = new HashSet<>();
 
-    //METHODES UTILITAIRES...
-    public void addCandidature(Candidature candidature){
+    public void addCandidature(Candidature candidature) {
         candidatures.add(candidature);
         candidature.setSessionCandidature(this);
     }
 
-    public void removeCandidature(Candidature candidature){
+    public void removeCandidature(Candidature candidature) {
         candidatures.remove(candidature);
         candidature.setSessionCandidature(null);
     }
 
-    //FILIERE FERMEE
-    public void addFiliere(Filiere filiere){
-        if (filiere.getStatutFiliere() == StatutFiliere.FERMEE){
-            throw new IllegalArgumentException("Impossible " +
-                    "d'ajouter une filière fermée à une session");
+    public void addFiliere(Filiere filiere) {
+        if (filiere.getStatutFiliere() == StatutFiliere.FERMEE) {
+            throw new IllegalArgumentException(
+                    "Impossible d'ajouter une filière fermée à une session"
+            );
         }
-        this.filieres.add(filiere);
+        filieres.add(filiere);
     }
 
-    //GETTERS & SETTERS
     public Long getId() {
         return id;
     }

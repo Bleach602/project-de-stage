@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.candidature.dto;
 
-import IFFPO_Web_Platform.entity.enums.StatutSession;
+import IFFPO_Web_Platform.candidature.domain.StatutSession;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -24,12 +24,17 @@ public class SessionCandidatureDTO {
 
     private Set<Long> filiereIds;
 
-    //CONSTRUCTORS
-    public SessionCandidatureDTO() {}
+    public SessionCandidatureDTO() {
+    }
 
-    public SessionCandidatureDTO(Long id, String anneeAcademique, LocalDate dateOuverture,
-                                 LocalDate dateFermeture, StatutSession statutSession, Set<Long> filiereIds) {
-        super();
+    public SessionCandidatureDTO(
+            Long id,
+            String anneeAcademique,
+            LocalDate dateOuverture,
+            LocalDate dateFermeture,
+            StatutSession statutSession,
+            Set<Long> filiereIds
+    ) {
         this.id = id;
         this.anneeAcademique = anneeAcademique;
         this.dateOuverture = dateOuverture;
@@ -38,7 +43,6 @@ public class SessionCandidatureDTO {
         this.filiereIds = filiereIds;
     }
 
-    //GETTERS & SETTERS
     public Long getId() {
         return id;
     }

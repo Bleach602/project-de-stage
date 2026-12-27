@@ -1,13 +1,13 @@
 package IFFPO_Web_Platform.candidature.service;
 
-import IFFPO_Web_Platform.dto.SessionCandidatureDTO;
+import IFFPO_Web_Platform.candidature.dto.SessionCandidatureDTO;
 import IFFPO_Web_Platform.entity.Filiere;
-import IFFPO_Web_Platform.entity.SessionCandidature;
+import IFFPO_Web_Platform.candidature.domain.SessionCandidature;
 import IFFPO_Web_Platform.entity.enums.StatutFiliere;
-import IFFPO_Web_Platform.entity.enums.StatutSession;
+import IFFPO_Web_Platform.candidature.domain.StatutSession;
 import IFFPO_Web_Platform.repository.FiliereRepository;
-import IFFPO_Web_Platform.repository.SessionRepository;
-import IFFPO_Web_Platform.service.SessionCandidatureService;
+import IFFPO_Web_Platform.candidature.repository.SessionRepository;
+
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
