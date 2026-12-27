@@ -1,9 +1,9 @@
 package IFFPO_Web_Platform.inscription.dto;
 
 import IFFPO_Web_Platform.entity.Specialite;
-import IFFPO_Web_Platform.entity.enums.OuiNon;
-import IFFPO_Web_Platform.entity.enums.Sexe;
-import IFFPO_Web_Platform.entity.enums.StatutResponsable;
+import IFFPO_Web_Platform.inscription.domain.enums.OuiNon;
+import IFFPO_Web_Platform.inscription.domain.enums.Sexe;
+import IFFPO_Web_Platform.inscription.domain.enums.StatutResponsable;
 import jakarta.validation.constraints.*;
 import java.time.ZoneId;
 import lombok.Getter;

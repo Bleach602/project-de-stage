@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.inscription.domain;
 
-import IFFPO_Web_Platform.entity.enums.OuiNon;
-import IFFPO_Web_Platform.entity.enums.Sexe;
-import IFFPO_Web_Platform.entity.enums.StatutResponsable;
+import IFFPO_Web_Platform.inscription.domain.enums.OuiNon;
+import IFFPO_Web_Platform.inscription.domain.enums.Sexe;
+import IFFPO_Web_Platform.inscription.domain.enums.StatutResponsable;
 import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
 import jakarta.persistence.*;
 import lombok.Getter;
