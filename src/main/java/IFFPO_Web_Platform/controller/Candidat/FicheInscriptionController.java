@@ -110,7 +110,10 @@ public class FicheInscriptionController {
                     .filter(latestStatus -> latestStatus != initialStatus)
                     .ifPresent(latestStatus -> generationEvents.publish(id, latestStatus));
 
-            return ResponseEntity.ok(emitter);
+            return ResponseEntity.ok()
+                    .header("Cache-Control", "no-store, no-transform")
+                    .header("X-Accel-Buffering", "no")
+                    .body(emitter);
         } catch (IllegalStateException exception) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
         }
@@ -138,7 +141,10 @@ public class FicheInscriptionController {
                     .body(Map.of("message", "Cette génération ne peut pas être relancée."));
         }
 
-        generationStateService.update(id, StatutGenerationPdf.EN_ATTENTE);
+        if (!generationStateService.claimRetry(id, authentication.getName())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "Cette génération a déjà été relancée ou n'est plus disponible."));
+        }
         try {
             generationWorker.generate(id);
             return ResponseEntity.accepted().body(Map.of("statut", "EN_ATTENTE"));
