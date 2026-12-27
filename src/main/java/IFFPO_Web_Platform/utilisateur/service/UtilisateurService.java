@@ -1,9 +1,9 @@
 package IFFPO_Web_Platform.utilisateur.service;
 
-import IFFPO_Web_Platform.dto.UserCreateDTO;
-import IFFPO_Web_Platform.dto.UserUpdateDTO;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.entity.enums.StatutCompte;
+import IFFPO_Web_Platform.utilisateur.dto.UserCreateDTO;
+import IFFPO_Web_Platform.utilisateur.dto.UserUpdateDTO;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.domain.StatutCompte;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

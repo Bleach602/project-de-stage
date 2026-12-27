@@ -1,18 +1,18 @@
 package IFFPO_Web_Platform.inscription.service;
 
 
-import IFFPO_Web_Platform.dto.FicheInscriptionDTO;
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.Specialite;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
-import IFFPO_Web_Platform.repository.SpecialiteRepository;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import IFFPO_Web_Platform.service.FicheInscriptionService;
-import IFFPO_Web_Platform.service.FileStorageService;
-import IFFPO_Web_Platform.service.PdfGenerationWorker;
-import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
+import IFFPO_Web_Platform.inscription.dto.FicheInscriptionDTO;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.formation.domain.Specialite;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.inscription.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.formation.repository.SpecialiteRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.inscription.service.FicheInscriptionService;
+import IFFPO_Web_Platform.stockage.service.FileStorageService;
+import IFFPO_Web_Platform.pdf.queue.PdfGenerationWorker;
+import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
 import org.springframework.core.task.TaskRejectedException;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.persistence.EntityNotFoundException;

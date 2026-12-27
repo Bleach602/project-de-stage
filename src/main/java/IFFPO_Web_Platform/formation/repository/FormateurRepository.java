@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.formation.repository;
 
-import IFFPO_Web_Platform.entity.Formateur;
+import IFFPO_Web_Platform.formation.domain.Formateur;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

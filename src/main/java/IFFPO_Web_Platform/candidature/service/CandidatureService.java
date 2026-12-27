@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.candidature.service;
 
-import IFFPO_Web_Platform.entity.Candidature;
-import IFFPO_Web_Platform.entity.enums.StatutCandidature;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.candidature.domain.StatutCandidature;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;

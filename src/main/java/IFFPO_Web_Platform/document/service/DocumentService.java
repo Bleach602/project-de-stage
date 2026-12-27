@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.document.service;
 
-import IFFPO_Web_Platform.dto.DocumentDTO;
-import IFFPO_Web_Platform.entity.Document;
+import IFFPO_Web_Platform.document.dto.DocumentDTO;
+import IFFPO_Web_Platform.document.domain.Document;
 import jakarta.transaction.Transactional;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;

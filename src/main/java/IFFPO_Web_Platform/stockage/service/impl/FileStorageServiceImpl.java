@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.stockage.service.impl;
 
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
-import IFFPO_Web_Platform.repository.DocumentRepository;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
+import IFFPO_Web_Platform.document.repository.DocumentRepository;
 import IFFPO_Web_Platform.stockage.service.FileStorageService;
 import IFFPO_Web_Platform.stockage.provider.StorageService;
 import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;

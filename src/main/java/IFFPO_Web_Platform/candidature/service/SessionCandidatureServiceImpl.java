@@ -1,11 +1,11 @@
 package IFFPO_Web_Platform.candidature.service;
 
 import IFFPO_Web_Platform.candidature.dto.SessionCandidatureDTO;
-import IFFPO_Web_Platform.entity.Filiere;
+import IFFPO_Web_Platform.formation.domain.Filiere;
 import IFFPO_Web_Platform.candidature.domain.SessionCandidature;
-import IFFPO_Web_Platform.entity.enums.StatutFiliere;
+import IFFPO_Web_Platform.formation.domain.StatutFiliere;
 import IFFPO_Web_Platform.candidature.domain.StatutSession;
-import IFFPO_Web_Platform.repository.FiliereRepository;
+import IFFPO_Web_Platform.formation.repository.FiliereRepository;
 import IFFPO_Web_Platform.candidature.repository.SessionRepository;
 
 import jakarta.transaction.Transactional;

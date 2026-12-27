@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.security.config;
 
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;

@@ -1,15 +1,15 @@
 package IFFPO_Web_Platform.inscription.controller;
 
-import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
-import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import IFFPO_Web_Platform.service.FicheInscriptionService;
-import IFFPO_Web_Platform.service.PdfGenerationEvents;
-import IFFPO_Web_Platform.service.PdfGenerationStateService;
-import IFFPO_Web_Platform.service.PdfGenerationWorker;
-import IFFPO_Web_Platform.service.PdfGeneratorService;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
+import IFFPO_Web_Platform.inscription.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.inscription.service.FicheInscriptionService;
+import IFFPO_Web_Platform.pdf.events.PdfGenerationEvents;
+import IFFPO_Web_Platform.pdf.queue.PdfGenerationStateService;
+import IFFPO_Web_Platform.pdf.queue.PdfGenerationWorker;
+import IFFPO_Web_Platform.pdf.generation.PdfGeneratorService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -2,8 +2,8 @@ package IFFPO_Web_Platform.candidature.controller.admin;
 
 import IFFPO_Web_Platform.candidature.dto.SessionCandidatureDTO;
 import IFFPO_Web_Platform.candidature.service.SessionCandidatureService;
-import IFFPO_Web_Platform.service.FiliereService;
-import IFFPO_Web_Platform.service.implementation.AuditService;
+import IFFPO_Web_Platform.formation.service.FiliereService;
+import IFFPO_Web_Platform.audit.service.AuditService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;

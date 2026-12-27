@@ -1,13 +1,13 @@
 package IFFPO_Web_Platform.pdf.generation.impl;
 
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
-import IFFPO_Web_Platform.repository.FicheInscriptionRepository;
-import IFFPO_Web_Platform.storage.StorageService;
-import IFFPO_Web_Platform.storage.StorageProperties;
-import IFFPO_Web_Platform.storage.LocalStorageAccess;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
+import IFFPO_Web_Platform.inscription.repository.FicheInscriptionRepository;
+import IFFPO_Web_Platform.stockage.provider.StorageService;
+import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
+import IFFPO_Web_Platform.stockage.provider.LocalStorageAccess;
 import IFFPO_Web_Platform.pdf.generation.PdfGeneratorService;
 
 import com.lowagie.text.*;

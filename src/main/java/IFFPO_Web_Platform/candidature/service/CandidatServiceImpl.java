@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.candidature.service;
 
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.repository.CandidatRepository;
-import IFFPO_Web_Platform.service.CandidatService;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.candidature.repository.CandidatRepository;
+import IFFPO_Web_Platform.candidature.service.CandidatService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

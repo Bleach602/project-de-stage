@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.utilisateur.controller;
 
-import IFFPO_Web_Platform.dto.InscriptionDTO;
-import IFFPO_Web_Platform.service.AuthService;
-import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
+import IFFPO_Web_Platform.utilisateur.dto.InscriptionDTO;
+import IFFPO_Web_Platform.utilisateur.service.AuthService;
+import IFFPO_Web_Platform.security.service.LoginAttemptService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;

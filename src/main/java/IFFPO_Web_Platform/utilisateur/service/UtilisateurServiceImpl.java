@@ -1,14 +1,14 @@
 package IFFPO_Web_Platform.utilisateur.service;
 
-import IFFPO_Web_Platform.dto.UserCreateDTO;
-import IFFPO_Web_Platform.dto.UserUpdateDTO;
-import IFFPO_Web_Platform.entity.Role;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.entity.enums.StatutCompte;
-import IFFPO_Web_Platform.repository.RoleRepository;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import IFFPO_Web_Platform.service.UtilisateurService;
-import IFFPO_Web_Platform.specification.UtilisateurSpecification;
+import IFFPO_Web_Platform.utilisateur.dto.UserCreateDTO;
+import IFFPO_Web_Platform.utilisateur.dto.UserUpdateDTO;
+import IFFPO_Web_Platform.utilisateur.domain.Role;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.domain.StatutCompte;
+import IFFPO_Web_Platform.utilisateur.repository.RoleRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.utilisateur.service.UtilisateurService;
+import IFFPO_Web_Platform.utilisateur.specification.UtilisateurSpecification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

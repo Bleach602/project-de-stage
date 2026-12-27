@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.formation.controller;
 
-import IFFPO_Web_Platform.dto.FormateurDTO;
-import IFFPO_Web_Platform.service.FormateurService;
+import IFFPO_Web_Platform.formation.dto.FormateurDTO;
+import IFFPO_Web_Platform.formation.service.FormateurService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

@@ -1,9 +1,9 @@
 package IFFPO_Web_Platform.document.repository;
 
-import IFFPO_Web_Platform.entity.Candidature;
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

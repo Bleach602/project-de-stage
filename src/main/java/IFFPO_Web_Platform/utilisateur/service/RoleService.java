@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.utilisateur.service;
 
-import IFFPO_Web_Platform.dto.RoleDTO;
-import IFFPO_Web_Platform.entity.Role;
+import IFFPO_Web_Platform.utilisateur.dto.RoleDTO;
+import IFFPO_Web_Platform.utilisateur.domain.Role;
 
 import java.util.List;
 

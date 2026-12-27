@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.paiement.controller;
 
-import IFFPO_Web_Platform.paiement.dto;WebhookRequest;
+import IFFPO_Web_Platform.paiement.dto.WebhookRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;

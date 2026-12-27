@@ -5,7 +5,7 @@ import IFFPO_Web_Platform.candidature.domain.StatutCandidature;
 import IFFPO_Web_Platform.candidature.dto.SessionCandidatureDTO;
 import IFFPO_Web_Platform.candidature.repository.CandidatureRepository;
 import IFFPO_Web_Platform.candidature.service.SessionCandidatureService;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

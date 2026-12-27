@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.stockage.service;
 
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;

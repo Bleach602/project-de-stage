@@ -1,10 +1,20 @@
 package IFFPO_Web_Platform.candidature.controller;
 
-import IFFPO_Web_Platform.dto.InscriptionDTO;
-import IFFPO_Web_Platform.dto.NotificationDTO;
-import IFFPO_Web_Platform.entity.Recu;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.service.*;
+import IFFPO_Web_Platform.candidature.service.CandidatService;
+import IFFPO_Web_Platform.candidature.service.CandidatureService;
+import IFFPO_Web_Platform.candidature.service.SessionCandidatureService;
+import IFFPO_Web_Platform.document.service.DocumentService;
+import IFFPO_Web_Platform.formation.service.FiliereService;
+import IFFPO_Web_Platform.formation.service.SpecialiteService;
+import IFFPO_Web_Platform.inscription.service.FicheInscriptionService;
+import IFFPO_Web_Platform.notification.dto.NotificationDTO;
+import IFFPO_Web_Platform.notification.service.NotificationService;
+import IFFPO_Web_Platform.paiement.domain.Recu;
+import IFFPO_Web_Platform.paiement.service.RecuGeneratorService;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.dto.InscriptionDTO;
+import IFFPO_Web_Platform.utilisateur.service.AuthService;
+import IFFPO_Web_Platform.utilisateur.service.UtilisateurService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;

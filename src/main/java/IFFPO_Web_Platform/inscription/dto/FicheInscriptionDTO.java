@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.inscription.dto;
 
-import IFFPO_Web_Platform.entity.Specialite;
+import IFFPO_Web_Platform.formation.domain.Specialite;
 import IFFPO_Web_Platform.inscription.domain.enums.OuiNon;
 import IFFPO_Web_Platform.inscription.domain.enums.Sexe;
 import IFFPO_Web_Platform.inscription.domain.enums.StatutResponsable;

@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.stockage.controller;
 
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.repository.DocumentRepository;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.document.repository.DocumentRepository;
 import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
 import IFFPO_Web_Platform.stockage.provider.LocalStorageAccess;
 import IFFPO_Web_Platform.stockage.provider.StorageService;

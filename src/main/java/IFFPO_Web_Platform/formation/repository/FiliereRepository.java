@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.formation.repository;
 
-import IFFPO_Web_Platform.entity.Filiere;
-import IFFPO_Web_Platform.entity.enums.StatutFiliere;
+import IFFPO_Web_Platform.formation.domain.Filiere;
+import IFFPO_Web_Platform.formation.domain.StatutFiliere;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

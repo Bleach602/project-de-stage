@@ -1,16 +1,28 @@
 package IFFPO_Web_Platform.document.service;
 
-import IFFPO_Web_Platform.dto.DocumentDTO;
-import IFFPO_Web_Platform.entity.*;
-import IFFPO_Web_Platform.entity.enums.StatutCandidature;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
-import IFFPO_Web_Platform.repository.*;
-import IFFPO_Web_Platform.service.DocumentService;
-import IFFPO_Web_Platform.service.NotificationService;
-import IFFPO_Web_Platform.entity.enums.TypeNotification;
-import IFFPO_Web_Platform.storage.StorageService;
-import IFFPO_Web_Platform.storage.StorageProperties;
-import IFFPO_Web_Platform.storage.LocalStorageAccess;
+import IFFPO_Web_Platform.document.dto.DocumentDTO;
+import IFFPO_Web_Platform.actualite.domain.Actualites;
+import IFFPO_Web_Platform.common.validation.FileValidationService;
+import IFFPO_Web_Platform.candidature.domain.Candidature;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
+import IFFPO_Web_Platform.formation.domain.Formateur;
+import IFFPO_Web_Platform.notification.domain.TypeNotification;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.candidature.domain.StatutCandidature;
+
+import IFFPO_Web_Platform.actualite.repository.ActualiteRepository;
+import IFFPO_Web_Platform.candidature.repository.CandidatureRepository;
+import IFFPO_Web_Platform.document.repository.DocumentRepository;
+import IFFPO_Web_Platform.formation.repository.FormateurRepository;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
+
+import IFFPO_Web_Platform.notification.service.NotificationService;
+
+import IFFPO_Web_Platform.stockage.provider.StorageService;
+import IFFPO_Web_Platform.stockage.config.properties.StorageProperties;
+import IFFPO_Web_Platform.stockage.provider.LocalStorageAccess;
+import IFFPO_Web_Platform.stockage.service.impl.ImageOptimizationService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;

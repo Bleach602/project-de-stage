@@ -1,9 +1,9 @@
 package IFFPO_Web_Platform.document.controller;
 
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.repository.DocumentRepository;
-import IFFPO_Web_Platform.service.DocumentService;
-import IFFPO_Web_Platform.service.FileStorageService;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.document.repository.DocumentRepository;
+import IFFPO_Web_Platform.document.service.DocumentService;
+import IFFPO_Web_Platform.stockage.service.FileStorageService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;

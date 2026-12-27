@@ -1,15 +1,15 @@
 package IFFPO_Web_Platform.vitrine.controller;
 
-import IFFPO_Web_Platform.dto.ActualiteDTO;
-import IFFPO_Web_Platform.dto.CalendrierInscriptionDTO;
-import IFFPO_Web_Platform.dto.FiliereDTO;
-import IFFPO_Web_Platform.dto.FormateurDTO;
+import IFFPO_Web_Platform.actualite.dto.ActualiteDTO;
+import IFFPO_Web_Platform.inscription.dto.CalendrierInscriptionDTO;
+import IFFPO_Web_Platform.formation.dto.FiliereDTO;
+import IFFPO_Web_Platform.formation.dto.FormateurDTO;
 import IFFPO_Web_Platform.vitrine.dto.ContactRequest;
 import IFFPO_Web_Platform.vitrine.dto.WhatsAppContactResponse;
-import IFFPO_Web_Platform.service.ActualiteService;
-import IFFPO_Web_Platform.service.CalendrierInscriptionService;
-import IFFPO_Web_Platform.service.FiliereService;
-import IFFPO_Web_Platform.service.FormateurService;
+import IFFPO_Web_Platform.actualite.service.ActualiteService;
+import IFFPO_Web_Platform.inscription.service.CalendrierInscriptionService;
+import IFFPO_Web_Platform.formation.service.FiliereService;
+import IFFPO_Web_Platform.formation.service.FormateurService;
 import IFFPO_Web_Platform.vitrine.contact.ContactService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;

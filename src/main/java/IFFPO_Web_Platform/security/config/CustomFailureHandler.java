@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.security.config;
 
-import IFFPO_Web_Platform.service.implementation.LoginAttemptService;
+import IFFPO_Web_Platform.security.service.LoginAttemptService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

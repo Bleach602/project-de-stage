@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.formation.service;
 
-import IFFPO_Web_Platform.dto.FormateurDTO;
-import IFFPO_Web_Platform.entity.Formateur;
+import IFFPO_Web_Platform.formation.dto.FormateurDTO;
+import IFFPO_Web_Platform.formation.domain.Formateur;
 import org.springframework.data.domain.Page;
 
 import java.io.IOException;

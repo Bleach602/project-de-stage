@@ -1,9 +1,9 @@
 package IFFPO_Web_Platform.utilisateur.controller;
 
-import IFFPO_Web_Platform.dto.RoleDTO;
-import IFFPO_Web_Platform.entity.Role;
-import IFFPO_Web_Platform.repository.PermissionRepository;
-import IFFPO_Web_Platform.service.RoleService;
+import IFFPO_Web_Platform.utilisateur.dto.RoleDTO;
+import IFFPO_Web_Platform.utilisateur.domain.Role;
+import IFFPO_Web_Platform.utilisateur.repository.PermissionRepository;
+import IFFPO_Web_Platform.utilisateur.service.RoleService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

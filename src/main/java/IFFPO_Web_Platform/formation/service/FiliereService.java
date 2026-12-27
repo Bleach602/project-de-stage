@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.formation.service;
 
-import IFFPO_Web_Platform.dto.FiliereDTO;
-import IFFPO_Web_Platform.entity.Filiere;
+import IFFPO_Web_Platform.formation.dto.FiliereDTO;
+import IFFPO_Web_Platform.formation.domain.Filiere;
 
 import java.util.List;
 

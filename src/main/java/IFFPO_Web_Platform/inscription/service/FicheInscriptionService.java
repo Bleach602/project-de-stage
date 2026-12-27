@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.inscription.service;
 
-import IFFPO_Web_Platform.dto.FicheInscriptionDTO;
-import IFFPO_Web_Platform.entity.FicheInscription;
+import IFFPO_Web_Platform.inscription.dto.FicheInscriptionDTO;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface FicheInscriptionService {

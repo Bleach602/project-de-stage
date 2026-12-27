@@ -11,7 +11,7 @@ import IFFPO_Web_Platform.stockage.service.FileStorageService;
 import IFFPO_Web_Platform.stockage.provider.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
-import IFFPO_Web_Platform.config.CacheConfig;
+import IFFPO_Web_Platform.common.config.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;

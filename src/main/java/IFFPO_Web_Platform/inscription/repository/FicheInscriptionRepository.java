@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.inscription.repository;
 
-import IFFPO_Web_Platform.entity.FicheInscription;
-import IFFPO_Web_Platform.entity.Utilisateur;
+import IFFPO_Web_Platform.inscription.domain.FicheInscription;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 import java.util.Collection;
-import IFFPO_Web_Platform.entity.enums.StatutGenerationPdf;
+import IFFPO_Web_Platform.pdf.domain.StatutGenerationPdf;
 
 @Repository
 public interface FicheInscriptionRepository extends JpaRepository<FicheInscription, Long> {

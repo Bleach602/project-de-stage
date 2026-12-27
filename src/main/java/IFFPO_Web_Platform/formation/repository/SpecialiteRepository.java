@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.formation.repository;
 
-import IFFPO_Web_Platform.entity.Specialite;
+import IFFPO_Web_Platform.formation.domain.Specialite;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;

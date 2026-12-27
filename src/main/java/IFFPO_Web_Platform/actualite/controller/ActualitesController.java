@@ -2,7 +2,7 @@ package IFFPO_Web_Platform.actualite.controller;
 
 import IFFPO_Web_Platform.actualite.dto.ActualiteDTO;
 import IFFPO_Web_Platform.actualite.service.ActualiteService;
-import IFFPO_Web_Platform.service.implementation.AuditService;
+import IFFPO_Web_Platform.audit.service.AuditService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

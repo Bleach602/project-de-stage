@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.formation.controller;
 
-import IFFPO_Web_Platform.dto.FiliereDTO;
+import IFFPO_Web_Platform.formation.dto.FiliereDTO;
 import IFFPO_Web_Platform.dto.SpecialiteDTO;
-import IFFPO_Web_Platform.service.FiliereService;
+import IFFPO_Web_Platform.formation.service.FiliereService;
 import IFFPO_Web_Platform.service.SpecialiteService;
 import IFFPO_Web_Platform.service.implementation.AuditService;
 import org.springframework.security.core.Authentication;

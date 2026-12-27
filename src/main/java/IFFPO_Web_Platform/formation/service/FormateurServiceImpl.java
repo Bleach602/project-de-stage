@@ -1,17 +1,17 @@
 package IFFPO_Web_Platform.formation.service;
 
-import IFFPO_Web_Platform.dto.FormateurDTO;
-import IFFPO_Web_Platform.entity.Document;
-import IFFPO_Web_Platform.entity.Formateur;
-import IFFPO_Web_Platform.entity.enums.TypeDocument;
-import IFFPO_Web_Platform.repository.FormateurRepository;
-import IFFPO_Web_Platform.service.DocumentService;
-import IFFPO_Web_Platform.service.FileStorageService;
-import IFFPO_Web_Platform.service.FormateurService;
-import IFFPO_Web_Platform.storage.StorageService;
+import IFFPO_Web_Platform.formation.dto.FormateurDTO;
+import IFFPO_Web_Platform.document.domain.Document;
+import IFFPO_Web_Platform.formation.domain.Formateur;
+import IFFPO_Web_Platform.document.domain.TypeDocument;
+import IFFPO_Web_Platform.formation.repository.FormateurRepository;
+import IFFPO_Web_Platform.document.service.DocumentService;
+import IFFPO_Web_Platform.stockage.service.FileStorageService;
+import IFFPO_Web_Platform.formation.service.FormateurService;
+import IFFPO_Web_Platform.stockage.provider.StorageService;
 import lombok.RequiredArgsConstructor;
 import org.apache.tika.Tika;
-import IFFPO_Web_Platform.config.CacheConfig;
+import IFFPO_Web_Platform.common.config.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;

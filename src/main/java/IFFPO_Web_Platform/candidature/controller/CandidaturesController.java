@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.candidature.controller;
 
 
-import IFFPO_Web_Platform.service.CandidatureService;
-import IFFPO_Web_Platform.service.DocumentService;
+import IFFPO_Web_Platform.candidature.service.CandidatureService;
+import IFFPO_Web_Platform.document.service.DocumentService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.core.io.Resource;

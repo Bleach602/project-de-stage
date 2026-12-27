@@ -1,8 +1,8 @@
 package IFFPO_Web_Platform.security.config;
 
-import IFFPO_Web_Platform.entity.Role;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.entity.enums.StatutCompte;
+import IFFPO_Web_Platform.utilisateur.domain.Role;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.domain.StatutCompte;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

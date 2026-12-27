@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.formation.service;
 
-import IFFPO_Web_Platform.dto.SpecialiteDTO;
-import IFFPO_Web_Platform.entity.Specialite;
+import IFFPO_Web_Platform.formation.dto.SpecialiteDTO;
+import IFFPO_Web_Platform.formation.domain.Specialite;
 
 import java.util.List;
 

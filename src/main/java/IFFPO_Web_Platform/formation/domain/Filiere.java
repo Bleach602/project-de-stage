@@ -1,6 +1,5 @@
 package IFFPO_Web_Platform.formation.domain;
 
-import IFFPO_Web_Platform.entity.enums.StatutFiliere;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

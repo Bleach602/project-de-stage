@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.vitrine.contact;
 
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
 import IFFPO_Web_Platform.vitrine.dto.ContactRequest;
 import IFFPO_Web_Platform.vitrine.dto.WhatsAppContactResponse;
 import lombok.RequiredArgsConstructor;

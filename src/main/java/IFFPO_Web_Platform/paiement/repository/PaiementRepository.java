@@ -1,7 +1,7 @@
 package IFFPO_Web_Platform.paiement.repository;
 
 import IFFPO_Web_Platform.paiement.domain.Paiement;
-import IFFPO_Web_Platform.entity.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
 import IFFPO_Web_Platform.paiement.domain.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 

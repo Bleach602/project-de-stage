@@ -1,6 +1,6 @@
 package IFFPO_Web_Platform.candidature.domain;
 
-import IFFPO_Web_Platform.entity.enums.StatutFiliere;
+import IFFPO_Web_Platform.formation.domain.StatutFiliere;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

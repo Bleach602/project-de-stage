@@ -1,11 +1,11 @@
 package IFFPO_Web_Platform.utilisateur.service;
 
-import IFFPO_Web_Platform.dto.RoleDTO;
-import IFFPO_Web_Platform.entity.Permissions;
-import IFFPO_Web_Platform.entity.Role;
-import IFFPO_Web_Platform.repository.PermissionRepository;
-import IFFPO_Web_Platform.repository.RoleRepository;
-import IFFPO_Web_Platform.service.RoleService;
+import IFFPO_Web_Platform.utilisateur.dto.RoleDTO;
+import IFFPO_Web_Platform.utilisateur.domain.Permissions;
+import IFFPO_Web_Platform.utilisateur.domain.Role;
+import IFFPO_Web_Platform.utilisateur.repository.PermissionRepository;
+import IFFPO_Web_Platform.utilisateur.repository.RoleRepository;
+import IFFPO_Web_Platform.utilisateur.service.RoleService;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
