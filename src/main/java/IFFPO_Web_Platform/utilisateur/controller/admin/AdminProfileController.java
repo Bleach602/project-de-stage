@@ -1,8 +1,8 @@
-package IFFPO_Web_Platform.controller;
-import IFFPO_Web_Platform.config.CustomUserDetails;
-import IFFPO_Web_Platform.entity.Utilisateur;
-import IFFPO_Web_Platform.repository.UtilisateurRepository;
-import IFFPO_Web_Platform.service.implementation.AuditService;
+package IFFPO_Web_Platform.utilisateur.controller.admin;
+import IFFPO_Web_Platform.security.config.CustomUserDetails;
+import IFFPO_Web_Platform.utilisateur.domain.Utilisateur;
+import IFFPO_Web_Platform.utilisateur.repository.UtilisateurRepository;
+import IFFPO_Web_Platform.audit.service.AuditService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
