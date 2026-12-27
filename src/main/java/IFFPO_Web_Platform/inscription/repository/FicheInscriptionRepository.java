@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.repository;
+package IFFPO_Web_Platform.inscription.repository;
 
 import IFFPO_Web_Platform.entity.FicheInscription;
 import IFFPO_Web_Platform.entity.Utilisateur;

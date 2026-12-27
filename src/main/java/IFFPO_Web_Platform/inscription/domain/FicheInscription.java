@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.entity;
+package IFFPO_Web_Platform.inscription.domain;
 
 import IFFPO_Web_Platform.entity.enums.OuiNon;
 import IFFPO_Web_Platform.entity.enums.Sexe;

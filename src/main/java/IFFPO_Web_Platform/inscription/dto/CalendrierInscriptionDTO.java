@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.inscription.dto;
 
 public record CalendrierInscriptionDTO(
         boolean inscriptionsOuvertes,

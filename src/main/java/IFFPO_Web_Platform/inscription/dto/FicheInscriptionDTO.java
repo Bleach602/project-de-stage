@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.dto;
+package IFFPO_Web_Platform.inscription.dto;
 
 import IFFPO_Web_Platform.entity.Specialite;
 import IFFPO_Web_Platform.entity.enums.OuiNon;

@@ -1,4 +1,4 @@
-package IFFPO_Web_Platform.service;
+package IFFPO_Web_Platform.inscription.service;
 
 import IFFPO_Web_Platform.dto.FicheInscriptionDTO;
 import IFFPO_Web_Platform.entity.FicheInscription;
